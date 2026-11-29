@@ -74,8 +74,8 @@ sup,sub{font-size:.6em}
 </div>
 </main>
 <div id="alts"></div>
-<script charset="utf-8" src="engine.js?v=c5e81b07"></script>
-<script charset="utf-8" src="hw-engine.js?v=c5e81b07"></script>
+<script charset="utf-8" src="engine.js?v=e19a47d3"></script>
+<script charset="utf-8" src="hw-engine.js?v=e19a47d3"></script>
 <script charset="utf-8">
 (function(){
 'use strict';
@@ -140,22 +140,24 @@ out.addEventListener('click',e=>{
  const i=+el.dataset.i,t=res.tokens[i],seen=new Set();
  const list=[];
  for(const l of (t.alts||[]).concat(t.ranked.map(r=>r[0])))if(!seen.has(l)){seen.add(l);list.push(l)}
- alts.innerHTML=list.slice(0,12).map((l,k)=>'<b data-l="'+esc(l)+'" style="'+(k<3?'border-color:var(--acc)':'')+'">'+esc(l)+'</b>').join('')+'<small>الإطار الأزرق = أقرب ٣ بدائل</small>';
+ alts.innerHTML=list.slice(0,12).map((l,k)=>'<b data-l="'+esc(l)+'" style="'+(k<3?'border-color:var(--acc)':'')+'">'+esc(l)+'</b>').join('')+'<div style="margin-top:6px;display:flex;gap:6px;align-items:center"><input id="altin" placeholder="أو اكتب الرمز (مثل ع أو نق)" style="flex:1;font-size:18px;padding:4px 8px;border:1px solid #aab;border-radius:8px"><b data-ok="1" style="padding:4px 12px">✓</b></div><small>الإطار الأزرق = أقرب ٣ بدائل</small>';
  const r=el.getBoundingClientRect();alts.style.display='block';
  alts.style.top=Math.min(window.innerHeight-160,r.bottom+6)+'px';alts.style.left=Math.max(6,Math.min(window.innerWidth-330,r.left-60))+'px';
  alts.dataset.i=i;
 });
 alts.addEventListener('click',e=>{
- const b=e.target.closest('b');if(!b)return;const i=+alts.dataset.i,t=res.tokens[i],to=b.dataset.l;
+ const b=e.target.closest('b');if(!b)return;const i=+alts.dataset.i,t=res.tokens[i];let to=b.dataset.ok?(document.getElementById('altin').value||'').trim():b.dataset.l;if(!to)return;
  if(to!==t.label){
   const pts=t.strokes.map(k=>strokes[k].map(p=>[+(p[0]).toFixed(1),+(p[1]).toFixed(1)]));
   fixes.push({from:t.label,to:to,strokes:pts,ts:Date.now()});
+  try{HW.addSamples([t.strokes.map(k=>strokes[k].map(p=>[p[0],p[1]]))],[to],3)}catch(_){}
   try{localStorage.setItem('hwfixes',JSON.stringify(fixes))}catch(_){}
   document.getElementById('nfix').textContent=fixes.length;document.getElementById('dl').disabled=false;
   t.label=to;t.fixed=true;
  }
  alts.style.display='none';render();
 });
+alts.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='altin'){e.preventDefault();alts.querySelector('b[data-ok]').click()}});
 document.addEventListener('pointerdown',e=>{if(!alts.contains(e.target)&&!e.target.classList.contains('tok'))alts.style.display='none'});
 document.getElementById('copy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(plain(res.tree))};
 document.getElementById('dl').disabled=!fixes.length;
@@ -187,7 +189,7 @@ function tsummary(){return 'نتيجة اختبار العشر معادلات\n'
 document.getElementById('tcopy').onclick=()=>{try{navigator.clipboard.writeText(tsummary());st.textContent='تم النسخ'}catch(e){st.textContent='تعذّر النسخ'}};
 document.getElementById('tdl').onclick=()=>{const b=new Blob([JSON.stringify(T.log)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='hw-test10.json';a.click()};
 window.addEventListener('resize',size);size();
-fetch('hw-model.bin?v=c5e81b07').then(r=>r.arrayBuffer()).then(b=>{const n=HW.loadModel(b);st.textContent='جاهز — '+n+' عيّنة — إصدار c5e81b07';document.getElementById('go').disabled=false;if(strokes.length)recognize()}).catch(e=>{st.textContent='تعذّر تحميل النموذج: '+e.message});
+fetch('hw-model.bin?v=e19a47d3').then(r=>r.arrayBuffer()).then(b=>{const n=HW.loadModel(b);try{if(fixes.length)HW.addSamples(fixes.map(f=>f.strokes),fixes.map(f=>f.to),3)}catch(_){}st.textContent='جاهز — '+n+' عيّنة — إصدار e19a47d3';document.getElementById('go').disabled=false;if(strokes.length)recognize()}).catch(e=>{st.textContent='تعذّر تحميل النموذج: '+e.message});
 window.__hw={get strokes(){return strokes},set strokes(v){strokes=v;redraw()},recognize,get res(){return res}};
 })();
 </script>
