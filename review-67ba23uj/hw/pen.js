@@ -7,7 +7,7 @@
   var VER = (function () { var s = document.currentScript; var m = s && s.src.match(/[?&]v=([\w]+)/); return m ? m[1] : 'x'; })();
   var OPS = ['+', '−', '-', '×', '÷', '=', '≠', '<', '>', '≤', '≥', '±', '≈', '∼', '·', '*', '/'];
   var DIGITS = '٠١٢٣٤٥٦٧٨٩٫';
-  var panel, pad, ctx, out, st, alts, strokes = [], cur = null, res = null, lines = [], R = null, timer = null, ready = null, fixes = [];
+  var panel, pad, ctx, out, st, alts, strokes = [], cur = null, res = null, lines = [], R = null, timer = null, ready = null, fixes = [], insertedOnce = false;
   try { fixes = JSON.parse(localStorage.getItem('hwfixes') || '[]'); } catch (e) { }
 
   function load(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.charset = 'utf-8'; s.src = src; s.onload = ok; s.onerror = function () { no(new Error('تعذّر تحميل ' + src)); }; document.head.appendChild(s); }); }
@@ -201,7 +201,8 @@
         pushLog({ ts: Date.now(), s: L.strokes.map(function (q) { return q.map(function (p) { return [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]; }); }), rec: R.tokens.map(function (t) { return t.from0 || t.label; }).join(' '), fin: R.tokens.map(function (t) { return t.label; }).join(' '), fixes: R.tokens.filter(function (t) { return t.fixed; }).length });
       });
       if (!rows.length) return;
-      A.ins(rows);
+      if (insertedOnce) rows.unshift({ items: [] }); /* من الإدراج الثاني: ابدأ سطراً جديداً بدل الالتصاق بالمعادلة السابقة */
+      A.ins(rows); insertedOnce = true;
       st.textContent = 'أُدرجت ' + rows.length + ' معادلة عند المؤشر. اكتب التالية أو أغلق.';
       clear();
     } catch (e) { st.textContent = 'تعذّر الإدراج: ' + e.message; console.error(e); }
