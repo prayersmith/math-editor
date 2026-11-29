@@ -250,6 +250,13 @@
     const w = walk(tree, ref);
     // prev/next عبر المستوى كله بحسب ترتيب الظهور
     const alts = adjust(tokens);
+    /* √ منفردة بلا جذر (لم تغلّف شيئاً) هي فاصلة كبيرة الخط؛ و«ر» رفيعة جداً هي نقطتا : */
+    tokens.forEach((t, i) => {
+      const a = alts[i], top = a[0];
+      const promote = c => { const k = a.indexOf(c); if (k > 0) { a.splice(k, 1); a.unshift(c); } else if (k < 0 && t.ranked && t.ranked.slice(0, 6).some(x => x[0] === c)) a.unshift(c); };
+      if (top === '√') promote('،');
+      else if (top === 'ر' && t.relW < 0.2) promote(':');
+    });
     tokens.forEach((t, i) => { t.alts = alts[i]; t.label = alts[i][0] || '□'; });
     // رمز عملية/مقارنة وحده لا يكون أسّاً ولا دليلاً: يُعاد إلى الصف بعد أساسه (مثل = صغيرة منخفضة بعد ٣)
     const OPSET = ['=', '+', '−', '×', '÷', '<', '>', '≤', '≥', '≠', '±', '≈'];
