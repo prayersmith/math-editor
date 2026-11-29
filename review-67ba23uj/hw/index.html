@@ -74,8 +74,8 @@ sup,sub{font-size:.6em}
 </div>
 </main>
 <div id="alts"></div>
-<script charset="utf-8" src="engine.js?v=e19a47d3"></script>
-<script charset="utf-8" src="hw-engine.js?v=e19a47d3"></script>
+<script charset="utf-8" src="engine.js?v=b7d02e91"></script>
+<script charset="utf-8" src="hw-engine.js?v=b7d02e91"></script>
 <script charset="utf-8">
 (function(){
 'use strict';
@@ -189,7 +189,7 @@ function tsummary(){return 'نتيجة اختبار العشر معادلات\n'
 document.getElementById('tcopy').onclick=()=>{try{navigator.clipboard.writeText(tsummary());st.textContent='تم النسخ'}catch(e){st.textContent='تعذّر النسخ'}};
 document.getElementById('tdl').onclick=()=>{const b=new Blob([JSON.stringify(T.log)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='hw-test10.json';a.click()};
 window.addEventListener('resize',size);size();
-fetch('hw-model.bin?v=e19a47d3').then(r=>r.arrayBuffer()).then(b=>{const n=HW.loadModel(b);try{if(fixes.length)HW.addSamples(fixes.map(f=>f.strokes),fixes.map(f=>f.to),3)}catch(_){}st.textContent='جاهز — '+n+' عيّنة — إصدار e19a47d3';document.getElementById('go').disabled=false;if(strokes.length)recognize()}).catch(e=>{st.textContent='تعذّر تحميل النموذج: '+e.message});
+fetch('hw-model.bin?v=b7d02e91').then(r=>r.arrayBuffer()).then(b=>{const n=HW.loadModel(b);window.__seedP=fetch('seed.json?v=b7d02e91').then(r=>r.json()).then(sd=>{try{HW.addSamples(sd.map(x=>x.strokes),sd.map(x=>x.label),5)}catch(_){}}).catch(()=>{});try{if(fixes.length)HW.addSamples(fixes.map(f=>f.strokes),fixes.map(f=>f.to),3)}catch(_){}st.textContent='جاهز — '+n+' عيّنة — إصدار b7d02e91';document.getElementById('go').disabled=false;if(strokes.length)recognize()}).catch(e=>{st.textContent='تعذّر تحميل النموذج: '+e.message});
 window.__hw={get strokes(){return strokes},set strokes(v){strokes=v;redraw()},recognize,get res(){return res}};
 })();
 </script>

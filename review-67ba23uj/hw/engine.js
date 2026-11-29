@@ -184,7 +184,7 @@
         if (g > 1.2 * ref || (g < -0.9 * Math.max(nb.w, 0.3 * ref) && !(nb.cy < bb.y0 && nb.y1 < bb.y0 + 0.3 * bb.h))) continue; // أسّ فوق منتصف الأساس
         let r = null;
         if (nb.cy < bb.y0 + 0.4 * bb.h && nb.y1 < bb.cy + 0.15 * bb.h) r = 'sup';
-        else if (nb.cy > bb.cy + 0.25 * bb.h && nb.y0 > bb.cy - 0.05 * bb.h && nb.y1 > bb.y1 + 0.05 * bb.h) r = 'sub';
+        else if (nb.cy > bb.cy + 0.35 * bb.h && nb.y0 > bb.cy - 0.05 * bb.h && nb.y1 > bb.y1 + 0.1 * bb.h) r = 'sub';
         if (!r) continue;
         if (b.type === 'frac' && !(r === 'sup' && nb.y1 < bb.y0 + 0.15 * bb.h)) continue; // رمز بجانب كسر ليس أسّاً له
         const pref = rtl ? (bb.cx > nb.cx ? 0 : 1e-6) : (bb.cx < nb.cx ? 0 : 1e-6);
