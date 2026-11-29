@@ -106,6 +106,13 @@
     items.forEach((o, k) => { if (k === i || !o.bbox || !(o.relH >= 0.5)) return; if (Math.abs(o.bbox.cx - it.bbox.cx) > 3 * Math.max(o.bbox.h, 1e-6)) return; if (!nb || o.bbox.h > nb.bbox.h) nb = o; });
     return nb;
   }
+  // شريط أفقي طويل بخطّاف في طرفه (س بخط أ. محمد) وليس شرطة مستقيمة
+  function isHooked(pts) {
+    if (!pts || pts.length < 6) return false;
+    let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    const b = bbox([pts]), w = b.x1 - b.x0, h = b.y1 - b.y0, c = Math.hypot(pts[pts.length - 1][0] - pts[0][0], pts[pts.length - 1][1] - pts[0][1]);
+    return w > 0 && h / w > 0.12 && h / w < 0.6 && L / Math.max(c, 1e-6) > 1.25 && L / w > 1.3;
+  }
   function isStraight(pts) {
     if (!pts || pts.length < 2) return false;
     let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
@@ -140,6 +147,7 @@
     });
     items.forEach((it, i) => {
       const r = rk[i]; if (!r.length) return;
+      if (it.hooked && (r[0][0] === '−' || r[0][0] === '-')) { const oi = r.findIndex(e => e[0] === 'س'); if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } else r.unshift(['س', r[0][1] + 1e-6]); }
       if (it.straight && it.relH >= 0.6 && !STRAIGHT_OK.includes(r[0][0])) { const oi = r.findIndex(e => e[0] === '١'); if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } else r.unshift(['١', r[0][1] + 1e-6]); }
       if (r[0][0] === '°' && it.bbox) {
         const nb = nbOf(items, i);
@@ -213,7 +221,7 @@
       }
       if (n.type === 'sym') {
         const st = leafStrokes(n.strokes), ranked = classifyStrokes(st, 8), ti = tokens.length;
-        const t = { ranked, relH: n.bbox.h / ref, relW: n.bbox.w / ref, prev: -1, next: -1, strokes: n.strokes, bbox: n.bbox, straight: n.strokes.length === 1 && isStraight(strokes[n.strokes[0]]) }; tokens.push(t);
+        const t = { ranked, relH: n.bbox.h / ref, relW: n.bbox.w / ref, prev: -1, next: -1, strokes: n.strokes, bbox: n.bbox, straight: n.strokes.length === 1 && isStraight(strokes[n.strokes[0]]), hooked: n.strokes.length === 1 && isHooked(strokes[n.strokes[0]]) }; tokens.push(t);
         return { sym: true, ti, t };
       }
       if (n.type === 'frac') return { frac: [walk(n.num, ref), walk(n.den, ref)] };
