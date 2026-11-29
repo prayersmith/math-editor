@@ -74,6 +74,18 @@
     M.n = hdr.n; M.dim = hdr.dim; M.scale = hdr.scale / 127; M.labels = hdr.labels;
     M.F = new Int8Array(buf, 4 + hl, hdr.n * hdr.dim); M.ready = true; return M.n;
   }
+  // إضافة عيّنات جديدة (تصحيحات المستخدم): groups = [ [ضربات الرمز...], ...] ، labels = [حرف, ...]
+  function addSamples(groups, labels, reps) {
+    reps = reps || 1; const D = M.dim, add = [], addL = [];
+    groups.forEach((g, k) => {
+      const v = feat(fromPage(g)), q = new Int8Array(D);
+      for (let i = 0; i < D; i++) q[i] = Math.max(-127, Math.min(127, Math.round(v[i] / (M.scale * 127) * 127)));
+      for (let r = 0; r < reps; r++) { add.push(q); addL.push(labels[k]); }
+    });
+    const F2 = new Int8Array(M.F.length + add.length * D); F2.set(M.F);
+    add.forEach((q, i) => F2.set(q, M.F.length + i * D));
+    M.F = F2; M.labels = M.labels.concat(addL); M.n += add.length; return add.length;
+  }
   // أفضل ٨ فئات مختلفة؛ التصويت بأقرب ٣ جيران كما في recog.js. يُرجع [[label, score],...]
   function classifyStrokes(strokes, topN) {
     if (!M.ready || !strokes.length) return [];
@@ -89,7 +101,19 @@
     return ranked;
   }
 
+  function nbOf(items, i) {
+    const it = items[i]; let nb = null;
+    items.forEach((o, k) => { if (k === i || !o.bbox || !(o.relH >= 0.5)) return; if (Math.abs(o.bbox.cx - it.bbox.cx) > 3 * Math.max(o.bbox.h, 1e-6)) return; if (!nb || o.bbox.h > nb.bbox.h) nb = o; });
+    return nb;
+  }
+  function isStraight(pts) {
+    if (!pts || pts.length < 2) return false;
+    let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    const b = bbox([pts]), w = b.x1 - b.x0, h = b.y1 - b.y0, c = Math.hypot(pts[pts.length - 1][0] - pts[0][0], pts[pts.length - 1][1] - pts[0][1]), dg = Math.hypot(w, h);
+    return h > 1.2 * w && (L / Math.max(c, 1e-6) < 1.4 || L / Math.max(dg, 1e-6) < 1.35);
+  }
   // ---------- سياق (من recog.js) ----------
+  const STRAIGHT_OK = ['١', 'ا', '(', ')', '|', '/', '−', '+', '!', '[', ']', '{', '}', '∣', 'ل', 'ك', '٫'], DECSEP = ['٫', '.', 'و', '/', '،'];
   const NUMGAP = 0.5, ZERO_MAX = 0.8, DOTS = ['.', '٫', '،', '′'];
   const DIG = '٠١٢٣٤٥٦٧٨٩', SMALL = ['.', '،', '′'], PAIRS = [['١', 'ا'], ['٥', 'ه']];
   const isDigit = l => DIG.includes(l), isLetter = l => /^[ء-ي]$/.test(l), inPair = l => PAIRS.some(p => p.includes(l));
@@ -104,8 +128,7 @@
     // النقطة الصغيرة: صفر (٠) إن كانت في منتصف ارتفاع الأرقام المجاورة، وإلا فاصلة/نقطة بحسب المصنّف
     items.forEach((it, i) => {
       const r = rk[i]; if (!r.length || !(it.relH < 0.3 && it.relW < 0.3) || !it.bbox) return;
-      let nb = null, bd = 1e18;
-      items.forEach((o, k) => { if (k === i || !o.bbox || !(o.relH >= 0.5)) return; const d = Math.abs(o.bbox.cx - it.bbox.cx); if (d < bd) { bd = d; nb = o; } });
+      const nb = nbOf(items, i);
       if (!nb) { if (DOTS.includes(r[0][0]) || r[0][0] === '٠') { /* وحيد: نبقي على المصنّف */ } return; }
       const rel = (it.bbox.cy - nb.bbox.y0) / Math.max(nb.bbox.h, 1e-6);
       it.dotRel = rel;
@@ -114,6 +137,14 @@
       if (r[0][0] === '٠' || r[0][0] === '.') {
         if (r[0][0] !== want) { if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } else r.unshift([want, r[0][1] + 1e-6]); }
       } else if (!DOTS.includes(r[0][0])) r.unshift([want, r[0][1] + 1e-6]);
+    });
+    items.forEach((it, i) => {
+      const r = rk[i]; if (!r.length) return;
+      if (it.straight && it.relH >= 0.6 && !STRAIGHT_OK.includes(r[0][0])) { const oi = r.findIndex(e => e[0] === '١'); if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } else r.unshift(['١', r[0][1] + 1e-6]); }
+      if (r[0][0] === '°' && it.bbox) {
+        const nb = nbOf(items, i);
+        if (nb && (it.bbox.cy - nb.bbox.y0) / Math.max(nb.bbox.h, 1e-6) > 0.35) { const oi = r.findIndex(e => e[0] === '٥'); if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } }
+      }
     });
     const top1 = rk.map(r => r.length ? r[0][0] : '');
     rk.forEach((r, i) => {
@@ -175,7 +206,7 @@
       }
       if (n.type === 'sym') {
         const st = leafStrokes(n.strokes), ranked = classifyStrokes(st, 8), ti = tokens.length;
-        const t = { ranked, relH: n.bbox.h / ref, relW: n.bbox.w / ref, prev: -1, next: -1, strokes: n.strokes, bbox: n.bbox }; tokens.push(t);
+        const t = { ranked, relH: n.bbox.h / ref, relW: n.bbox.w / ref, prev: -1, next: -1, strokes: n.strokes, bbox: n.bbox, straight: n.strokes.length === 1 && isStraight(strokes[n.strokes[0]]) }; tokens.push(t);
         return { sym: true, ti, t };
       }
       if (n.type === 'frac') return { frac: [walk(n.num, ref), walk(n.den, ref)] };
@@ -196,10 +227,17 @@
       if (!w) return;
       if (w.seq) {
         w.seq.forEach(fix);
+        for (let i = 0; i < w.seq.length; i++) {
+          const x = w.seq[i];
+          if (x && x.script && x.script.sym && isDigit(tokens[x.script.ti].label) && !x.sup.length && x.sub.length === 1 && x.sub[0].sym && DECSEP.includes(tokens[x.sub[0].ti].label) && w.seq[i + 1] && w.seq[i + 1].sym && isDigit(tokens[w.seq[i + 1].ti].label)) {
+            tokens[x.sub[0].ti].label = '٫'; w.seq.splice(i, 1, x.sub[0], x.script); i++;
+          }
+        }
+        const isNum = k => { const x = w.seq[k]; if (!x || !x.sym) return false; const l = tokens[x.ti].label; if (isDigit(l)) return true; if (l !== '٫') return false; const d = j => w.seq[j] && w.seq[j].sym && isDigit(tokens[w.seq[j].ti].label); return d(k + 1) || d(k - 1); };
         let i = 0;
         while (i < w.seq.length) {
-          if (w.seq[i] && w.seq[i].sym && isDigit(tokens[w.seq[i].ti].label)) {
-            let j = i + 1; while (j < w.seq.length && w.seq[j] && w.seq[j].sym && isDigit(tokens[w.seq[j].ti].label) && gapOf(tokens[w.seq[j - 1].ti], tokens[w.seq[j].ti]) <= NUMGAP * ref) j++;
+          if (isNum(i)) {
+            let j = i + 1; while (j < w.seq.length && isNum(j) && gapOf(tokens[w.seq[j - 1].ti], tokens[w.seq[j].ti]) <= NUMGAP * ref) j++;
             if (j - i > 1) { const part = w.seq.slice(i, j).reverse(); for (let k = 0; k < part.length; k++) w.seq[i + k] = part[k]; }
             i = j;
           } else i++;
@@ -233,6 +271,6 @@
     (function col(w) { if (!w) return; if (w.seq) w.seq.forEach(col); else if (w.sym) order.push(w.ti); else if (w.frac) w.frac.forEach(col); else if (w.root) { col(w.index); col(w.root); } else if (w.script) { col(w.script); w.sup.forEach(col); w.sub.forEach(col); } })(w);
     return { tokens, order, text: flat(w), tree: w, editor: toRow(w) };
   }
-  const API = { loadModel, setGrouper, recognize, classifyStrokes, adjust, makeGroupFn, pairFeat, _feat: feat, model: M };
+  const API = { loadModel, addSamples, setGrouper, recognize, classifyStrokes, adjust, makeGroupFn, pairFeat, _feat: feat, model: M };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.HW = API;
 })(typeof self !== 'undefined' ? self : this);
