@@ -95,7 +95,7 @@
       const s = c.s;
       if (claimed.has(s)) continue;
       if (c.kind === 'frac') {
-        const lo = s.x0 - 0.15 * s.w, hi = s.x1 + 0.15 * s.w;
+        const mg = Math.min(0.15 * s.w, 1.2 * ref), lo = s.x0 - mg, hi = s.x1 + mg;
         const reach = Math.max(3 * ref, 0.7 * s.w);
         const above = [], below = [];
         for (const m of items) {
@@ -162,6 +162,10 @@
     const plus = (hb, v) => hb.bar && hb.w <= 2.6 * ref && v.w <= 0.3 * v.h && v.h >= 0.5 * ref && v.h <= 1.4 * ref && v.cx >= hb.x0 + 0.15 * hb.w && v.cx <= hb.x1 - 0.15 * hb.w && hb.cy - v.y0 >= 0.25 * v.h && v.y1 - hb.cy >= 0.25 * v.h;
         if (plus(a, b) || plus(b, a)) { uni(i, j); continue; }
       if (hamza(a, b) || hamza(b, a)) { uni(i, j); continue; }
+      { /* نقطة تحت قوس ضحل عريض (ب ت ن ي): نقطتها منه لا رمز مستقل */
+        const dotUnder = (d, bw) => !d.bar && !bw.bar && d.w <= 0.35 * ref && d.h <= 0.35 * ref && bw.w >= 0.6 * ref && bw.h <= 0.9 * ref && bw.w >= 1.2 * bw.h && d.cx >= bw.x0 && d.cx <= bw.x1 && d.y0 >= bw.cy && d.y0 - bw.y1 <= 0.6 * ref && d.y0 - bw.y1 >= -0.1 * ref;
+        if (dotUnder(a, b) || dotUnder(b, a)) { uni(i, j); continue; }
+      }
       }
       if (!((a.bar && a.w > 1.6 * ref) || (b.bar && b.w > 1.6 * ref)) && strokeDist(a, b) < 0.07 * ref) { uni(i, j); continue; }
       const bigScale = Math.max(big.w, big.h);

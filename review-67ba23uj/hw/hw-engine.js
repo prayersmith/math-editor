@@ -155,7 +155,8 @@
       if (it.hooked && it.relH >= 0.3 && (r[0][0] === '−' || r[0][0] === '-')) { const oi = r.findIndex(e => e[0] === 'س'); if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } else r.unshift(['س', r[0][1] + 1e-6]); }
       if (r[0][0] === 'د' && r.length > 1 && (r[1][0] === '<' || r[1][0] === '>')) r.unshift(r.splice(1, 1)[0]); /* «د» نادرة في الكتابة الرياضية؛ يُفضَّل عليها < و> عند التقارب */
       if (it.strokes && it.strokes.length === 1 && it.relH >= 1.6 && it.relW < 0.2 * it.relH && ['ا', '١', '|'].includes(r[0][0])) r.unshift(['|', r[0][1] + 1e-6]); /* خط رأسي طويل = قيمة مطلقة */
-      if (it.strokes && it.strokes.length === 2 && it.relW < 1.0 && it.relH >= 1.0 && ['ا', '١', 'ء', 'ز', 'ر', 'ذ', 'ل'].includes(r[0][0])) r.unshift(['أ', r[0][1] + 1e-6]); /* ألف + همزة فوقها */
+      if (it.strokes && it.strokes.length === 2 && r[0][0] === 'ي') { const ji = r.slice(0, 4).findIndex(e => e[0] === 'ج'); if (ji > 0) r.unshift(r.splice(ji, 1)[0]); } /* ي تحتاج نقطتين؛ جسم ونقطة واحدة = ج */
+      if (it.strokes && it.strokes.length === 2 && it.relW < 1.0 && it.relH >= 1.0 && ['ا', '١', 'ء', 'ز', 'ر', 'ذ', 'ل', 'ؤ', 'ئ'].includes(r[0][0])) r.unshift(['أ', r[0][1] + 1e-6]); /* ألف + همزة فوقها */
       if (it.straight && it.relH >= 0.6 && !STRAIGHT_OK.includes(r[0][0])) { const oi = r.findIndex(e => e[0] === '١'); if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } else r.unshift(['١', r[0][1] + 1e-6]); }
       if (r[0][0] === '°' && it.bbox) {
         const nb = nbOf(items, i);
