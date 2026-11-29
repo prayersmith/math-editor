@@ -9,6 +9,8 @@
   var DIGITS = '٠١٢٣٤٥٦٧٨٩٫';
   var eraseMode = false, panel, pad, ctx, out, st, alts, strokes = [], cur = null, res = null, lines = [], R = null, timer = null, ready = null, fixes = [], insertedOnce = false;
   try { fixes = JSON.parse(localStorage.getItem('hwfixes') || '[]'); } catch (e) { }
+  var evs = []; try { evs = JSON.parse(localStorage.getItem('hwev') || '[]'); } catch (e) { }
+  function ev(t, d) { try { var o = { ts: Date.now(), t: t }; if (d) for (var k in d) o[k] = d[k]; evs.push(o); evs = evs.slice(-300); localStorage.setItem('hwev', JSON.stringify(evs)); } catch (_) { } }
 
   function load(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.charset = 'utf-8'; s.src = src; s.onload = ok; s.onerror = function () { no(new Error('تعذّر تحميل ' + src)); }; document.head.appendChild(s); }); }
   function boot() {
@@ -66,14 +68,14 @@
     panel.querySelector('#hwpBig').onclick = function () { panel.classList.toggle('big'); this.textContent = panel.classList.contains('big') ? '⛶ تصغير' : '⛶ تكبير'; setTimeout(size, 50); document.body.style.paddingBottom = panel.classList.contains('big') ? '' : Math.round(panel.getBoundingClientRect().height + 8) + 'px'; };
     panel.querySelector('#hwpGo').onclick = recognize;
     panel.querySelector('#hwpClr').onclick = clear;
-    panel.querySelector('#hwpUndo').onclick = function () { strokes.pop(); redraw(); res = null; lines = []; render(); if (strokes.length) recognize(); };
+    panel.querySelector('#hwpUndo').onclick = function () { ev('undo', { n: strokes.length }); strokes.pop(); redraw(); res = null; lines = []; render(); if (strokes.length) recognize(); };
     panel.querySelector('#hwpEr').onclick = function () { setErase(!eraseMode); };
     panel.querySelector('#hwpIns').onclick = insert;
     panel.querySelector('#hwpCp').onclick = function () { copyLog(false); };
     panel.querySelector('#hwpCpAll').onclick = function () { copyLog(true); };
     pad.addEventListener('pointerdown', function (e) { if (e.button > 0) return; if (eraseMode) { e.preventDefault(); eraseAt(pos(e)); return; } pad.setPointerCapture(e.pointerId); clearTimeout(timer); cur = [pos(e)]; strokes.push(cur); e.preventDefault(); });
     pad.addEventListener('pointermove', function (e) { if (!cur) return; var ev = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; for (var i = 0; i < ev.length; i++) cur.push(pos(ev[i])); redraw(); });
-    function up() { if (!cur) return; cur = null; clearTimeout(timer); timer = setTimeout(recognize, 900); }
+    function up() { if (!cur) return; ev('stroke', { n: strokes.length }); cur = null; clearTimeout(timer); timer = setTimeout(recognize, 900); }
     pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
     window.addEventListener('resize', size);
     out.addEventListener('click', onTok);
@@ -90,20 +92,21 @@
     pad.style.cursor = on ? 'crosshair' : ''; alts.style.display = 'none';
   }
   function removeStrokes(ids) {
-    clearTimeout(timer); var set = {}; ids.forEach(function (k) { set[k] = 1; });
+    ev('erase', { strokes: ids.length, label: arguments[1] || '' }); clearTimeout(timer); var set = {}; ids.forEach(function (k) { set[k] = 1; });
     strokes = strokes.filter(function (_, k) { return !set[k]; });
     redraw(); res = null; lines = []; render();
     if (strokes.length) recognize(); else st.textContent = 'فارغ';
   }
   function eraseAt(pt) {
+    var lab = '';
     var best = -1, bd = 1e9;
     strokes.forEach(function (s, k) { s.forEach(function (p, j) { var a = p; for (var m = 0; m <= 1; m++) { var q = m ? (s[j + 1] || p) : p, mx = m ? (a[0] + q[0]) / 2 : p[0], my = m ? (a[1] + q[1]) / 2 : p[1], d = Math.hypot(mx - pt[0], my - pt[1]); if (d < bd) { bd = d; best = k; } } }); });
     if (best < 0 || bd > 24) return;
     var ids = [best];
-    lines.forEach(function (L) { var gi = L.ids.indexOf(best); if (gi < 0 || !L.res) return; L.res.tokens.forEach(function (t) { if (t.strokes.indexOf(gi) >= 0) ids = t.strokes.map(function (k) { return L.ids[k]; }); }); });
-    removeStrokes(ids);
+    lines.forEach(function (L) { var gi = L.ids.indexOf(best); if (gi < 0 || !L.res) return; L.res.tokens.forEach(function (t) { if (t.strokes.indexOf(gi) >= 0) { ids = t.strokes.map(function (k) { return L.ids[k]; }); lab = t.label; } }); });
+    removeStrokes(ids, lab);
   }
-  function clear() { strokes = []; res = null; lines = []; clearTimeout(timer); redraw(); render(); }
+  function clear() { ev('clear', { n: strokes.length }); strokes = []; res = null; lines = []; clearTimeout(timer); redraw(); render(); }
 
   function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
   function tokHTML(ti) { var t = R.tokens[ti]; return '<span class="tok' + (OPS.indexOf(t.label) >= 0 ? ' op' : '') + (t.fixed ? ' fixed' : '') + '" data-i="' + ti + '">' + esc(t.label) + '</span>'; }
@@ -150,7 +153,7 @@
   }
   function onTok(e) {
     var el = e.target.closest('.tok'); if (!el || !lines.length) return;
-    if (eraseMode) { var l0 = +el.closest('.ln').dataset.l, L0 = lines[l0], t0 = L0.res.tokens[+el.dataset.i]; removeStrokes(t0.strokes.map(function (k) { return L0.ids[k]; })); return; }
+    if (eraseMode) { var l0 = +el.closest('.ln').dataset.l, L0 = lines[l0], t0 = L0.res.tokens[+el.dataset.i]; removeStrokes(t0.strokes.map(function (k) { return L0.ids[k]; }), t0.label); return; }
     var li = +el.closest('.ln').dataset.l, i = +el.dataset.i, t = lines[li].res.tokens[i], seen = {}, list = [];
     (t.alts || []).concat(t.ranked.map(function (r) { return r[0]; })).forEach(function (l) { if (!seen[l]) { seen[l] = 1; list.push(l); } });
     alts.innerHTML = list.slice(0, 12).map(function (l, k) { return '<b data-l="' + esc(l) + '" style="' + (k < 3 ? 'border-color:#0e6658' : '') + '">' + esc(l) + '</b>'; }).join('') +
@@ -165,6 +168,7 @@
     if (!to) return;
     if (to !== t.label) {
       var pts = t.strokes.map(function (k) { return L.strokes[k].map(function (p) { return [+p[0].toFixed(1), +p[1].toFixed(1)]; }); });
+      ev('fix', { from: t.from0 || t.label, to: to });
       fixes.push({ from: t.label, to: to, strokes: pts, ts: Date.now(), src: 'editor' });
       try { localStorage.setItem('hwfixes', JSON.stringify(fixes)); } catch (_) { }
       try { if (t.relH >= 0.3) HW.addSamples([t.strokes.map(function (k) { return L.strokes[k].map(function (p) { return [p[0], p[1]]; }); })], [to], 1); } catch (_) { }
@@ -208,13 +212,15 @@
       });
       var sent = []; try { sent = JSON.parse(localStorage.getItem('hwsent') || '[]'); } catch (_) { }
       if (!all) Lg = Lg.filter(function (o) { return sent.indexOf(hsh(o)) < 0; });
+      var lastEv = +(localStorage.getItem('hwevsent') || 0), newEv = evs.filter(function (e) { return all || e.ts > lastEv; });
+      if (newEv.length) { Lg.push({ ts: Date.now(), type: 'events', ev: newEv }); if (!all) { try { localStorage.setItem('hwevsent', String(newEv[newEv.length - 1].ts)); } catch (_) { } } }
       txt = JSON.stringify(Lg);
       if (!all) { try { localStorage.setItem('hwsent', JSON.stringify(sent.concat(Lg.map(hsh)).slice(-300))); } catch (_) { } }
     } catch (e) { }
     if (!ta) { ta = document.createElement('textarea'); ta.id = 'hwpTa'; ta.style.cssText = 'width:100%;height:70px;direction:ltr;font-size:11px;margin-top:6px'; panel.querySelector('.body > div').appendChild(ta); }
     ta.value = txt; ta.select();
     try { navigator.clipboard.writeText(txt); } catch (e) { try { document.execCommand('copy'); } catch (_) { } }
-    var n = JSON.parse(txt).length; st.textContent = n ? 'نُسخ ' + (all ? 'السجل كاملاً' : 'الجديد فقط') + ' (' + n + '). الصقه في المحادثة.' : 'لا جديد منذ آخر نسخ.';
+    var n = JSON.parse(txt).filter(function (o) { return o.type !== 'events'; }).length; st.textContent = n ? 'نُسخ ' + (all ? 'السجل كاملاً' : 'الجديد فقط') + ' (' + n + '). الصقه في المحادثة.' : 'لا جديد منذ آخر نسخ.';
   }
   function insert() {
     var A = window.__hwApi;
