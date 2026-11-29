@@ -117,7 +117,8 @@
         const body = [], idxs = [];
         for (const m of items) {
           if (m === s || claimed.has(m)) continue;
-          const inside = m.cx >= s.x0 && m.cx <= s.x1 && m.cy > s.y0 + 0.15 * s.h && m.cy < s.y1 + 0.3 * m.h;
+          const tol = (!m.bar && m.w >= 0.8 * ref && s.w >= 3 * ref) ? Math.min(0.2 * m.w, 0.3 * ref) : 0;
+          const inside = m.cx >= s.x0 - tol && m.cx <= s.x1 + tol && m.cy > s.y0 + 0.15 * s.h && m.cy < s.y1 + 0.3 * m.h;
           if (inside) { body.push(m); continue; }
           const nearX = left ? (m.cx >= s.x0 - 1.4 * ref && m.cx <= s.x0 + 0.25 * s.w) : (m.cx <= s.x1 + 1.4 * ref && m.cx >= s.x1 - 0.25 * s.w);
           if (nearX && m.cy < s.y0 + 0.4 * s.h && m.h < 0.65 * ref && m.h < 0.6 * s.h) idxs.push(m);
@@ -156,8 +157,11 @@
       }
       // + : خط أفقي طويل يقطعه خط رأسي قصير (ولو بعيداً عن منتصفه) — لا يُقرأ − ثم ١
       {
-        const plus = (hb, v) => hb.bar && hb.w <= 2.6 * ref && v.w <= 0.3 * v.h && v.h >= 0.5 * ref && v.h <= 1.4 * ref && v.cx >= hb.x0 + 0.15 * hb.w && v.cx <= hb.x1 - 0.15 * hb.w && hb.cy - v.y0 >= 0.25 * v.h && v.y1 - hb.cy >= 0.25 * v.h;
+        const straightV = v => { const p = v.pts; if (!p || p.length < 3) return false; const a = p[0], b = p[p.length - 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let mx = 0; for (const q of p) mx = Math.max(mx, Math.abs((b[0] - a[0]) * (a[1] - q[1]) - (a[0] - q[0]) * (b[1] - a[1])) / L); return mx <= 0.12 * v.h; };
+    const hamza = (v, m) => !v.bar && straightV(v) && !m.bar && v.w <= 0.3 * v.h && v.h >= 0.6 * ref && m.h <= 0.8 * v.h && m.h >= 0.15 * ref && m.w <= 0.8 * ref && Math.abs(m.cx - v.cx) <= 0.9 * ref && m.y1 <= v.y0 + 0.25 * v.h && v.y0 - m.y1 <= 0.5 * ref; /* همزة فوق ألف: أ */
+    const plus = (hb, v) => hb.bar && hb.w <= 2.6 * ref && v.w <= 0.3 * v.h && v.h >= 0.5 * ref && v.h <= 1.4 * ref && v.cx >= hb.x0 + 0.15 * hb.w && v.cx <= hb.x1 - 0.15 * hb.w && hb.cy - v.y0 >= 0.25 * v.h && v.y1 - hb.cy >= 0.25 * v.h;
         if (plus(a, b) || plus(b, a)) { uni(i, j); continue; }
+      if (hamza(a, b) || hamza(b, a)) { uni(i, j); continue; }
       }
       if (!((a.bar && a.w > 1.6 * ref) || (b.bar && b.w > 1.6 * ref)) && strokeDist(a, b) < 0.07 * ref) { uni(i, j); continue; }
       const bigScale = Math.max(big.w, big.h);
