@@ -96,7 +96,9 @@ function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function tokHTML(ti){const t=res.tokens[ti];return '<span class="tok'+(t.fixed?' fixed':'')+'" data-i="'+ti+'">'+esc(t.label)+'</span>'}
 function node(w){
  if(!w)return '';
- if(w.seq)return w.seq.map(node).join(' ');
+ if(w.seq){const D='٠١٢٣٤٥٦٧٨٩٫',isD=x=>x&&x.sym&&D.includes(res.tokens[x.ti].label);let o=[],i=0;
+  while(i<w.seq.length){if(isD(w.seq[i])){let j=i;while(j<w.seq.length&&isD(w.seq[j]))j++;const g=w.seq.slice(i,j).map(node).join('');o.push(j-i>1?'<span style="direction:ltr;unicode-bidi:isolate;display:inline-block">'+g+'</span>':g);i=j}else{o.push(node(w.seq[i]));i++}}
+  return o.join(' ')}
  if(w.sym)return tokHTML(w.ti);
  if(w.frac)return '<span class="frac"><span class="n">'+node(w.frac[0])+'</span><span class="d">'+node(w.frac[1])+'</span></span>';
  if(w.root)return (w.index?'<sup>'+node(w.index)+'</sup>':'')+'√<span class="rad">'+node(w.root)+'</span>';
@@ -105,7 +107,9 @@ function node(w){
 }
 function plain(w){
  if(!w)return '';
- if(w.seq)return w.seq.map(plain).join(' ');
+ if(w.seq){const D='٠١٢٣٤٥٦٧٨٩٫',isD=x=>x&&x.sym&&D.includes(res.tokens[x.ti].label);let o=[],i=0;
+  while(i<w.seq.length){if(isD(w.seq[i])){let j=i;while(j<w.seq.length&&isD(w.seq[j]))j++;o.push(w.seq.slice(i,j).map(plain).join(''));i=j}else{o.push(plain(w.seq[i]));i++}}
+  return o.join(' ')}
  if(w.sym)return res.tokens[w.ti].label;
  if(w.frac)return '('+plain(w.frac[0])+')/('+plain(w.frac[1])+')';
  if(w.root)return '√'+(w.index?'['+plain(w.index)+']':'')+'('+plain(w.root)+')';
