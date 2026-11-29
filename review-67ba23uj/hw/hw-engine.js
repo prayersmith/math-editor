@@ -113,6 +113,20 @@
     const b = bbox([pts]), w = b.x1 - b.x0, h = b.y1 - b.y0, c = Math.hypot(pts[pts.length - 1][0] - pts[0][0], pts[pts.length - 1][1] - pts[0][1]);
     return w > 0 && h / w > 0.12 && h / w < 0.6 && L / Math.max(c, 1e-6) > 1.25 && L / w > 1.3;
   }
+  /* ألف معكوفة من فوق (ﺃ الرياضية): ضربة واحدة جذعها شبه مستقيم ورأسها ملتفّ جانباً */
+  function isHookAlef(pts) {
+    if (!pts || pts.length < 8) return false;
+    const b = bbox([pts]), h = b.y1 - b.y0; if (h <= 0) return false;
+    const low = pts.filter(p => p[1] >= b.y0 + 0.4 * h).map(p => p[0]).sort((x, y) => x - y);
+    if (low.length < 4) return false;
+    const ax = low[low.length >> 1], spread = low[low.length - 1] - low[0];
+    if (spread > 0.2 * h) return false;
+    let hw = 0, topPts = 0; for (const p of pts) if (p[1] <= b.y0 + 0.3 * h) { topPts++; hw = Math.max(hw, Math.abs(p[0] - ax)); }
+    if (topPts < 3 || hw < 0.18 * h || hw > 0.75 * h) return false;
+    /* الذيل السفلي لا يلتف: آخر/أول نقطة سفلية قرب المحور */
+    const bot = pts.reduce((m, p) => p[1] > m[1] ? p : m, pts[0]);
+    return Math.abs(bot[0] - ax) <= 0.25 * h;
+  }
   function isStraight(pts) {
     if (!pts || pts.length < 2) return false;
     let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
@@ -120,7 +134,7 @@
     return h > 1.2 * w && (L / Math.max(c, 1e-6) < 1.4 || L / Math.max(dg, 1e-6) < 1.35);
   }
   // ---------- سياق (من recog.js) ----------
-  const STRAIGHT_OK = ['١', 'ا', '(', ')', '|', '/', '−', '+', '!', '[', ']', '{', '}', '∣', 'ل', 'ك', '٫'], DECSEP = ['٫', '.', 'و', '/', '،'];
+  const STRAIGHT_OK = ['١', 'ا', 'أ', '(', ')', '|', '/', '−', '+', '!', '[', ']', '{', '}', '∣', 'ل', 'ك', '٫'], DECSEP = ['٫', '.', 'و', '/', '،'];
   const NUMGAP = 1.0, ZERO_MAX = 0.8, DOTS = ['.', '٫', '،', '′'];
   const DIG = '٠١٢٣٤٥٦٧٨٩', SMALL = ['.', '،', '′'], PAIRS = [['١', 'ا'], ['٥', 'ه']];
   const isDigit = l => DIG.includes(l), isLetter = l => /^[ء-ي]$/.test(l), inPair = l => PAIRS.some(p => p.includes(l));
@@ -155,6 +169,7 @@
       if (it.hooked && it.relH >= 0.3 && (r[0][0] === '−' || r[0][0] === '-')) { const oi = r.findIndex(e => e[0] === 'س'); if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } else r.unshift(['س', r[0][1] + 1e-6]); }
       if (r[0][0] === 'د' && r.length > 1 && (r[1][0] === '<' || r[1][0] === '>')) r.unshift(r.splice(1, 1)[0]); /* «د» نادرة في الكتابة الرياضية؛ يُفضَّل عليها < و> عند التقارب */
       if (it.strokes && it.strokes.length === 1 && it.relH >= 1.6 && it.relW < 0.2 * it.relH && ['ا', '١', '|'].includes(r[0][0])) r.unshift(['|', r[0][1] + 1e-6]); /* خط رأسي طويل = قيمة مطلقة */
+      if (it.strokes && it.strokes.length === 1 && it.relH >= 0.7 && (it.straight || it.hookAlef) && (it.hookAlef || ['١', 'ا', '|'].includes(r[0][0])) && !r.slice(0, 3).some(e => e[0] === 'أ')) r.splice(1, 0, ['أ', r[0][1] - 1e-6]); /* الألف المعكوفة بديل ثانٍ دائماً لتُختار بنقرة فتُتعلَّم */
       if (it.strokes && it.strokes.length === 2 && r[0][0] === 'ي') { const ji = r.slice(0, 4).findIndex(e => e[0] === 'ج'); if (ji > 0) r.unshift(r.splice(ji, 1)[0]); } /* ي تحتاج نقطتين؛ جسم ونقطة واحدة = ج */
       if (it.strokes && it.strokes.length === 2 && it.relW < 1.0 && it.relH >= 1.0 && ['ا', '١', 'ء', 'ز', 'ر', 'ذ', 'ل', 'ؤ', 'ئ'].includes(r[0][0])) r.unshift(['أ', r[0][1] + 1e-6]); /* ألف + همزة فوقها */
       if (it.straight && it.relH >= 0.6 && !STRAIGHT_OK.includes(r[0][0])) { const oi = r.findIndex(e => e[0] === '١'); if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } else r.unshift(['١', r[0][1] + 1e-6]); }
@@ -240,7 +255,7 @@
       }
       if (n.type === 'sym') {
         const st = leafStrokes(n.strokes), ranked = classifyStrokes(st, 8), ti = tokens.length;
-        const t = { ranked, relH: n.bbox.h / ref, relW: n.bbox.w / ref, prev: -1, next: -1, strokes: n.strokes, bbox: n.bbox, straight: n.strokes.length === 1 && isStraight(strokes[n.strokes[0]]), hooked: n.strokes.length === 1 && isHooked(strokes[n.strokes[0]]) }; tokens.push(t);
+        const t = { ranked, relH: n.bbox.h / ref, relW: n.bbox.w / ref, prev: -1, next: -1, strokes: n.strokes, bbox: n.bbox, straight: n.strokes.length === 1 && isStraight(strokes[n.strokes[0]]), hookAlef: n.strokes.length === 1 && isHookAlef(strokes[n.strokes[0]]), hooked: n.strokes.length === 1 && isHooked(strokes[n.strokes[0]]) }; tokens.push(t);
         return { sym: true, ti, t };
       }
       if (n.type === 'frac') return { frac: [walk(n.num, ref), walk(n.den, ref)] };
