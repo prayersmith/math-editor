@@ -148,6 +148,7 @@
     items.forEach((it, i) => {
       const r = rk[i]; if (!r.length) return;
       if (it.hooked && it.relH >= 0.3 && (r[0][0] === '−' || r[0][0] === '-')) { const oi = r.findIndex(e => e[0] === 'س'); if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } else r.unshift(['س', r[0][1] + 1e-6]); }
+      if (it.strokes && it.strokes.length === 2 && it.relW < 0.6 && it.relH >= 1.0 && ['ا', '١', 'ء'].includes(r[0][0])) r.unshift(['أ', r[0][1] + 1e-6]); /* ألف + همزة فوقها */
       if (it.straight && it.relH >= 0.6 && !STRAIGHT_OK.includes(r[0][0])) { const oi = r.findIndex(e => e[0] === '١'); if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } else r.unshift(['١', r[0][1] + 1e-6]); }
       if (r[0][0] === '°' && it.bbox) {
         const nb = nbOf(items, i);

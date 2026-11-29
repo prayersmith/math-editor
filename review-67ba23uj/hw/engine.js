@@ -147,9 +147,15 @@
       }
       // ≥ و≤: علامة > أو < يعلوها خط أفقي تقريباً أسفلها ويتداخل معها أفقياً
       {
-        const flat = q => q.w >= 0.3 * ref && q.h <= 0.55 * q.w, chev = q => q.h >= 0.35 * ref && q.w >= 0.2 * ref && q.h > 0.6 * q.w && !q.bar;
+        const flat = q => q.w >= 0.3 * ref && q.h <= 0.7 * q.w, chev = q => q.h >= 0.35 * ref && q.w >= 0.2 * ref && q.h > 0.6 * q.w && !q.bar;
         const ge = (c, f) => chev(c) && flat(f) && f.cy >= c.cy + 0.25 * c.h && f.w >= 0.6 * c.w && f.w <= 1.6 * c.w && (Math.min(c.x1, f.x1) - Math.max(c.x0, f.x0)) >= 0.5 * Math.min(c.w, f.w) && f.y0 >= c.cy - 0.1 * c.h;
         if (ge(a, b) || ge(b, a)) { uni(i, j); continue; }
+      }
+      // أ / إ: همزة صغيرة فوق ألف طويلة ضيقة وفي منتصفها أفقياً (الهمزة ليست أسّاً: الأسّ يقع إلى يمين الألف)
+      {
+        const alef = q => q.h >= 0.5 * ref && q.w <= 0.3 * q.h && !q.bar, ham = q => q.w <= 0.6 * ref && q.h <= 0.6 * ref && q.w > 0.15 * ref;
+        const ah = (al, hm) => alef(al) && ham(hm) && hm.y1 <= al.y0 + 0.15 * al.h && al.y0 - hm.y1 <= 0.3 * ref && Math.abs(hm.cx - al.cx) <= 0.2 * ref;
+        if (ah(a, b) || ah(b, a)) { uni(i, j); continue; }
       }
       if (a.bar && b.bar) {
         const ov = ix / Math.max(Math.min(a.w, b.w), 1e-9);
@@ -192,6 +198,7 @@
         let r = null;
         if (nb.cy < bb.y0 + 0.4 * bb.h && nb.y1 < bb.cy + 0.15 * bb.h) r = 'sup';
         else if (nb.cy > bb.cy + 0.35 * bb.h && nb.y0 > bb.cy - 0.05 * bb.h && nb.y1 > bb.y1 + 0.1 * bb.h) r = 'sub';
+        if (r === 'sub' && !(nb.h < 0.62 * bb.h)) r = null; /* الدليل أصغر بوضوح من أساسه */
         if (!r) continue;
         if (b.type === 'frac' && !(r === 'sup' && nb.y1 < bb.y0 + 0.15 * bb.h)) continue; // رمز بجانب كسر ليس أسّاً له
         const pref = rtl ? (bb.cx > nb.cx ? 0 : 1e-6) : (bb.cx < nb.cx ? 0 : 1e-6);
@@ -245,6 +252,10 @@
         const opp = infos.some(o => o !== d && o !== b && o.w < 0.3 * rf && o.h < 0.3 * rf && o.cx >= b.x0 && o.cx <= b.x1 && (o.cy - b.cy) * (d.cy - b.cy) < 0);
         if (!opp) gone.add(d);
       }));
+      /* نقرة وحيدة النقطة داخل صندوق رمز كبير (مثل < أو >) لمسة عابرة لا تنتمي إليه */
+      infos.filter(q => q.w === 0 && q.h === 0).forEach(d => {
+        if (infos.some(b => b !== d && !b.bar && b.w >= 0.7 * rf && b.h >= 0.7 * rf && b.pts.length >= 20 && d.cx > b.x0 && d.cx < b.x1 && d.cy > b.y0 && d.cy < b.y1)) gone.add(d);
+      });
       for (let i = infos.length - 1; i >= 0; i--) if (gone.has(infos[i])) infos.splice(i, 1);
     }
     return analyzeLevel(infos, opt, 0);
