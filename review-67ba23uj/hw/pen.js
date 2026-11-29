@@ -7,7 +7,7 @@
   var VER = (function () { var s = document.currentScript; var m = s && s.src.match(/[?&]v=([\w]+)/); return m ? m[1] : 'x'; })();
   var OPS = ['+', '−', '-', '×', '÷', '=', '≠', '<', '>', '≤', '≥', '±', '≈', '∼', '·', '*', '/'];
   var DIGITS = '٠١٢٣٤٥٦٧٨٩٫';
-  var panel, pad, ctx, out, st, alts, strokes = [], cur = null, res = null, timer = null, ready = null, fixes = [];
+  var panel, pad, ctx, out, st, alts, strokes = [], cur = null, res = null, lines = [], R = null, timer = null, ready = null, fixes = [];
   try { fixes = JSON.parse(localStorage.getItem('hwfixes') || '[]'); } catch (e) { }
 
   function load(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.charset = 'utf-8'; s.src = src; s.onload = ok; s.onerror = function () { no(new Error('تعذّر تحميل ' + src)); }; document.head.appendChild(s); }); }
@@ -26,7 +26,7 @@
   function css() {
     if (document.getElementById('hwpCss')) return;
     var s = document.createElement('style'); s.id = 'hwpCss';
-    s.textContent = '#hwpPanel{position:fixed;left:0;right:0;bottom:0;z-index:9990;background:#fff;color:#1b2230;border-top:3px solid #0e6658;box-shadow:0 -6px 24px rgba(0,0,0,.18);direction:rtl;font-family:inherit;display:none;max-height:62vh;overflow:auto}' +
+    s.textContent = '#hwpPanel{position:fixed;left:0;right:0;bottom:0;z-index:9990;background:#fff;color:#1b2230;border-top:3px solid #0e6658;box-shadow:0 -6px 24px rgba(0,0,0,.18);direction:rtl;font-family:inherit;display:none;max-height:92vh;overflow:auto}#hwpPanel.big{top:0;max-height:none;height:100vh}#hwpPanel.big #hwpPad{height:calc(100vh - 250px)}#hwpPanel.big #hwpOut{min-height:calc(100vh - 330px)}' +
       '#hwpPanel .ph{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#e8f3ef;font-weight:700}' +
       '#hwpPanel .ph small{font-weight:400;color:#5b6474;flex:1}' +
       '#hwpPanel button{font:inherit;font-size:14px;border:1px solid #9bb;background:#fff;border-radius:8px;padding:6px 14px;cursor:pointer;color:#1b2230}' +
@@ -34,8 +34,8 @@
       '#hwpPanel button:disabled{opacity:.5;cursor:default}' +
       '#hwpPanel .body{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px;padding:10px 14px}' +
       '@media(max-width:800px){#hwpPanel .body{grid-template-columns:1fr}}' +
-      '#hwpPad{width:100%;height:190px;border:2px dashed #aab;border-radius:10px;background:#fbfcfd;touch-action:none;display:block;cursor:crosshair}' +
-      '#hwpOut{min-height:120px;font-size:32px;line-height:1.9;direction:rtl;text-align:right;overflow-x:auto;border:1px solid #d3d9e1;border-radius:10px;padding:6px 12px;background:#fff}' +
+      '#hwpPad{width:100%;height:max(300px,44vh);border:2px dashed #aab;border-radius:10px;background:#fbfcfd;touch-action:none;display:block;cursor:crosshair}' +
+      '#hwpOut{min-height:max(200px,36vh);font-size:32px;line-height:1.9;direction:rtl;text-align:right;overflow-x:auto;border:1px solid #d3d9e1;border-radius:10px;padding:6px 12px;background:#fff}' +
       '#hwpPanel .tok{display:inline-block;border-radius:6px;padding:0 1px;cursor:pointer;border-bottom:3px solid transparent}' +
       '#hwpPanel .tok.op{margin:0 .35em;padding:0 2px}' +
       '#hwpPanel .tok:hover{background:#e8f1f8;border-color:#0e6658}' +
@@ -43,6 +43,7 @@
       '#hwpPanel .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px}' +
       '#hwpPanel .frac>.n{border-bottom:2px solid #1b2230;padding:0 6px}#hwpPanel .frac>.d{padding:0 6px}' +
       '#hwpPanel .rad{display:inline-block;border-top:2px solid #1b2230;padding:0 4px;margin-right:2px}' +
+      '#hwpPanel .ln{border-bottom:1px dashed #d3d9e1;padding:2px 0;font-size:28px;line-height:1.8}#hwpPanel .ln:last-child{border-bottom:0}' +
       '#hwpPanel .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}' +
       '#hwpAlts{position:fixed;z-index:9999;background:#fff;border:1px solid #9bb;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);padding:8px;max-width:330px;direction:rtl;display:none}' +
       '#hwpAlts b{display:inline-block;min-width:36px;text-align:center;margin:2px;padding:3px 8px;border:2px solid #ccd;border-radius:8px;font-size:20px;cursor:pointer;font-weight:400}' +
@@ -55,16 +56,17 @@
     if (panel) return;
     css();
     panel = document.createElement('div'); panel.id = 'hwpPanel';
-    panel.innerHTML = '<div class="ph"><span>✎ كتابة المعادلة بالقلم</span><small>اكتب المعادلة ثم توقف لحظة. انقر أي رمز لتصحيحه، ثم أدرجها في المحرر.</small><span id="hwpSt" style="font-size:12px;color:#5b6474">جارٍ تحميل النموذج…</span><button id="hwpX">✕ إغلاق</button></div>' +
+    panel.innerHTML = '<div class="ph"><span>✎ كتابة المعادلة بالقلم</span><small>اكتب المعادلة ثم توقف لحظة. انقر أي رمز لتصحيحه، ثم أدرجها في المحرر.</small><span id="hwpSt" style="font-size:12px;color:#5b6474">جارٍ تحميل النموذج…</span><button id="hwpBig">⛶ تكبير</button><button id="hwpX">✕ إغلاق</button></div>' +
       '<div class="body"><div><canvas id="hwpPad"></canvas><div class="row"><button id="hwpGo">تعرّف الآن</button><button id="hwpUndo">تراجع</button><button id="hwpClr">مسح</button><button id="hwpCp">نسخ التفاصيل</button></div></div>' +
       '<div><div id="hwpOut"></div><div class="row"><button class="p" id="hwpIns" disabled>إدراج في المحرر ⏎</button><span style="font-size:12px;color:#5b6474">نسخة تجريبية: تعرّفها مقيس على خط كاتب واحد، وتصحيحاتك تُحفظ في متصفحك فتتعلّم منها.</span></div></div></div>';
     document.body.appendChild(panel);
     alts = document.createElement('div'); alts.id = 'hwpAlts'; document.body.appendChild(alts);
     pad = panel.querySelector('#hwpPad'); ctx = pad.getContext('2d'); out = panel.querySelector('#hwpOut'); st = panel.querySelector('#hwpSt');
     panel.querySelector('#hwpX').onclick = close;
+    panel.querySelector('#hwpBig').onclick = function () { panel.classList.toggle('big'); this.textContent = panel.classList.contains('big') ? '⛶ تصغير' : '⛶ تكبير'; setTimeout(size, 50); document.body.style.paddingBottom = panel.classList.contains('big') ? '' : Math.round(panel.getBoundingClientRect().height + 8) + 'px'; };
     panel.querySelector('#hwpGo').onclick = recognize;
     panel.querySelector('#hwpClr').onclick = clear;
-    panel.querySelector('#hwpUndo').onclick = function () { strokes.pop(); redraw(); res = null; render(); if (strokes.length) recognize(); };
+    panel.querySelector('#hwpUndo').onclick = function () { strokes.pop(); redraw(); res = null; lines = []; render(); if (strokes.length) recognize(); };
     panel.querySelector('#hwpIns').onclick = insert;
     panel.querySelector('#hwpCp').onclick = copyLog;
     pad.addEventListener('pointerdown', function (e) { if (e.button > 0) return; pad.setPointerCapture(e.pointerId); clearTimeout(timer); cur = [pos(e)]; strokes.push(cur); e.preventDefault(); });
@@ -81,11 +83,11 @@
   function pos(e) { var r = pad.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
   function size() { if (!pad) return; var r = pad.getBoundingClientRect(), d = window.devicePixelRatio || 1; pad.width = r.width * d; pad.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0); redraw(); }
   function redraw() { var r = pad.getBoundingClientRect(); ctx.clearRect(0, 0, r.width, r.height); ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#14213d'; strokes.forEach(function (s) { ctx.beginPath(); s.forEach(function (p, i) { i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); if (s.length === 1) ctx.lineTo(s[0][0] + .1, s[0][1]); ctx.stroke(); }); }
-  function clear() { strokes = []; res = null; clearTimeout(timer); redraw(); render(); }
+  function clear() { strokes = []; res = null; lines = []; clearTimeout(timer); redraw(); render(); }
 
   function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
-  function tokHTML(ti) { var t = res.tokens[ti]; return '<span class="tok' + (OPS.indexOf(t.label) >= 0 ? ' op' : '') + (t.fixed ? ' fixed' : '') + '" data-i="' + ti + '">' + esc(t.label) + '</span>'; }
-  function isD(x) { return x && x.sym && DIGITS.indexOf(res.tokens[x.ti].label) >= 0; }
+  function tokHTML(ti) { var t = R.tokens[ti]; return '<span class="tok' + (OPS.indexOf(t.label) >= 0 ? ' op' : '') + (t.fixed ? ' fixed' : '') + '" data-i="' + ti + '">' + esc(t.label) + '</span>'; }
+  function isD(x) { return x && x.sym && DIGITS.indexOf(R.tokens[x.ti].label) >= 0; }
   function node(w) {
     if (!w) return '';
     if (w.seq) { var o = [], i = 0; while (i < w.seq.length) { if (isD(w.seq[i])) { var j = i; while (j < w.seq.length && isD(w.seq[j])) j++; var g = w.seq.slice(i, j).map(node).join(''); o.push(j - i > 1 ? '<span style="direction:ltr;unicode-bidi:isolate;display:inline-block">' + g + '</span>' : g); i = j; } else { o.push(node(w.seq[i])); i++; } } return o.join(''); }
@@ -95,34 +97,56 @@
     if (w.script) return node(w.script) + (w.sup.length ? '<sup>' + w.sup.map(node).join('') + '</sup>' : '') + (w.sub.length ? '<sub>' + w.sub.map(node).join('') + '</sub>' : '');
     return '';
   }
-  function render() { if (!res) { out.innerHTML = ''; panel.querySelector('#hwpIns').disabled = true; return; } out.innerHTML = node(res.tree); panel.querySelector('#hwpIns').disabled = false; }
+  function splitLines(all) {
+    var info = all.map(function (s, i) { var y0 = 1e9, y1 = -1e9; s.forEach(function (p) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); return { i: i, y0: y0, y1: y1, h: y1 - y0 }; });
+    var mx = Math.max.apply(null, info.map(function (o) { return o.h; }).concat([1])), big = info.filter(function (o) { return o.h >= 0.4 * mx; }).map(function (o) { return o.h; }).sort(function (a, b) { return a - b; }), ref = big.length ? big[big.length >> 1] : mx;
+    info.sort(function (a, b) { return a.y0 - b.y0; });
+    var groups = [];
+    info.forEach(function (o) {
+      var g = groups[groups.length - 1];
+      if (g && o.y0 <= g.y1 + 0.3 * ref) { g.m.push(o.i); g.y1 = Math.max(g.y1, o.y1); return; }
+      groups.push({ m: [o.i], y1: o.y1 });
+    });
+    return groups.map(function (g) { return g.m.sort(function (a, b) { return a - b; }); });
+  }
+    function render() {
+    if (!lines.length) { out.innerHTML = ''; panel.querySelector('#hwpIns').disabled = true; return; }
+    out.innerHTML = lines.map(function (L, li) { R = L.res; return '<div class="ln" data-l="' + li + '">' + node(R.tree) + '</div>'; }).join('');
+    panel.querySelector('#hwpIns').disabled = false;
+    panel.querySelector('#hwpIns').textContent = lines.length > 1 ? 'إدراج ' + lines.length + ' معادلات في المحرر ⏎' : 'إدراج في المحرر ⏎';
+  }
   function recognize() {
     clearTimeout(timer);
     if (!strokes.length) return;
     boot().then(function () {
-      try { var t0 = performance.now(); res = HW.recognize(strokes.map(function (s) { return s.map(function (p) { return [p[0], p[1]]; }); }), {}); st.textContent = 'زمن التعرف ' + Math.round(performance.now() - t0) + ' ملّي ثانية'; render(); }
+      try {
+        var t0 = performance.now();
+        lines = splitLines(strokes).map(function (ids) { var ls = ids.map(function (k) { return strokes[k].map(function (p) { return [p[0], p[1]]; }); }); return { strokes: ls, res: HW.recognize(ls, {}) }; });
+        res = lines.length ? lines[0].res : null;
+        st.textContent = lines.length + ' سطر — زمن التعرف ' + Math.round(performance.now() - t0) + ' ملّي ثانية'; render();
+      }
       catch (e) { st.textContent = 'خطأ: ' + e.message; console.error(e); }
     }).catch(function (e) { st.textContent = String(e.message || e); });
   }
   function onTok(e) {
-    var el = e.target.closest('.tok'); if (!el || !res) return;
-    var i = +el.dataset.i, t = res.tokens[i], seen = {}, list = [];
+    var el = e.target.closest('.tok'); if (!el || !lines.length) return;
+    var li = +el.closest('.ln').dataset.l, i = +el.dataset.i, t = lines[li].res.tokens[i], seen = {}, list = [];
     (t.alts || []).concat(t.ranked.map(function (r) { return r[0]; })).forEach(function (l) { if (!seen[l]) { seen[l] = 1; list.push(l); } });
     alts.innerHTML = list.slice(0, 12).map(function (l, k) { return '<b data-l="' + esc(l) + '" style="' + (k < 3 ? 'border-color:#0e6658' : '') + '">' + esc(l) + '</b>'; }).join('') +
       '<div style="margin-top:6px;display:flex;gap:6px;align-items:center"><input id="hwpIn" placeholder="أو اكتب الرمز (مثل ع أو نق)" style="flex:1;font-size:18px;padding:4px 8px;border:1px solid #aab;border-radius:8px"><b data-ok="1" style="padding:4px 12px">✓</b></div><small>الإطار الأخضر = أقرب ٣ بدائل</small>';
     var r = el.getBoundingClientRect(); alts.style.display = 'block';
     alts.style.top = Math.max(6, Math.min(window.innerHeight - 190, r.top - 170)) + 'px'; alts.style.left = Math.max(6, Math.min(window.innerWidth - 340, r.left - 60)) + 'px';
-    alts.dataset.i = i;
+    alts.dataset.i = i; alts.dataset.l = li;
   }
   function onAlt(e) {
     var b = e.target.closest('b'); if (!b) return;
-    var i = +alts.dataset.i, t = res.tokens[i], to = b.dataset.ok ? (document.getElementById('hwpIn').value || '').trim() : b.dataset.l;
+    var li = +alts.dataset.l, L = lines[li], i = +alts.dataset.i, t = L.res.tokens[i], to = b.dataset.ok ? (document.getElementById('hwpIn').value || '').trim() : b.dataset.l;
     if (!to) return;
     if (to !== t.label) {
-      var pts = t.strokes.map(function (k) { return strokes[k].map(function (p) { return [+p[0].toFixed(1), +p[1].toFixed(1)]; }); });
+      var pts = t.strokes.map(function (k) { return L.strokes[k].map(function (p) { return [+p[0].toFixed(1), +p[1].toFixed(1)]; }); });
       fixes.push({ from: t.label, to: to, strokes: pts, ts: Date.now(), src: 'editor' });
       try { localStorage.setItem('hwfixes', JSON.stringify(fixes)); } catch (_) { }
-      try { if (t.relH >= 0.3) HW.addSamples([t.strokes.map(function (k) { return strokes[k].map(function (p) { return [p[0], p[1]]; }); })], [to], 1); } catch (_) { }
+      try { if (t.relH >= 0.3) HW.addSamples([t.strokes.map(function (k) { return L.strokes[k].map(function (p) { return [p[0], p[1]]; }); })], [to], 1); } catch (_) { }
       t.from0 = t.from0 || t.label; t.label = to; t.fixed = true;
     }
     alts.style.display = 'none'; render();
@@ -131,7 +155,7 @@
   /* ---- من شجرة التعرف إلى عقد المحرر ---- */
   function toNodes(w, A, items) {
     if (!w) return;
-    if (w.sym) { Array.from(res.tokens[w.ti].label).forEach(function (c) { items.push(A.ch(c)); }); }
+    if (w.sym) { Array.from(R.tokens[w.ti].label).forEach(function (c) { items.push(A.ch(c)); }); }
     else if (w.frac) { var f = A.F.frac(); f.c[0].items = rowItems(w.frac[0], A); f.c[1].items = rowItems(w.frac[1], A); items.push(f); }
     else if (w.root) {
       if (w.index) { var r = A.F.root(); r.c[0].items = rowItems(w.index, A); r.c[1].items = rowItems(w.root, A); items.push(r); }
@@ -159,13 +183,16 @@
   }
   function insert() {
     var A = window.__hwApi;
-    if (!res || !A) { st.textContent = 'المحرر غير جاهز لاستقبال المعادلة'; return; }
+    if (!lines.length || !A) { st.textContent = 'المحرر غير جاهز لاستقبال المعادلة'; return; }
     try {
-      var items = rowItems(res.tree, A);
-      if (!items.length) return;
-      pushLog({ ts: Date.now(), s: snap(), rec: res.tokens.map(function (t) { return t.fixed ? t.from0 || t.label : t.label; }).join(' '), fin: res.tokens.map(function (t) { return t.label; }).join(' '), fixes: res.tokens.filter(function (t) { return t.fixed; }).length });
-      A.ins([{ items: items }]);
-      st.textContent = 'أُدرجت المعادلة عند المؤشر. اكتب التالية أو أغلق.';
+      var rows = [];
+      lines.forEach(function (L) {
+        R = L.res; var items = rowItems(R.tree, A); if (!items.length) return; rows.push({ items: items });
+        pushLog({ ts: Date.now(), s: L.strokes.map(function (q) { return q.filter(function (_, k) { return k % 2 === 0; }).map(function (p) { return [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]; }); }), rec: R.tokens.map(function (t) { return t.from0 || t.label; }).join(' '), fin: R.tokens.map(function (t) { return t.label; }).join(' '), fixes: R.tokens.filter(function (t) { return t.fixed; }).length });
+      });
+      if (!rows.length) return;
+      A.ins(rows);
+      st.textContent = 'أُدرجت ' + rows.length + ' معادلة عند المؤشر. اكتب التالية أو أغلق.';
       clear();
     } catch (e) { st.textContent = 'تعذّر الإدراج: ' + e.message; console.error(e); }
   }
