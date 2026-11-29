@@ -147,7 +147,7 @@
     });
     items.forEach((it, i) => {
       const r = rk[i]; if (!r.length) return;
-      if (it.hooked && (r[0][0] === '−' || r[0][0] === '-')) { const oi = r.findIndex(e => e[0] === 'س'); if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } else r.unshift(['س', r[0][1] + 1e-6]); }
+      if (it.hooked && it.relH >= 0.3 && (r[0][0] === '−' || r[0][0] === '-')) { const oi = r.findIndex(e => e[0] === 'س'); if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } else r.unshift(['س', r[0][1] + 1e-6]); }
       if (it.straight && it.relH >= 0.6 && !STRAIGHT_OK.includes(r[0][0])) { const oi = r.findIndex(e => e[0] === '١'); if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } else r.unshift(['١', r[0][1] + 1e-6]); }
       if (r[0][0] === '°' && it.bbox) {
         const nb = nbOf(items, i);
@@ -253,6 +253,20 @@
     // رمز عملية/مقارنة وحده لا يكون أسّاً ولا دليلاً: يُعاد إلى الصف بعد أساسه (مثل = صغيرة منخفضة بعد ٣)
     const OPSET = ['=', '+', '−', '×', '÷', '<', '>', '≤', '≥', '≠', '±', '≈'];
     const isOpNode = k => !!k && ((k.sym && OPSET.includes(tokens[k.ti].label)) || (k.seq && k.seq.length > 0 && k.seq.every(isOpNode)));
+    /* علامة صغيرة (تُقرأ ٠) فوق رمز أكبر ضمن امتداده الأفقي ليست صفراً بل لمسة عابرة: تُحذف */
+    (function prune(w) {
+      if (!w || typeof w !== 'object') return;
+      if (w.seq) {
+        w.seq = w.seq.filter(x => {
+          if (!(x && x.sym)) return true;
+          const t = tokens[x.ti];
+          if (t.label !== '٠' || !(t.relH < 0.3 && t.relW < 0.4)) return true;
+          const b = t.bbox, cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+          return !w.seq.some(y => y !== x && y && y.sym && (() => { const u = tokens[y.ti].bbox; return cx >= u.x0 && cx <= u.x1 && (u.x1 - u.x0) >= 1.2 * (b.x1 - b.x0) && cy < (u.y0 + u.y1) / 2; })());
+        });
+      }
+      for (const k in w) { const v = w[k]; if (k === 'ti' || k === 't') continue; if (Array.isArray(v)) v.forEach(prune); else if (v && typeof v === 'object') prune(v); }
+    })(w);
     (function unwrap(w) {
       if (!w) return;
       if (w.seq) {

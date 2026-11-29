@@ -236,6 +236,17 @@
     const infos = [];
     strokes.forEach((pts, i) => { if (pts && pts.length) infos.push(mkInfo(pts, i)); });
     for (const s of infos) { s.bar = isBar(s); s.root = s.bar ? null : rootInfo(s); }
+    /* نقرة بنقطة واحدة ملاصقة لخط أفقي بلا نقطة مقابلة ليست نقطة ÷ بل لمسة عابرة: تُهمل */
+    {
+      const rf = refHeight(infos), gone = new Set();
+      const flat = q => q.h <= 0.3 * q.w && q.w >= 0.5 * rf;
+      infos.filter(q => q.w === 0 && q.h === 0).forEach(d => infos.forEach(b => {
+        if (b === d || !(b.bar || flat(b)) || d.cx < b.x0 || d.cx > b.x1 || Math.abs(d.cy - b.cy) >= 0.7 * rf || b.w >= 2 * rf) return;
+        const opp = infos.some(o => o !== d && o !== b && o.w < 0.3 * rf && o.h < 0.3 * rf && o.cx >= b.x0 && o.cx <= b.x1 && (o.cy - b.cy) * (d.cy - b.cy) < 0);
+        if (!opp) gone.add(d);
+      }));
+      for (let i = infos.length - 1; i >= 0; i--) if (gone.has(infos[i])) infos.splice(i, 1);
+    }
     return analyzeLevel(infos, opt, 0);
   }
   const API = { analyze, groupSymbols, _isBar: isBar, _rootInfo: rootInfo, _mkInfo: mkInfo };
