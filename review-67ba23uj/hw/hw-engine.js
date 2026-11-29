@@ -141,7 +141,7 @@
       it.dotRel = rel;
       const want = rel < ZERO_MAX ? '٠' : '.';
       const oi = r.findIndex(e => e[0] === want);
-      if (r[0][0] === '٠' || r[0][0] === '.') {
+      if (r[0][0] === '٠' || r[0][0] === '.' || r[0][0] === '′') {
         if (r[0][0] !== want) { if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } else r.unshift([want, r[0][1] + 1e-6]); }
       } else if (!DOTS.includes(r[0][0])) r.unshift([want, r[0][1] + 1e-6]);
     });
@@ -169,7 +169,7 @@
         const od = r[0][0] === dg ? lt : dg, oi = r.findIndex(e => e[0] === od); if (oi < 0 || oi > 5) continue;
         let nd = 0, nl = 0;
         for (const k of [items[i].prev, items[i].next]) { if (k < 0 || inPair(top1[k])) continue; if (isDigit(top1[k])) nd++; else if (isLetter(top1[k])) nl++; }
-        const want = nd > nl ? dg : nl > nd ? lt : null;
+        const want = nd > nl ? dg : nl > nd ? lt : (r[0][0] === lt && nl === 0 ? dg : null);
         if (want && want !== r[0][0]) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); top1[i] = want; }
         break;
       }
