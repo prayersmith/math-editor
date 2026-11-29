@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>تجربة التعرف على المعادلات بخط اليد — نسخة تجريبية</title>
+<style>
+:root{--ink:#14213d;--acc:#1b6ca8;--bg:#f6f4ef;--card:#fff;--line:#d9d4c7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Amiri','Noto Naskh Arabic','Segoe UI',Tahoma,sans-serif;font-size:18px}
+header{padding:12px 16px;background:var(--ink);color:#fff}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;font-size:14px;opacity:.85}
+main{max-width:980px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+#pad{display:block;width:100%;height:300px;background:#fff;border:2px dashed var(--line);border-radius:10px;touch-action:none;cursor:crosshair}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--acc);background:#fff;color:var(--acc);cursor:pointer}
+button.p{background:var(--acc);color:#fff}
+button:disabled{opacity:.4}
+#out{min-height:90px;font-size:34px;line-height:1.9;direction:rtl;text-align:right;overflow-x:auto}
+.tok{display:inline-block;border-radius:8px;padding:0 6px;margin:0 1px;cursor:pointer;border-bottom:3px solid transparent}
+.tok:hover{background:#e8f1f8;border-color:var(--acc)}
+.tok.fixed{background:#e6f4e6;border-color:#2a8a2a}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px}
+.frac>.n{border-bottom:2px solid var(--ink);padding:0 6px}
+.frac>.d{padding:0 6px}
+.rad{display:inline-block;border-top:2px solid var(--ink);padding:0 4px;margin-right:2px}
+sup,sub{font-size:.6em}
+#alts{position:fixed;z-index:9;background:#fff;border:1px solid var(--acc);border-radius:10px;box-shadow:0 6px 24px #0003;padding:8px;display:none;max-width:320px}
+#alts b{display:inline-block;min-width:44px;text-align:center;border:1px solid var(--line);border-radius:8px;margin:3px;padding:2px 8px;font-size:26px;cursor:pointer;font-weight:400}
+#alts b:hover{background:#e8f1f8}
+#alts small{display:block;font-size:13px;color:#666;margin-top:4px}
+.note{font-size:14px;color:#555;line-height:1.7}
+#st{font-size:14px;color:#555}
+</style>
+</head>
+<body>
+<header>
+<h1>تجربة التعرف على المعادلات بخط اليد <span style="font-size:13px;opacity:.8">— نسخة تجريبية</span></h1>
+<p>اكتب المعادلة بالقلم أو الإصبع ثم توقف لحظة. انقر أي رمز لتصحيحه. يعمل على جهازك فقط ولا يرسل شيئاً.</p>
+</header>
+<main>
+<div class="card">
+<canvas id="pad"></canvas>
+<div class="row">
+<button class="p" id="go">تعرّف الآن</button>
+<button id="undo">تراجع</button>
+<button id="clr">مسح</button>
+<label class="note"><input type="checkbox" id="auto" checked> تعرّف تلقائياً بعد التوقف</label>
+<span id="st">جارٍ تحميل النموذج…</span>
+</div>
+</div>
+<div class="card">
+<div id="out"></div>
+<div class="row">
+<button id="copy" disabled>نسخ النص</button>
+<button id="dl" disabled>تنزيل التصحيحات (<span id="nfix">0</span>)</button>
+<span class="note" id="info"></span>
+</div>
+</div>
+<div class="card note">
+نسخة تجريبية. تعرّفها على خط كاتب واحد (أ. محمد) قيس بنسبة: <b>٨٧٪</b> من المعادلات القصيرة تحتاج تصحيح رمزين أو أقل، و<b>٣٨٪</b> تخرج صحيحة تماماً، وهي أرقام مقيسة على المعادلات التي ضُبطت عليها القواعد فقد تكون أعلى من الواقع. دقتها على كتّاب آخرين لم تُقَس بعد؛ تصحيحاتك تُحفظ في متصفحك ويمكنك تنزيلها لتحسين النموذج.
+</div>
+</main>
+<div id="alts"></div>
+<script charset="utf-8" src="engine.js"></script>
+<script charset="utf-8" src="hw-engine.js"></script>
+<script charset="utf-8">
+(function(){
+'use strict';
+const pad=document.getElementById('pad'),ctx=pad.getContext('2d'),out=document.getElementById('out'),st=document.getElementById('st'),alts=document.getElementById('alts');
+let strokes=[],cur=null,res=null,timer=null,fixes=[];
+try{fixes=JSON.parse(localStorage.getItem('hwfixes')||'[]')}catch(e){}
+document.getElementById('nfix').textContent=fixes.length;
+function size(){const r=pad.getBoundingClientRect(),d=window.devicePixelRatio||1;pad.width=r.width*d;pad.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);redraw()}
+function redraw(){const r=pad.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#14213d';
+ for(const s of strokes){ctx.beginPath();s.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));if(s.length===1){ctx.arc(s[0][0],s[0][1],1.5,0,7);ctx.fill()}ctx.stroke()}}
+function pos(e){const r=pad.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+pad.addEventListener('pointerdown',e=>{pad.setPointerCapture(e.pointerId);clearTimeout(timer);cur=[pos(e)];strokes.push(cur);redraw();alts.style.display='none'});
+pad.addEventListener('pointermove',e=>{if(!cur)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const q of evs)cur.push(pos(q));redraw()});
+function up(){if(!cur)return;cur=null;if(document.getElementById('auto').checked){clearTimeout(timer);timer=setTimeout(recognize,900)}}
+pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
+document.getElementById('undo').onclick=()=>{strokes.pop();redraw();res=null;render();if(strokes.length)recognize()};
+document.getElementById('clr').onclick=()=>{strokes=[];redraw();res=null;render()};
+document.getElementById('go').onclick=recognize;
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function tokHTML(ti){const t=res.tokens[ti];return '<span class="tok'+(t.fixed?' fixed':'')+'" data-i="'+ti+'">'+esc(t.label)+'</span>'}
+function node(w){
+ if(!w)return '';
+ if(w.seq)return w.seq.map(node).join(' ');
+ if(w.sym)return tokHTML(w.ti);
+ if(w.frac)return '<span class="frac"><span class="n">'+node(w.frac[0])+'</span><span class="d">'+node(w.frac[1])+'</span></span>';
+ if(w.root)return (w.index?'<sup>'+node(w.index)+'</sup>':'')+'√<span class="rad">'+node(w.root)+'</span>';
+ if(w.script)return node(w.script)+(w.sup.length?'<sup>'+w.sup.map(node).join(' ')+'</sup>':'')+(w.sub.length?'<sub>'+w.sub.map(node).join(' ')+'</sub>':'');
+ return '';
+}
+function plain(w){
+ if(!w)return '';
+ if(w.seq)return w.seq.map(plain).join(' ');
+ if(w.sym)return res.tokens[w.ti].label;
+ if(w.frac)return '('+plain(w.frac[0])+')/('+plain(w.frac[1])+')';
+ if(w.root)return '√'+(w.index?'['+plain(w.index)+']':'')+'('+plain(w.root)+')';
+ if(w.script)return plain(w.script)+(w.sup.length?'^('+w.sup.map(plain).join(' ')+')':'')+(w.sub.length?'_('+w.sub.map(plain).join(' ')+')':'');
+ return '';
+}
+function render(){
+ if(!res){out.innerHTML='';document.getElementById('copy').disabled=true;document.getElementById('info').textContent='';return}
+ out.innerHTML=node(res.tree);document.getElementById('copy').disabled=false;
+ document.getElementById('info').textContent='انقر أي رمز لاختيار بديل.';
+}
+function recognize(){
+ clearTimeout(timer);
+ if(!strokes.length||!HW.model.ready)return;
+ try{
+  const t0=performance.now();
+  res=HW.recognize(strokes.map(s=>s.map(p=>[p[0],p[1]])),{});
+  st.textContent='زمن التعرف '+Math.round(performance.now()-t0)+' ملّي ثانية';
+  render();
+ }catch(e){st.textContent='خطأ: '+e.message;console.error(e)}
+}
+out.addEventListener('click',e=>{
+ const el=e.target.closest('.tok');if(!el||!res)return;
+ const i=+el.dataset.i,t=res.tokens[i],seen=new Set();
+ const list=[];
+ for(const l of (t.alts||[]).concat(t.ranked.map(r=>r[0])))if(!seen.has(l)){seen.add(l);list.push(l)}
+ alts.innerHTML=list.slice(0,12).map((l,k)=>'<b data-l="'+esc(l)+'" style="'+(k<3?'border-color:var(--acc)':'')+'">'+esc(l)+'</b>').join('')+'<small>الإطار الأزرق = أقرب ٣ بدائل</small>';
+ const r=el.getBoundingClientRect();alts.style.display='block';
+ alts.style.top=Math.min(window.innerHeight-160,r.bottom+6)+'px';alts.style.left=Math.max(6,Math.min(window.innerWidth-330,r.left-60))+'px';
+ alts.dataset.i=i;
+});
+alts.addEventListener('click',e=>{
+ const b=e.target.closest('b');if(!b)return;const i=+alts.dataset.i,t=res.tokens[i],to=b.dataset.l;
+ if(to!==t.label){
+  const pts=t.strokes.map(k=>strokes[k].map(p=>[+(p[0]).toFixed(1),+(p[1]).toFixed(1)]));
+  fixes.push({from:t.label,to:to,strokes:pts,ts:Date.now()});
+  try{localStorage.setItem('hwfixes',JSON.stringify(fixes))}catch(_){}
+  document.getElementById('nfix').textContent=fixes.length;document.getElementById('dl').disabled=false;
+  t.label=to;t.fixed=true;
+ }
+ alts.style.display='none';render();
+});
+document.addEventListener('pointerdown',e=>{if(!alts.contains(e.target)&&!e.target.classList.contains('tok'))alts.style.display='none'});
+document.getElementById('copy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(plain(res.tree))};
+document.getElementById('dl').disabled=!fixes.length;
+document.getElementById('dl').onclick=()=>{const b=new Blob([JSON.stringify(fixes)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='hw-fixes.json';a.click()};
+window.addEventListener('resize',size);size();
+fetch('hw-model.bin').then(r=>r.arrayBuffer()).then(b=>{const n=HW.loadModel(b);st.textContent='جاهز — '+n+' عيّنة';document.getElementById('go').disabled=false;if(strokes.length)recognize()}).catch(e=>{st.textContent='تعذّر تحميل النموذج: '+e.message});
+window.__hw={get strokes(){return strokes},set strokes(v){strokes=v;redraw()},recognize,get res(){return res}};
+})();
+</script>
+</body>
+</html>
