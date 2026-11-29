@@ -177,6 +177,15 @@
   }
   function copyLog() {
     var txt = localStorage.getItem('hwlog') || '[]', ta = document.getElementById('hwpTa');
+    try {
+      var Lg = JSON.parse(txt);
+      (lines || []).forEach(function (L) {
+        if (!L.res || !L.res.tokens) return;
+        var Rr = L.res;
+        Lg.push({ ts: Date.now(), pending: true, s: L.strokes.map(function (q) { return q.map(function (p) { return [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]; }); }), rec: Rr.tokens.map(function (t) { return t.from0 || t.label; }).join(' '), fin: Rr.tokens.map(function (t) { return t.label; }).join(' '), fixes: Rr.tokens.filter(function (t) { return t.fixed; }).length });
+      });
+      txt = JSON.stringify(Lg);
+    } catch (e) { }
     if (!ta) { ta = document.createElement('textarea'); ta.id = 'hwpTa'; ta.style.cssText = 'width:100%;height:70px;direction:ltr;font-size:11px;margin-top:6px'; panel.querySelector('.body > div').appendChild(ta); }
     ta.value = txt; ta.select();
     try { navigator.clipboard.writeText(txt); } catch (e) { try { document.execCommand('copy'); } catch (_) { } }
