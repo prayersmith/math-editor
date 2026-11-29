@@ -282,7 +282,7 @@
         w.seq.forEach(fix);
         for (let i = 0; i < w.seq.length; i++) {
           const x = w.seq[i];
-          if (x && x.script && x.script.sym && isDigit(tokens[x.script.ti].label) && !x.sup.length && x.sub.length === 1 && x.sub[0].sym && DECSEP.includes(tokens[x.sub[0].ti].label) && w.seq[i + 1] && w.seq[i + 1].sym && isDigit(tokens[w.seq[i + 1].ti].label)) {
+          if (x && x.script && x.script.sym && isDigit(tokens[x.script.ti].label) && !x.sup.length && x.sub.length === 1 && x.sub[0].sym && (DECSEP.includes(tokens[x.sub[0].ti].label) || (['د', 'ر', 'و', 'ز', 'ء', 'ل'].includes(tokens[x.sub[0].ti].label) && tokens[x.sub[0].ti].relH < 0.9)) && ((w.seq[i + 1] && w.seq[i + 1].sym && isDigit(tokens[w.seq[i + 1].ti].label)) || (w.seq[i - 1] && w.seq[i - 1].sym && isDigit(tokens[w.seq[i - 1].ti].label)))) {
             tokens[x.sub[0].ti].label = '٫'; w.seq.splice(i, 1, x.sub[0], x.script); i++;
           }
         }
