@@ -21,7 +21,8 @@ button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--ac
 button.p{background:var(--acc);color:#fff}
 button:disabled{opacity:.4}
 #out{min-height:90px;font-size:34px;line-height:1.9;direction:rtl;text-align:right;overflow-x:auto}
-.tok{display:inline-block;border-radius:8px;padding:0 6px;margin:0 1px;cursor:pointer;border-bottom:3px solid transparent}
+.tok{display:inline-block;border-radius:6px;padding:0 1px;margin:0;cursor:pointer;border-bottom:3px solid transparent}
+.tok.op{margin:0 .35em;padding:0 2px}
 .tok:hover{background:#e8f1f8;border-color:var(--acc)}
 .tok.fixed{background:#e6f4e6;border-color:#2a8a2a}
 .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px}
@@ -93,12 +94,13 @@ document.getElementById('undo').onclick=()=>{strokes.pop();redraw();res=null;ren
 document.getElementById('clr').onclick=()=>{strokes=[];redraw();res=null;render()};
 document.getElementById('go').onclick=recognize;
 function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
-function tokHTML(ti){const t=res.tokens[ti];return '<span class="tok'+(t.fixed?' fixed':'')+'" data-i="'+ti+'">'+esc(t.label)+'</span>'}
+const OPS=['+','−','-','×','÷','=','≠','<','>','≤','≥','±','≈','∼','·','*','/'];
+function tokHTML(ti){const t=res.tokens[ti];return '<span class="tok'+(OPS.includes(t.label)?' op':'')+(t.fixed?' fixed':'')+'" data-i="'+ti+'">'+esc(t.label)+'</span>'}
 function node(w){
  if(!w)return '';
  if(w.seq){const D='٠١٢٣٤٥٦٧٨٩٫',isD=x=>x&&x.sym&&D.includes(res.tokens[x.ti].label);let o=[],i=0;
   while(i<w.seq.length){if(isD(w.seq[i])){let j=i;while(j<w.seq.length&&isD(w.seq[j]))j++;const g=w.seq.slice(i,j).map(node).join('');o.push(j-i>1?'<span style="direction:ltr;unicode-bidi:isolate;display:inline-block">'+g+'</span>':g);i=j}else{o.push(node(w.seq[i]));i++}}
-  return o.join(' ')}
+  return o.join('')}
  if(w.sym)return tokHTML(w.ti);
  if(w.frac)return '<span class="frac"><span class="n">'+node(w.frac[0])+'</span><span class="d">'+node(w.frac[1])+'</span></span>';
  if(w.root)return (w.index?'<sup>'+node(w.index)+'</sup>':'')+'√<span class="rad">'+node(w.root)+'</span>';
@@ -109,7 +111,7 @@ function plain(w){
  if(!w)return '';
  if(w.seq){const D='٠١٢٣٤٥٦٧٨٩٫',isD=x=>x&&x.sym&&D.includes(res.tokens[x.ti].label);let o=[],i=0;
   while(i<w.seq.length){if(isD(w.seq[i])){let j=i;while(j<w.seq.length&&isD(w.seq[j]))j++;o.push(w.seq.slice(i,j).map(plain).join(''));i=j}else{o.push(plain(w.seq[i]));i++}}
-  return o.join(' ')}
+  return o.map((x,k)=>OPS.includes(x)||OPS.includes(o[k-1])?' '+x:x).join('').trim().replace(/ +/g,' ')}
  if(w.sym)return res.tokens[w.ti].label;
  if(w.frac)return '('+plain(w.frac[0])+')/('+plain(w.frac[1])+')';
  if(w.root)return '√'+(w.index?'['+plain(w.index)+']':'')+'('+plain(w.root)+')';
