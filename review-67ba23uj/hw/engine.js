@@ -153,6 +153,11 @@
         const area = Math.max(small.w * small.h, 1e-12);
         if ((ix * iy) / area >= 0.5) { uni(i, j); continue; }
       }
+      // + : خط أفقي طويل يقطعه خط رأسي قصير (ولو بعيداً عن منتصفه) — لا يُقرأ − ثم ١
+      {
+        const plus = (hb, v) => hb.bar && hb.w <= 2.6 * ref && v.w <= 0.3 * v.h && v.h >= 0.5 * ref && v.h <= 1.4 * ref && v.cx >= hb.x0 + 0.15 * hb.w && v.cx <= hb.x1 - 0.15 * hb.w && hb.cy - v.y0 >= 0.25 * v.h && v.y1 - hb.cy >= 0.25 * v.h;
+        if (plus(a, b) || plus(b, a)) { uni(i, j); continue; }
+      }
       if (!((a.bar && a.w > 1.6 * ref) || (b.bar && b.w > 1.6 * ref)) && strokeDist(a, b) < 0.07 * ref) { uni(i, j); continue; }
       const bigScale = Math.max(big.w, big.h);
       if (small.w < 0.5 * bigScale && small.h < 0.5 * bigScale && small.w < 0.4 * Math.max(big.h, 0.5 * ref) && small.h < 0.4 * Math.max(big.h, 0.5 * ref) && big.h > 0.15 * ref && small.w * small.h < 0.12 * big.w * big.h + 1e-12) {

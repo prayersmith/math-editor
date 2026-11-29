@@ -139,7 +139,12 @@
       if (!nb) { if (DOTS.includes(r[0][0]) || r[0][0] === '٠') { /* وحيد: نبقي على المصنّف */ } return; }
       const rel = (it.bbox.cy - nb.bbox.y0) / Math.max(nb.bbox.h, 1e-6);
       it.dotRel = rel;
-      const want = rel < ZERO_MAX ? '٠' : '.';
+      let want = rel < ZERO_MAX ? '٠' : '.';
+      if (want === '.') { /* نقطة بجانب رقم من جهة واحدة فقط (لا رقم من الجهة الأخرى) هي ٠ مكتوبة نقطة، لا فاصلة عشرية */
+        const rf = nb.bbox.h / Math.max(nb.relH, 1e-6), cx = it.bbox.cx;
+        const side = dir => { let best = null, bd = 1e18; items.forEach((o, k) => { if (k === i || !o.bbox || !(o.relH >= 0.5) || !rk[k].length) return; const d = dir > 0 ? o.bbox.cx - cx : cx - o.bbox.cx; if (d <= 0 || d >= bd) return; bd = d; best = o; }); if (!best) return false; const g = dir > 0 ? best.bbox.x0 - it.bbox.x1 : it.bbox.x0 - best.bbox.x1; const bl = rk[items.indexOf(best)][0][0]; return g <= 0.9 * rf && (isDigit(bl) || bl === 'ا'); };
+        if (side(1) !== side(-1)) want = '٠';
+      }
       const oi = r.findIndex(e => e[0] === want);
       if (r[0][0] === '٠' || r[0][0] === '.' || r[0][0] === '′') {
         if (r[0][0] !== want) { if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } else r.unshift([want, r[0][1] + 1e-6]); }
@@ -321,6 +326,17 @@
           }
         }
         const isNum = k => { const x = w.seq[k]; if (!x || !x.sym) return false; const l = tokens[x.ti].label; if (isDigit(l)) return true; if (l !== '٫') return false; const d = j => w.seq[j] && w.seq[j].sym && isDigit(tokens[w.seq[j].ti].label); return d(k + 1) || d(k - 1); };
+        /* الأسّ على عدد متعدد الخانات (١٠²) يخصّ العدد كله لا آخر خانة فيه */
+        for (let m = 1; m < w.seq.length; m++) {
+          const x = w.seq[m];
+          if (!(x && x.script && x.script.sym && isDigit(tokens[x.script.ti].label) && x.sup.length && !x.sub.length)) continue;
+          let k = m; while (k - 1 >= 0 && w.seq[k - 1] && w.seq[k - 1].sym && isDigit(tokens[w.seq[k - 1].ti].label) && gapOf(tokens[w.seq[k - 1].ti], tokens[(k === m ? x.script : w.seq[k]).ti]) <= NUMGAP * ref) k--;
+          if (k === m) continue;
+          const base = { seq: w.seq.slice(k, m).concat([x.script]) };
+          fix(base);
+          w.seq.splice(k, m - k + 1, { script: base, sup: x.sup, sub: x.sub });
+          m = k;
+        }
         let i = 0;
         while (i < w.seq.length) {
           if (isNum(i)) {
