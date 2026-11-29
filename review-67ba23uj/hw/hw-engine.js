@@ -148,6 +148,8 @@
     items.forEach((it, i) => {
       const r = rk[i]; if (!r.length) return;
       if (it.hooked && it.relH >= 0.3 && (r[0][0] === '−' || r[0][0] === '-')) { const oi = r.findIndex(e => e[0] === 'س'); if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } else r.unshift(['س', r[0][1] + 1e-6]); }
+      if (r[0][0] === 'د' && r.length > 1 && (r[1][0] === '<' || r[1][0] === '>')) r.unshift(r.splice(1, 1)[0]); /* «د» نادرة في الكتابة الرياضية؛ يُفضَّل عليها < و> عند التقارب */
+      if (it.strokes && it.strokes.length === 1 && it.relH >= 1.6 && it.relW < 0.2 * it.relH && ['ا', '١', '|'].includes(r[0][0])) r.unshift(['|', r[0][1] + 1e-6]); /* خط رأسي طويل = قيمة مطلقة */
       if (it.strokes && it.strokes.length === 2 && it.relW < 0.6 && it.relH >= 1.0 && ['ا', '١', 'ء'].includes(r[0][0])) r.unshift(['أ', r[0][1] + 1e-6]); /* ألف + همزة فوقها */
       if (it.straight && it.relH >= 0.6 && !STRAIGHT_OK.includes(r[0][0])) { const oi = r.findIndex(e => e[0] === '١'); if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } else r.unshift(['١', r[0][1] + 1e-6]); }
       if (r[0][0] === '°' && it.bbox) {
@@ -245,7 +247,7 @@
       return null;
     }
     // مرجع الارتفاع: وسيط ارتفاع الرموز الكبيرة (كما في الصفحة التجريبية)
-    const hs = SE._trimTall(strokes.filter(s => s && s.length).map(s => { const b = bbox([s]); return b.y1 - b.y0; }).filter(h => h > 0));
+    const hs = SE._trimTall(SE._heightsNoBars(strokes.filter(s => s && s.length).map(s => { const b = bbox([s]); return { w: b.x1 - b.x0, h: b.y1 - b.y0 }; })).filter(h => h > 0));
     const mx = Math.max.apply(null, hs.concat([1e-6])), big = hs.filter(h => h >= 0.4 * mx).sort((a, b) => a - b), ref = big.length ? big[big.length >> 1] : mx;
     const w = walk(tree, ref);
     // prev/next عبر المستوى كله بحسب ترتيب الظهور

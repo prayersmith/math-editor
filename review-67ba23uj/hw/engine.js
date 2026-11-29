@@ -52,8 +52,15 @@
     const med = core[core.length >> 1], keep = hs.filter(h => h <= 2.5 * med);
     return hs.length - keep.length <= 3 && keep.filter(h => h >= 8).length >= 5 ? keep : hs;
   }
+  /* خطوط رأسية رفيعة أطول من ضعف وسيط بقية الرموز (| القيمة المطلقة) لا تدخل في مرجع الارتفاع */
+  function heightsNoBars(bs) {
+    const rest = bs.filter(b => b.h >= 8 && b.w > 0.2 * b.h).map(b => b.h).sort((a, b) => a - b);
+    if (rest.length < 3) return bs.map(b => b.h);
+    const med = rest[rest.length >> 1];
+    return bs.filter(b => !(b.w <= 0.2 * b.h && b.h > 1.8 * med)).map(b => b.h);
+  }
   function refHeight(items) {
-    const hs = trimTall(items.filter(s => !s.bar).map(s => s.h).filter(h => h > 0));
+    const hs = trimTall(heightsNoBars(items.filter(s => !s.bar)).filter(h => h > 0));
     if (!hs.length) { const b = items.map(s => s.w).filter(w => w > 0); return median(b) || 1; }
     const mx = Math.max.apply(null, hs);
     const big = hs.filter(h => h >= 0.4 * mx);
@@ -272,6 +279,6 @@
     }
     return analyzeLevel(infos, opt, 0);
   }
-  const API = { analyze, groupSymbols, _trimTall: trimTall, _isBar: isBar, _rootInfo: rootInfo, _mkInfo: mkInfo };
+  const API = { analyze, groupSymbols, _trimTall: trimTall, _heightsNoBars: heightsNoBars, _isBar: isBar, _rootInfo: rootInfo, _mkInfo: mkInfo };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.StructEngine = API;
 })(typeof self !== 'undefined' ? self : this);
