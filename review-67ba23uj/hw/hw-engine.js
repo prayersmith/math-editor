@@ -151,7 +151,7 @@
       if (it.straight && it.relH >= 0.6 && !STRAIGHT_OK.includes(r[0][0])) { const oi = r.findIndex(e => e[0] === '١'); if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } else r.unshift(['١', r[0][1] + 1e-6]); }
       if (r[0][0] === '°' && it.bbox) {
         const nb = nbOf(items, i);
-        if (nb && (it.bbox.cy - nb.bbox.y0) / Math.max(nb.bbox.h, 1e-6) > 0.35) { const oi = r.findIndex(e => e[0] === '٥'); if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } }
+        if (it.relH >= 0.4 || (nb && (it.bbox.cy - nb.bbox.y0) / Math.max(nb.bbox.h, 1e-6) > 0.35)) { const oi = r.findIndex(e => e[0] === '٥'); if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } else r.unshift(['٥', r[0][1] + 1e-6]); }
       }
     });
     // في موضع الأس/الدليل: الأرجح رقم أو حرف لا علامة مقارنة (٢ الصغيرة تُقرأ ">")
