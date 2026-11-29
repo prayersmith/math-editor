@@ -222,8 +222,11 @@
     try { navigator.clipboard.writeText(txt); } catch (e) { try { document.execCommand('copy'); } catch (_) { } }
     var n = JSON.parse(txt).filter(function (o) { return o.type !== 'events'; }).length; st.textContent = n ? 'نُسخ ' + (all ? 'السجل كاملاً' : 'الجديد فقط') + ' (' + n + '). الصقه في المحادثة.' : 'لا جديد منذ آخر نسخ.';
   }
+  function isBoard() { return !!document.getElementById('btnEq') && !!document.getElementById('dockFrame') && !/[?&]board=/.test(location.search); }
   function insert() {
-    var A = window.__hwApi;
+    var A = window.__hwApi, onBoard = isBoard();
+    if (onBoard) { try { var dfw = document.getElementById('dockFrame').contentWindow; A = dfw && dfw.__hwApi; } catch (_) { A = null; }
+      if (!A && typeof window.setDock === 'function') { try { window.setDock(true); } catch (_) { } st.textContent = 'جارٍ تجهيز محرر السبورة…'; var tries = 0, iv = setInterval(function () { tries++; try { var w2 = document.getElementById('dockFrame').contentWindow; if (w2 && w2.__hwApi) { clearInterval(iv); insert(); } } catch (_) { } if (tries > 40) { clearInterval(iv); st.textContent = 'تعذّر تجهيز محرر السبورة. افتحه بزر «معادلة» ثم أعد الإدراج.'; } }, 250); return; } }
     if (!lines.length || !A) { st.textContent = 'المحرر غير جاهز لاستقبال المعادلة'; return; }
     try {
       var rows = [];
@@ -233,6 +236,9 @@
       });
       if (!rows.length) return;
       if (insertedOnce) rows.unshift({ items: [] }); /* من الإدراج الثاني: ابدأ سطراً جديداً بدل الالتصاق بالمعادلة السابقة */
+      if (onBoard) { if (typeof window.setDock === 'function') { try { window.setDock(true); } catch (_) { } }
+        A.ins(rows); insertedOnce = false; setTimeout(function () { try { window.dockInsert(); } catch (e) { console.error(e); } }, 150);
+        st.textContent = 'أُدرجت ' + rows.length + ' معادلة على السبورة. اكتب التالية أو أغلق.'; clear(); return; }
       A.ins(rows); insertedOnce = true;
       st.textContent = 'أُدرجت ' + rows.length + ' معادلة عند المؤشر. اكتب التالية أو أغلق.';
       clear();
@@ -241,7 +247,7 @@
 
   function open() {
     build(); panel.style.display = 'block';
-    document.body.style.paddingBottom = Math.round(panel.getBoundingClientRect().height + 8) + 'px';
+    if (!isBoard()) document.body.style.paddingBottom = Math.round(panel.getBoundingClientRect().height + 8) + 'px';
     size(); st.textContent = 'جارٍ تحميل النموذج…';
     boot().then(function (n) { st.textContent = 'جاهز — ' + n + ' عيّنة'; if (strokes.length) recognize(); }).catch(function (e) { st.textContent = String(e.message || e); });
   }
@@ -251,6 +257,13 @@
   /* زر في شريط القوائم (لا يظهر داخل السبورة) */
   function addBtn() {
     if (/[?&]board=/.test(location.search)) return;
+    var eqb = document.getElementById('btnEq');
+    if (eqb && document.getElementById('dockFrame') && !document.getElementById('mbHwPen')) {
+      css(); var bb = document.createElement('button'); bb.type = 'button'; bb.id = 'mbHwPen'; bb.className = 'tb';
+      bb.title = 'اكتب المعادلة بالقلم أو الإصبع فتتحول إلى معادلة قابلة للتعديل على السبورة';
+      bb.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>بخط اليد';
+      bb.onclick = function () { open(); }; eqb.after(bb); return;
+    }
     var nav = document.getElementById('menubar'); if (!nav || document.getElementById('mbHwPen')) return;
     css();
     var b = document.createElement('button'); b.type = 'button'; b.id = 'mbHwPen'; b.className = 'mb-hwpen';
