@@ -156,7 +156,7 @@
   function toNodes(w, A, items) {
     if (!w) return;
     if (w.sym) { var rtl = document.documentElement.dir === 'rtl';
-      Array.from(R.tokens[w.ti].label).forEach(function (c) { if (rtl && c === '(') c = ')'; else if (rtl && c === ')') c = '('; items.push(A.ch(c)); }); }
+      Array.from(R.tokens[w.ti].label).forEach(function (c) { if (rtl && c === '(') c = ')'; else if (rtl && c === ')') c = '('; else if (rtl && c === '{') c = '}'; else if (rtl && c === '}') c = '{'; items.push(A.ch(c)); }); }
     else if (w.frac) { var f = A.F.frac(); f.c[0].items = rowItems(w.frac[0], A); f.c[1].items = rowItems(w.frac[1], A); items.push(f); }
     else if (w.root) {
       if (w.index) { var r = A.F.root(); r.c[0].items = rowItems(w.index, A); r.c[1].items = rowItems(w.root, A); items.push(r); }

@@ -129,7 +129,7 @@
     rk.forEach((r, i) => {
       const h = items[i].relH;
       if (h < 0.3) r.forEach(e => { if (SMALL.includes(e[0])) e[1] += 0.3; else e[1] -= 0.15; });
-      else if (h >= 0.55) { for (let k = r.length - 1; k >= 0; k--) if (SMALL.includes(r[k][0])) r.splice(k, 1); }
+      else if (h >= 0.55) { for (let k = r.length - 1; k >= 0; k--) if (SMALL.includes(r[k][0]) && !(r[k][0] === '،' && h < 1.0 && items[i].relW < 1.0)) r.splice(k, 1); } /* الفاصلة العربية ، تُكتب بنحو نصف ارتفاع الرقم إلى ثلاثة أرباعه */
       r.sort((a, b) => b[1] - a[1]);
     });
     // النقطة الصغيرة: صفر (٠) إن كانت في منتصف ارتفاع الأرقام المجاورة، وإلا فاصلة/نقطة بحسب المصنّف
@@ -245,7 +245,7 @@
       return null;
     }
     // مرجع الارتفاع: وسيط ارتفاع الرموز الكبيرة (كما في الصفحة التجريبية)
-    const hs = strokes.filter(s => s && s.length).map(s => { const b = bbox([s]); return b.y1 - b.y0; }).filter(h => h > 0);
+    const hs = SE._trimTall(strokes.filter(s => s && s.length).map(s => { const b = bbox([s]); return b.y1 - b.y0; }).filter(h => h > 0));
     const mx = Math.max.apply(null, hs.concat([1e-6])), big = hs.filter(h => h >= 0.4 * mx).sort((a, b) => a - b), ref = big.length ? big[big.length >> 1] : mx;
     const w = walk(tree, ref);
     // prev/next عبر المستوى كله بحسب ترتيب الظهور

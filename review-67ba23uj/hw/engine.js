@@ -45,8 +45,15 @@
     if (farY > s.y0 + 0.35 * s.h) return null;
     return { side, topY: s.y0, bx0: tx0, bx1: tx1 };
   }
+  /* يُسقط الشواذّ الطويلة جداً (أقواس المجموعات { }) من حساب المرجع: ارتفاعها أكثر من ضعفين ونصف الوسيط، ما دام الباقي ٥ رموز فأكثر */
+  function trimTall(hs) {
+    const core = hs.filter(h => h >= 8).sort((a, b) => a - b);
+    if (core.length < 7) return hs;
+    const med = core[core.length >> 1], keep = hs.filter(h => h <= 2.5 * med);
+    return hs.length - keep.length <= 3 && keep.filter(h => h >= 8).length >= 5 ? keep : hs;
+  }
   function refHeight(items) {
-    const hs = items.filter(s => !s.bar).map(s => s.h).filter(h => h > 0);
+    const hs = trimTall(items.filter(s => !s.bar).map(s => s.h).filter(h => h > 0));
     if (!hs.length) { const b = items.map(s => s.w).filter(w => w > 0); return median(b) || 1; }
     const mx = Math.max.apply(null, hs);
     const big = hs.filter(h => h >= 0.4 * mx);
@@ -157,6 +164,11 @@
         const ah = (al, hm) => alef(al) && ham(hm) && hm.y1 <= al.y0 + 0.15 * al.h && al.y0 - hm.y1 <= 0.3 * ref && Math.abs(hm.cx - al.cx) <= 0.2 * ref;
         if (ah(a, b) || ah(b, a)) { uni(i, j); continue; }
       }
+      // نقطتان صغيرتان مرصوصتان رأسياً بلا شريط بينهما: النقطتان ( : ) رمز واحد
+      if (!a.bar && !b.bar && dotLike(a, ref) && dotLike(b, ref) && Math.abs(a.cx - b.cx) <= 0.3 * ref) {
+        const vg = Math.max(a.y0, b.y0) - Math.min(a.y1, b.y1);
+        if (vg >= 0.1 * ref && vg <= 0.9 * ref && !items.some(m => m.bar && m.cx >= Math.min(a.x0, b.x0) - 0.2 * ref && m.cx <= Math.max(a.x1, b.x1) + 0.2 * ref)) { uni(i, j); continue; }
+      }
       if (a.bar && b.bar) {
         const ov = ix / Math.max(Math.min(a.w, b.w), 1e-9);
         const gap = Math.max(a.y0, b.y0) - Math.min(a.y1, b.y1);
@@ -260,6 +272,6 @@
     }
     return analyzeLevel(infos, opt, 0);
   }
-  const API = { analyze, groupSymbols, _isBar: isBar, _rootInfo: rootInfo, _mkInfo: mkInfo };
+  const API = { analyze, groupSymbols, _trimTall: trimTall, _isBar: isBar, _rootInfo: rootInfo, _mkInfo: mkInfo };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.StructEngine = API;
 })(typeof self !== 'undefined' ? self : this);
