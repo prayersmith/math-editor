@@ -154,6 +154,15 @@
         if (it.relH >= 0.4 || (nb && (it.bbox.cy - nb.bbox.y0) / Math.max(nb.bbox.h, 1e-6) > 0.35)) { const oi = r.findIndex(e => e[0] === '٥'); if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } else r.unshift(['٥', r[0][1] + 1e-6]); }
       }
     });
+    // فاصلة عشرية مكتوبة ذيلاً منخفضاً بين رقمين (تُقرأ د/ر/و): تقع تحت قاعدة الرقمين المجاورين
+    items.forEach((it, i) => {
+      const r = rk[i]; if (!r.length || !it.bbox || it.relH > 0.9 || it.relW > 0.9 || it.inScript) return;
+      if (!['د', 'ر', 'و', 'ز', 'ء', '′', '،', '.', 'ل'].includes(r[0][0])) return;
+      const P = it.prev >= 0 ? items[it.prev] : null, N = it.next >= 0 ? items[it.next] : null; if (!P || !N) return;
+      const dg = k => { const l = rk[k][0] && rk[k][0][0]; return isDigit(l) || l === '>' || l === '<' || (l && inPair(l)); };
+      if (!dg(it.prev) || !dg(it.next)) return;
+      if (it.bbox.cy > P.bbox.cy + 0.05 * P.bbox.h && it.bbox.cy > N.bbox.cy + 0.05 * N.bbox.h) r.unshift(['٫', r[0][1] + 1e-6]);
+    });
     // في موضع الأس/الدليل: الأرجح رقم أو حرف لا علامة مقارنة (٢ الصغيرة تُقرأ ">")
     items.forEach((it, i) => {
       const r = rk[i]; if (!it.inScript || !r.length) return;
