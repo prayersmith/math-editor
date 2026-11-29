@@ -57,7 +57,7 @@
     css();
     panel = document.createElement('div'); panel.id = 'hwpPanel';
     panel.innerHTML = '<div class="ph"><span>✎ كتابة المعادلة بالقلم</span><small>اكتب المعادلة ثم توقف لحظة. انقر أي رمز لتصحيحه، ثم أدرجها في المحرر.</small><span id="hwpSt" style="font-size:12px;color:#5b6474">جارٍ تحميل النموذج…</span><button id="hwpBig">⛶ تكبير</button><button id="hwpX">✕ إغلاق</button></div>' +
-      '<div class="body"><div><canvas id="hwpPad"></canvas><div class="row"><button id="hwpGo">تعرّف الآن</button><button id="hwpUndo">تراجع</button><button id="hwpEr" title="اضغط الزر ثم انقر الرمز الذي تريد حذفه (على الكتابة أو على نتيجة التعرف)">مسح رمز</button><button id="hwpClr">مسح</button><button id="hwpCp">نسخ التفاصيل</button></div></div>' +
+      '<div class="body"><div><canvas id="hwpPad"></canvas><div class="row"><button id="hwpGo">تعرّف الآن</button><button id="hwpUndo">تراجع</button><button id="hwpEr" title="اضغط الزر ثم انقر الرمز الذي تريد حذفه (على الكتابة أو على نتيجة التعرف)">مسح رمز</button><button id="hwpClr">مسح</button><button id="hwpCp" title="ينسخ المعادلات الجديدة فقط منذ آخر نسخ">نسخ التفاصيل</button><button id="hwpCpAll" title="ينسخ السجل المحفوظ كاملاً">نسخ الكل</button></div></div>' +
       '<div><div id="hwpOut"></div><div class="row"><button class="p" id="hwpIns" disabled>إدراج في المحرر ⏎</button><span style="font-size:12px;color:#5b6474">نسخة تجريبية: تعرّفها مقيس على خط كاتب واحد، وتصحيحاتك تُحفظ في متصفحك فتتعلّم منها.</span></div></div></div>';
     document.body.appendChild(panel);
     alts = document.createElement('div'); alts.id = 'hwpAlts'; document.body.appendChild(alts);
@@ -69,7 +69,8 @@
     panel.querySelector('#hwpUndo').onclick = function () { strokes.pop(); redraw(); res = null; lines = []; render(); if (strokes.length) recognize(); };
     panel.querySelector('#hwpEr').onclick = function () { setErase(!eraseMode); };
     panel.querySelector('#hwpIns').onclick = insert;
-    panel.querySelector('#hwpCp').onclick = copyLog;
+    panel.querySelector('#hwpCp').onclick = function () { copyLog(false); };
+    panel.querySelector('#hwpCpAll').onclick = function () { copyLog(true); };
     pad.addEventListener('pointerdown', function (e) { if (e.button > 0) return; if (eraseMode) { e.preventDefault(); eraseAt(pos(e)); return; } pad.setPointerCapture(e.pointerId); clearTimeout(timer); cur = [pos(e)]; strokes.push(cur); e.preventDefault(); });
     pad.addEventListener('pointermove', function (e) { if (!cur) return; var ev = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; for (var i = 0; i < ev.length; i++) cur.push(pos(ev[i])); redraw(); });
     function up() { if (!cur) return; cur = null; clearTimeout(timer); timer = setTimeout(recognize, 900); }
@@ -195,7 +196,8 @@
   function pushLog(ev) {
     try { var L = JSON.parse(localStorage.getItem('hwlog') || '[]'); L.push(ev); localStorage.setItem('hwlog', JSON.stringify(L.slice(-40))); } catch (e) { }
   }
-  function copyLog() {
+  function hsh(o) { var t = JSON.stringify(o.s), h = 5381; for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return h + ':' + t.length; }
+  function copyLog(all) {
     var txt = localStorage.getItem('hwlog') || '[]', ta = document.getElementById('hwpTa');
     try {
       var Lg = JSON.parse(txt);
@@ -204,12 +206,15 @@
         var Rr = L.res;
         Lg.push({ ts: Date.now(), pending: true, s: L.strokes.map(function (q) { return q.map(function (p) { return [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]; }); }), rec: Rr.tokens.map(function (t) { return t.from0 || t.label; }).join(' '), fin: Rr.tokens.map(function (t) { return t.label; }).join(' '), fixes: Rr.tokens.filter(function (t) { return t.fixed; }).length });
       });
+      var sent = []; try { sent = JSON.parse(localStorage.getItem('hwsent') || '[]'); } catch (_) { }
+      if (!all) Lg = Lg.filter(function (o) { return sent.indexOf(hsh(o)) < 0; });
       txt = JSON.stringify(Lg);
+      if (!all) { try { localStorage.setItem('hwsent', JSON.stringify(sent.concat(Lg.map(hsh)).slice(-300))); } catch (_) { } }
     } catch (e) { }
     if (!ta) { ta = document.createElement('textarea'); ta.id = 'hwpTa'; ta.style.cssText = 'width:100%;height:70px;direction:ltr;font-size:11px;margin-top:6px'; panel.querySelector('.body > div').appendChild(ta); }
     ta.value = txt; ta.select();
     try { navigator.clipboard.writeText(txt); } catch (e) { try { document.execCommand('copy'); } catch (_) { } }
-    st.textContent = 'نُسخ سجل المعادلات (' + JSON.parse(txt).length + '). الصقه في المحادثة.';
+    var n = JSON.parse(txt).length; st.textContent = n ? 'نُسخ ' + (all ? 'السجل كاملاً' : 'الجديد فقط') + ' (' + n + '). الصقه في المحادثة.' : 'لا جديد منذ آخر نسخ.';
   }
   function insert() {
     var A = window.__hwApi;
