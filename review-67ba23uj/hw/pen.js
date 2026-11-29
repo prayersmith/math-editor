@@ -254,6 +254,79 @@
   function close() { if (panel) { panel.style.display = 'none'; alts.style.display = 'none'; document.body.style.paddingBottom = ''; } }
   window.PenInput = { open: open, close: close, _dbg: function () { return { strokes: strokes, res: res }; }, _set: function (s) { build(); strokes = s; redraw(); } };
 
+
+  /* ===== السبورة: تحويل تلقائي للكتابة بالقلم إلى معادلة ===== */
+  var auto = window.__hwAuto = { on: false, ids: {}, iv: null, down: false, last: 0, busy: false, sig: '' };
+  function dockApi() { try { var w = document.getElementById('dockFrame').contentWindow; return (w && w.__hwApi) || null; } catch (_) { return null; } }
+  function ensureDock(cb) {
+    var A = dockApi(); if (A) { cb(A); return; }
+    try { window.setDock(true); } catch (_) { }
+    var n = 0, iv = setInterval(function () { var a = dockApi(); n++; if (a) { clearInterval(iv); setTimeout(function () { cb(a); }, 400); } else if (n > 60) { clearInterval(iv); cb(null); } }, 250);
+  }
+  function autoBtn() { return document.getElementById('mbHwPen'); }
+  function autoUI() { var b = autoBtn(); if (b) { b.style.background = auto.on ? '#0e6658' : ''; b.style.color = auto.on ? '#fff' : ''; b.title = auto.on ? 'التحويل التلقائي يعمل: اكتب بالقلم على السبورة (اضغط لإيقافه، وShift+نقر يفتح لوحة التصحيح)' : 'اكتب المعادلة بالقلم مباشرة على السبورة فتتحول تلقائياً'; } }
+  function autoToggle() {
+    if (auto.on) { auto.on = false; clearInterval(auto.iv); autoUI(); window.toast && window.toast('أُوقف التحويل التلقائي'); return; }
+    auto.on = true; auto.sig = ''; auto.last = Date.now();
+    try { doc.pages.forEach(function (pg) { pg.objs.forEach(function (o) { auto.ids[o.id] = 1; }); }); } catch (_) { }
+    try { window.setTool('pen'); } catch (_) { }
+    autoUI(); window.toast && window.toast('جارٍ تجهيز التعرف على الخط…');
+    boot().then(function () { window.toast && window.toast('جاهز: اكتب المعادلة بالقلم وتوقف ثانية فتتحول'); }).catch(function (e) { window.toast && window.toast(String(e.message || e)); });
+    clearInterval(auto.iv); auto.iv = setInterval(autoTick, 250);
+  }
+  window.addEventListener('pointerdown', function (e) { if (auto.on && e.target && e.target.closest && e.target.closest('#stage')) auto.down = true; }, true);
+  function upd() { auto.down = false; auto.last = Date.now(); }
+  window.addEventListener('pointerup', upd, true); window.addEventListener('pointercancel', upd, true);
+  function autoTick() {
+    if (!auto.on || auto.busy || !window.HW) return;
+    var pg; try { pg = page(); } catch (_) { return; }
+    var pend = pg.objs.filter(function (o) { return o.type === 'stroke' && !auto.ids[o.id] && o.pts && o.pts.length > 1; });
+    var sig = pend.map(function (o) { return o.id; }).join(',');
+    if (sig !== auto.sig) { auto.sig = sig; auto.last = Date.now(); }
+    if (!pend.length || auto.down || Date.now() - auto.last < 1000) return;
+    autoConvert(pg, pend);
+  }
+  function autoConvert(pg, pend) {
+    auto.busy = true; pend.forEach(function (o) { auto.ids[o.id] = 1; });
+    var strokes = pend.map(function (o) { return o.pts.map(function (p) { return [p[0], p[1]]; }); }), realCommit = window.commit, n = 0;
+    function fin() { window.commit = realCommit; if (n) { try { realCommit(); window.render(); window.toast && window.toast('حُوّلت إلى معادلة. Ctrl+Z يعيد خطك اليدوي'); } catch (_) { } } auto.busy = false; auto.sig = ''; }
+    auto.dbg = [];
+    var items;
+    try { items = splitLines(strokes).map(function (ids) { var ls = ids.map(function (k) { return strokes[k]; }); return { ids: ids, ls: ls, res: HW.recognize(ls, {}) }; }); }
+    catch (e) { console.error(e); auto.busy = false; return; }
+    window.commit = function () { };
+    var q = 0;
+    (function next() {
+      if (q >= items.length) return fin();
+      var it = items[q++];
+      ensureDock(function (A) {
+        if (!A) { auto.dbg.push('nodock'); return next(); }
+        R = it.res; var row;
+        try { row = rowItems(R.tree, A); } catch (e) { console.error(e); return next(); }
+        if (!row.length) return next();
+        var before = pg.objs.length;
+        try { A.ins([{ items: row }]); } catch (e3) { console.error(e3); auto.dbg.push('ins-err:' + e3.message); return next(); }
+        setTimeout(function () {
+          try { window.dockInsert(); } catch (e2) { console.error(e2); return next(); }
+          setTimeout(function () {
+            var eq = pg.objs.length > before ? pg.objs[pg.objs.length - 1] : null; auto.dbg.push('eq:' + (eq && eq.type));
+            if (eq && eq.type === 'eq') {
+              var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+              it.ids.forEach(function (k) { pend[k].pts.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); });
+              eq.x = (x0 + x1) / 2 - eq.w / 2; eq.y = (y0 + y1) / 2 - eq.h / 2;
+              var rm = {}; it.ids.forEach(function (k) { rm[pend[k].id] = 1; });
+              pg.objs = pg.objs.filter(function (o) { return !rm[o.id]; });
+              try { sel.clear(); } catch (_) { }
+              n++;
+              try { pushLog({ ts: Date.now(), auto: 1, s: it.ls.map(function (q2) { return q2.map(function (p) { return [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]; }); }), rec: R.tokens.map(function (t) { return t.from0 || t.label; }).join(' '), fin: R.tokens.map(function (t) { return t.label; }).join(' '), fixes: 0 }); } catch (_) { }
+            }
+            next();
+          }, 600);
+        }, 200);
+      });
+    })();
+  }
+
   /* زر في شريط القوائم (لا يظهر داخل السبورة) */
   function addBtn() {
     if (/[?&]board=/.test(location.search)) return;
@@ -262,7 +335,7 @@
       css(); var bb = document.createElement('button'); bb.type = 'button'; bb.id = 'mbHwPen'; bb.className = 'tb';
       bb.title = 'اكتب المعادلة بالقلم أو الإصبع فتتحول إلى معادلة قابلة للتعديل على السبورة';
       bb.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>بخط اليد';
-      bb.onclick = function () { open(); }; eqb.after(bb); return;
+      bb.onclick = function (e) { if (e.shiftKey) open(); else autoToggle(); }; eqb.after(bb); return;
     }
     var nav = document.getElementById('menubar'); if (!nav || document.getElementById('mbHwPen')) return;
     css();
