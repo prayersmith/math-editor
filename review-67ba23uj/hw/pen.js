@@ -264,6 +264,20 @@
     try { window.setDock(true); } catch (_) { }
     var n = 0, iv = setInterval(function () { var a = dockApi(); n++; if (a) { clearInterval(iv); setTimeout(function () { cb(a); }, 400); } else if (n > 120) { clearInterval(iv); cb(null); } }, 250);
   }
+  var hid = null;
+  function hidWin() { try { var w = hid && hid.contentWindow; return (w && w.__hwApi && w.document.getElementById('canvas')) ? w : null; } catch (_) { return null; } }
+  function ensureHidden(cb) {
+    if (!hid) {
+      hid = document.createElement('iframe'); hid.id = 'hwHid'; hid.setAttribute('aria-hidden', 'true'); hid.tabIndex = -1;
+      hid.style.cssText = 'position:fixed;left:-6000px;top:0;width:1000px;height:420px;border:0;pointer-events:none';
+      hid.onload = function () { try { var w = hid.contentWindow; window.prepEditor(w.document, true); refocus(); setTimeout(refocus, 400); setTimeout(function () { try { window.shareEditorFonts(w.document); } catch (_) { } refocus(); }, 1500); } catch (e) { console.error(e); } };
+      hid.src = (typeof EDITOR_URL !== 'undefined' ? EDITOR_URL : '../index.html') + '?board=hwq' + Date.now().toString(36);
+      document.body.appendChild(hid);
+    }
+    var n = 0, iv = setInterval(function () { var w = hidWin(); n++; if (w) { clearInterval(iv); setTimeout(function () { cb(w); }, 300); } else if (n > 160) { clearInterval(iv); cb(null); } }, 250);
+  }
+  function refocus() { try { hid && hid.blur(); document.getElementById('stage').focus(); } catch (_) { } }
+  function clearHidden(w) { try { var old = w.confirm; w.confirm = function () { return true; }; w.document.getElementById('btnClear').click(); w.confirm = old; } catch (_) { } }
   function autoBtn() { return document.getElementById('mbHwPen'); }
   function autoUI() { var b = autoBtn(); if (b) { b.style.background = auto.on ? '#0e6658' : ''; b.style.color = auto.on ? '#fff' : ''; b.title = auto.on ? 'التحويل التلقائي يعمل: اكتب بالقلم على السبورة (اضغط لإيقافه، وShift+نقر يفتح لوحة التصحيح)' : 'اكتب المعادلة بالقلم مباشرة على السبورة فتتحول تلقائياً'; } }
   function autoToggle() {
@@ -272,7 +286,7 @@
     try { doc.pages.forEach(function (pg) { pg.objs.forEach(function (o) { auto.ids[o.id] = 1; }); }); } catch (_) { }
     try { window.setTool('pen'); } catch (_) { }
     autoUI(); window.toast && window.toast('جارٍ تجهيز التعرف على الخط…');
-    boot().then(function () { window.toast && window.toast('جاهز: اكتب المعادلة بالقلم وتوقف ثانية فتتحول'); }).catch(function (e) { window.toast && window.toast(String(e.message || e)); });
+    boot().then(function () { ensureHidden(function () { }); window.toast && window.toast('جاهز: اكتب المعادلة بالقلم وتوقف ثانية فتتحول'); }).catch(function (e) { window.toast && window.toast(String(e.message || e)); });
     clearInterval(auto.iv); auto.iv = setInterval(autoTick, 250);
   }
   window.addEventListener('pointerdown', function (e) { if (auto.on && e.target && e.target.closest && e.target.closest('#stage')) auto.down = true; }, true);
@@ -319,20 +333,22 @@
     (function next() {
       if (q >= items.length) return fin();
       var it = items[q++];
-      ensureDock(function (A) {
-        if (!A) { auto.dbg.push('nodock'); say('تعذّر تجهيز محرر السبورة السفلي، أعد المحاولة'); return next(); }
-        R = it.res; var row;
+      ensureHidden(function (w) {
+        if (!w) { auto.dbg.push('nodock'); say('تعذّر تجهيز محرك التنسيق، أعد المحاولة'); return next(); }
+        var A = w.__hwApi; R = it.res; var row;
         try { row = rowItems(R.tree, A); } catch (e) { console.error(e); say('خطأ في بناء المعادلة: ' + (e.message || e)); return next(); }
         if (!row.length) { say('لم أتعرف على معادلة في هذا الخط'); return next(); }
+        try { if (!window.eqEmpty(w.document)) clearHidden(w); } catch (_) { }
         var before = pg.objs.length;
-        try { A.ins([{ items: row }]); } catch (e3) { console.error(e3); auto.dbg.push('ins-err:' + e3.message); say('تعذّر الإدراج في المحرر: ' + e3.message); return next(); }
         setTimeout(function () {
-          try { window.dockInsert(); } catch (e2) { console.error(e2); say('تعذّر وضع المعادلة على السبورة'); return next(); }
+          try { A.ins([{ items: row }]); } catch (e3) { console.error(e3); auto.dbg.push('ins-err:' + e3.message); say('تعذّر بناء المعادلة: ' + e3.message); return next(); }
           setTimeout(function () {
-            var eq = pg.objs.length > before ? pg.objs[pg.objs.length - 1] : null; auto.dbg.push('eq:' + (eq && eq.type)); if (!eq) say('لم تُوضع المعادلة على السبورة');
+            var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+            it.ids.forEach(function (k) { pend[k].pts.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); });
+            try { var h = window.harvestEq(w.document); if (!h || h.empty) { say('لم تُبنَ المعادلة'); clearHidden(w); return next(); } window.placeEq(h, null, { x: x1, y: y0 }); } catch (e2) { console.error(e2); say('تعذّر وضع المعادلة على السبورة'); clearHidden(w); return next(); }
+            clearHidden(w); refocus();
+            var eq = pg.objs.length > before ? pg.objs[pg.objs.length - 1] : null; auto.dbg.push('eq:' + (eq && eq.type));
             if (eq && eq.type === 'eq') {
-              var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-              it.ids.forEach(function (k) { pend[k].pts.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); });
               eq.x = (x0 + x1) / 2 - eq.w / 2; eq.y = (y0 + y1) / 2 - eq.h / 2;
               eq.hwSrc = it.ids.map(function (k) { return JSON.parse(JSON.stringify(pend[k])); });
               var rm = {}; it.ids.forEach(function (k) { rm[pend[k].id] = 1; });
@@ -342,8 +358,8 @@
               try { pushLog({ ts: Date.now(), auto: 1, s: it.ls.map(function (q2) { return q2.map(function (p) { return [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]; }); }), rec: R.tokens.map(function (t) { return t.from0 || t.label; }).join(' '), fin: R.tokens.map(function (t) { return t.label; }).join(' '), fixes: 0 }); } catch (_) { }
             }
             next();
-          }, 600);
-        }, 200);
+          }, 400);
+        }, 150);
       });
     })();
   }
