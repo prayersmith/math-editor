@@ -259,6 +259,16 @@
         for (let i = 0; i < w.seq.length; i++) {
           const x = w.seq[i];
           if (x && x.script) {
+            // علامة مقارنة/عملية لا تحمل أساً ولا دليلاً: ما فوقها أو تحتها يُعاد إلى الصف بعدها (مثل ١٢ بعد ≥)
+            if (x.script.sym && OPSET.includes(tokens[x.script.ti].label) && (x.sup.length + x.sub.length) > 0) {
+              const rest = [];
+              x.sup.concat(x.sub).forEach(k => { if (k.seq) k.seq.forEach(e => rest.push(e)); else rest.push(k); });
+              const leaf = e => e.sym ? e.t : null;
+              rest.forEach(function mk(e) { if (e.sym) e.t.inScript = false; });
+              rest.sort((p, q) => { const bp = p.sym ? p.t.bbox : null, bq = q.sym ? q.t.bbox : null; return bp && bq ? bq.cx - bp.cx : 0; });
+              w.seq.splice(i, 1, x.script, ...rest);
+              i--; continue;
+            }
             const ks = x.sup.concat(x.sub);
             if (ks.length && ks.every(isOpNode)) {
               const rest = [];
