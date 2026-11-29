@@ -121,7 +121,7 @@
   }
   // ---------- سياق (من recog.js) ----------
   const STRAIGHT_OK = ['١', 'ا', '(', ')', '|', '/', '−', '+', '!', '[', ']', '{', '}', '∣', 'ل', 'ك', '٫'], DECSEP = ['٫', '.', 'و', '/', '،'];
-  const NUMGAP = 0.5, ZERO_MAX = 0.8, DOTS = ['.', '٫', '،', '′'];
+  const NUMGAP = 1.0, ZERO_MAX = 0.8, DOTS = ['.', '٫', '،', '′'];
   const DIG = '٠١٢٣٤٥٦٧٨٩', SMALL = ['.', '،', '′'], PAIRS = [['١', 'ا'], ['٥', 'ه']];
   const isDigit = l => DIG.includes(l), isLetter = l => /^[ء-ي]$/.test(l), inPair = l => PAIRS.some(p => p.includes(l));
   function adjust(items) {
