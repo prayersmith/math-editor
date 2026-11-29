@@ -240,6 +240,30 @@
     // prev/next عبر المستوى كله بحسب ترتيب الظهور
     const alts = adjust(tokens);
     tokens.forEach((t, i) => { t.alts = alts[i]; t.label = alts[i][0] || '□'; });
+    // رمز عملية/مقارنة وحده لا يكون أسّاً ولا دليلاً: يُعاد إلى الصف بعد أساسه (مثل = صغيرة منخفضة بعد ٣)
+    const OPSET = ['=', '+', '−', '×', '÷', '<', '>', '≤', '≥', '≠', '±', '≈'];
+    const isOpNode = k => !!k && ((k.sym && OPSET.includes(tokens[k.ti].label)) || (k.seq && k.seq.length > 0 && k.seq.every(isOpNode)));
+    (function unwrap(w) {
+      if (!w) return;
+      if (w.seq) {
+        for (let i = 0; i < w.seq.length; i++) {
+          const x = w.seq[i];
+          if (x && x.script) {
+            const ks = x.sup.concat(x.sub);
+            if (ks.length && ks.every(isOpNode)) {
+              const rest = [];
+              ks.forEach(k => { if (k.seq) k.seq.forEach(e => rest.push(e)); else rest.push(k); });
+              rest.forEach(e => { if (e.sym) e.t.inScript = false; });
+              w.seq.splice(i, 1, x.script, ...rest);
+              i--; continue;
+            }
+          }
+        }
+        w.seq.forEach(unwrap);
+      } else if (w.frac) w.frac.forEach(unwrap);
+      else if (w.root) { unwrap(w.root); unwrap(w.index); }
+      else if (w.script) { unwrap(w.script); w.sup.forEach(unwrap); w.sub.forEach(unwrap); }
+    })(w);
     // ترتيب أرقام العدد الواحد: الأرقام الهندية تُقرأ من اليسار إلى اليمين داخل العدد (opt.digits = 'ltr' افتراضياً)
     const gapOf = (a, b) => Math.max(b.bbox.x0 - a.bbox.x1, a.bbox.x0 - b.bbox.x1);
     if ((opt.digits || 'ltr') === 'ltr') (function fix(w) {

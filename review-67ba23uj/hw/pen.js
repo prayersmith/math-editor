@@ -56,7 +56,7 @@
     css();
     panel = document.createElement('div'); panel.id = 'hwpPanel';
     panel.innerHTML = '<div class="ph"><span>✎ كتابة المعادلة بالقلم</span><small>اكتب المعادلة ثم توقف لحظة. انقر أي رمز لتصحيحه، ثم أدرجها في المحرر.</small><span id="hwpSt" style="font-size:12px;color:#5b6474">جارٍ تحميل النموذج…</span><button id="hwpX">✕ إغلاق</button></div>' +
-      '<div class="body"><div><canvas id="hwpPad"></canvas><div class="row"><button id="hwpGo">تعرّف الآن</button><button id="hwpUndo">تراجع</button><button id="hwpClr">مسح</button></div></div>' +
+      '<div class="body"><div><canvas id="hwpPad"></canvas><div class="row"><button id="hwpGo">تعرّف الآن</button><button id="hwpUndo">تراجع</button><button id="hwpClr">مسح</button><button id="hwpCp">نسخ التفاصيل</button></div></div>' +
       '<div><div id="hwpOut"></div><div class="row"><button class="p" id="hwpIns" disabled>إدراج في المحرر ⏎</button><span style="font-size:12px;color:#5b6474">نسخة تجريبية: تعرّفها مقيس على خط كاتب واحد، وتصحيحاتك تُحفظ في متصفحك فتتعلّم منها.</span></div></div></div>';
     document.body.appendChild(panel);
     alts = document.createElement('div'); alts.id = 'hwpAlts'; document.body.appendChild(alts);
@@ -66,6 +66,7 @@
     panel.querySelector('#hwpClr').onclick = clear;
     panel.querySelector('#hwpUndo').onclick = function () { strokes.pop(); redraw(); res = null; render(); if (strokes.length) recognize(); };
     panel.querySelector('#hwpIns').onclick = insert;
+    panel.querySelector('#hwpCp').onclick = copyLog;
     pad.addEventListener('pointerdown', function (e) { if (e.button > 0) return; pad.setPointerCapture(e.pointerId); clearTimeout(timer); cur = [pos(e)]; strokes.push(cur); e.preventDefault(); });
     pad.addEventListener('pointermove', function (e) { if (!cur) return; var ev = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; for (var i = 0; i < ev.length; i++) cur.push(pos(ev[i])); redraw(); });
     function up() { if (!cur) return; cur = null; clearTimeout(timer); timer = setTimeout(recognize, 900); }
@@ -122,7 +123,7 @@
       fixes.push({ from: t.label, to: to, strokes: pts, ts: Date.now(), src: 'editor' });
       try { localStorage.setItem('hwfixes', JSON.stringify(fixes)); } catch (_) { }
       try { if (t.relH >= 0.3) HW.addSamples([t.strokes.map(function (k) { return strokes[k].map(function (p) { return [p[0], p[1]]; }); })], [to], 1); } catch (_) { }
-      t.label = to; t.fixed = true;
+      t.from0 = t.from0 || t.label; t.label = to; t.fixed = true;
     }
     alts.style.display = 'none'; render();
   }
@@ -144,12 +145,25 @@
     else if (w.seq) w.seq.forEach(function (x) { toNodes(x, A, items); });
   }
   function rowItems(w, A) { var a = []; toNodes(w, A, a); return a; }
+
+  function snap() { return strokes.map(function (s) { return s.map(function (p) { return [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]; }).filter(function (_, i) { return i % 2 === 0; }); }); }
+  function pushLog(ev) {
+    try { var L = JSON.parse(localStorage.getItem('hwlog') || '[]'); L.push(ev); localStorage.setItem('hwlog', JSON.stringify(L.slice(-40))); } catch (e) { }
+  }
+  function copyLog() {
+    var txt = localStorage.getItem('hwlog') || '[]', ta = document.getElementById('hwpTa');
+    if (!ta) { ta = document.createElement('textarea'); ta.id = 'hwpTa'; ta.style.cssText = 'width:100%;height:70px;direction:ltr;font-size:11px;margin-top:6px'; panel.querySelector('.body > div').appendChild(ta); }
+    ta.value = txt; ta.select();
+    try { navigator.clipboard.writeText(txt); } catch (e) { try { document.execCommand('copy'); } catch (_) { } }
+    st.textContent = 'نُسخ سجل المعادلات (' + JSON.parse(txt).length + '). الصقه في المحادثة.';
+  }
   function insert() {
     var A = window.__hwApi;
     if (!res || !A) { st.textContent = 'المحرر غير جاهز لاستقبال المعادلة'; return; }
     try {
       var items = rowItems(res.tree, A);
       if (!items.length) return;
+      pushLog({ ts: Date.now(), s: snap(), rec: res.tokens.map(function (t) { return t.fixed ? t.from0 || t.label : t.label; }).join(' '), fin: res.tokens.map(function (t) { return t.label; }).join(' '), fixes: res.tokens.filter(function (t) { return t.fixed; }).length });
       A.ins([{ items: items }]);
       st.textContent = 'أُدرجت المعادلة عند المؤشر. اكتب التالية أو أغلق.';
       clear();
