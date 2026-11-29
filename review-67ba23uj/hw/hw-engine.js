@@ -252,7 +252,7 @@
       return null;
     }
     // مرجع الارتفاع: وسيط ارتفاع الرموز الكبيرة (كما في الصفحة التجريبية)
-    const hs = SE._trimTall(SE._heightsNoBars(strokes.filter(s => s && s.length).map(s => { const b = bbox([s]); return { w: b.x1 - b.x0, h: b.y1 - b.y0 }; })).filter(h => h > 0));
+    const hs = SE._trimTall(SE._heightsNoBars(strokes.filter(s => s && s.length).map(s => { const b = bbox([s]); return { w: b.x1 - b.x0, h: b.y1 - b.y0, x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1, cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2 }; })).filter(h => h > 0));
     const mx = Math.max.apply(null, hs.concat([1e-6])), big = hs.filter(h => h >= 0.4 * mx).sort((a, b) => a - b), ref = big.length ? big[big.length >> 1] : mx;
     const w = walk(tree, ref);
     // prev/next عبر المستوى كله بحسب ترتيب الظهور

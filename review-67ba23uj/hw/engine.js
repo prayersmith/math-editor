@@ -57,7 +57,8 @@
     const rest = bs.filter(b => b.h >= 8 && b.w > 0.2 * b.h).map(b => b.h).sort((a, b) => a - b);
     if (rest.length < 3) return bs.map(b => b.h);
     const med = rest[rest.length >> 1];
-    return bs.filter(b => !(b.w <= 0.2 * b.h && b.h > 1.8 * med)).map(b => b.h);
+    const encl = b => b.x0 !== undefined && b.h > 1.3 * med && b.w > 0.8 * b.h && bs.filter(o => o !== b && o.cx > b.x0 && o.cx < b.x1 && o.cy > b.y0 && o.cy < b.y1).length >= 1; /* علامة جذر كبيرة تحيط بما تحتها */
+    return bs.filter(b => !(b.w <= 0.2 * b.h && b.h > 1.8 * med) && !encl(b)).map(b => b.h);
   }
   function refHeight(items) {
     const hs = trimTall(heightsNoBars(items.filter(s => !s.bar)).filter(h => h > 0));
@@ -209,7 +210,7 @@
     const hgap = (p, q) => Math.max(q.bbox.x0 - p.bbox.x1, p.bbox.x0 - q.bbox.x1);
     const role = new Map(), baseOf = new Map();
     for (const n of nodes) {
-      const nb = n.bbox; if (!(nb.h > 0.3 * ref)) continue;
+      const nb = n.bbox; if (!(nb.h > 0.25 * ref)) continue;
       let best = null, bestGap = 1e18, bestRole = null;
       for (const b of nodes) {
         if (b === n) continue;
