@@ -146,6 +146,13 @@
         if (nb && (it.bbox.cy - nb.bbox.y0) / Math.max(nb.bbox.h, 1e-6) > 0.35) { const oi = r.findIndex(e => e[0] === '٥'); if (oi >= 0) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); } }
       }
     });
+    // في موضع الأس/الدليل: الأرجح رقم أو حرف لا علامة مقارنة (٢ الصغيرة تُقرأ ">")
+    items.forEach((it, i) => {
+      const r = rk[i]; if (!it.inScript || !r.length) return;
+      if (!['>', '<', '≥', '≤', '∟', '⊂'].includes(r[0][0])) return;
+      const oi = r.findIndex(e => isDigit(e[0]));
+      if (oi > 0 && oi <= 4) { const e = r.splice(oi, 1)[0]; e[1] = r[0][1] + 1e-6; r.unshift(e); }
+    });
     const top1 = rk.map(r => r.length ? r[0][0] : '');
     rk.forEach((r, i) => {
       if (!r.length) return;
@@ -211,7 +218,11 @@
       }
       if (n.type === 'frac') return { frac: [walk(n.num, ref), walk(n.den, ref)] };
       if (n.type === 'root') return { root: walk(n.body, ref), index: n.index ? walk(n.index, ref) : null };
-      if (n.type === 'script') return { script: walk(n.base, ref), sup: n.sup.map(k => walk(k, ref)), sub: n.sub.map(k => walk(k, ref)) };
+      if (n.type === 'script') {
+        const r = { script: walk(n.base, ref), sup: n.sup.map(k => walk(k, ref)), sub: n.sub.map(k => walk(k, ref)) };
+        (function mark(x) { if (!x) return; if (x.sym) x.t.inScript = true; else if (x.seq) x.seq.forEach(mark); else if (x.frac) x.frac.forEach(mark); else if (x.root) { mark(x.root); mark(x.index); } else if (x.script) { mark(x.script); x.sup.forEach(mark); x.sub.forEach(mark); } })({ seq: r.sup.concat(r.sub) });
+        return r;
+      }
       return null;
     }
     // مرجع الارتفاع: وسيط ارتفاع الرموز الكبيرة (كما في الصفحة التجريبية)
