@@ -209,6 +209,7 @@
       for (const b of nodes) {
         if (b === n) continue;
         const bb = b.bbox;
+        if (b.type !== 'frac' && bb.w <= 0.2 * bb.h && bb.h >= 1.6 * ref) continue; // الخط الرأسي الطويل | (قيمة مطلقة) ليس أساساً لأسّ
         if (!(nb.h < 0.8 * bb.h || (nb.cy < bb.y0 && nb.w < 0.5 * bb.w && nb.h < 1.3 * Math.max(bb.h, 0.25 * bb.w)))) continue; // الأساس المسطّح (س) ارتفاعه قليل
         if (!(nb.w < 1.2 * Math.max(bb.w, 0.6 * bb.h))) continue;
         const g = hgap(n, b);

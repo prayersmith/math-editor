@@ -7,7 +7,7 @@
   var VER = (function () { var s = document.currentScript; var m = s && s.src.match(/[?&]v=([\w]+)/); return m ? m[1] : 'x'; })();
   var OPS = ['+', '−', '-', '×', '÷', '=', '≠', '<', '>', '≤', '≥', '±', '≈', '∼', '·', '*', '/'];
   var DIGITS = '٠١٢٣٤٥٦٧٨٩٫';
-  var panel, pad, ctx, out, st, alts, strokes = [], cur = null, res = null, lines = [], R = null, timer = null, ready = null, fixes = [], insertedOnce = false;
+  var eraseMode = false, panel, pad, ctx, out, st, alts, strokes = [], cur = null, res = null, lines = [], R = null, timer = null, ready = null, fixes = [], insertedOnce = false;
   try { fixes = JSON.parse(localStorage.getItem('hwfixes') || '[]'); } catch (e) { }
 
   function load(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.charset = 'utf-8'; s.src = src; s.onload = ok; s.onerror = function () { no(new Error('تعذّر تحميل ' + src)); }; document.head.appendChild(s); }); }
@@ -57,7 +57,7 @@
     css();
     panel = document.createElement('div'); panel.id = 'hwpPanel';
     panel.innerHTML = '<div class="ph"><span>✎ كتابة المعادلة بالقلم</span><small>اكتب المعادلة ثم توقف لحظة. انقر أي رمز لتصحيحه، ثم أدرجها في المحرر.</small><span id="hwpSt" style="font-size:12px;color:#5b6474">جارٍ تحميل النموذج…</span><button id="hwpBig">⛶ تكبير</button><button id="hwpX">✕ إغلاق</button></div>' +
-      '<div class="body"><div><canvas id="hwpPad"></canvas><div class="row"><button id="hwpGo">تعرّف الآن</button><button id="hwpUndo">تراجع</button><button id="hwpClr">مسح</button><button id="hwpCp">نسخ التفاصيل</button></div></div>' +
+      '<div class="body"><div><canvas id="hwpPad"></canvas><div class="row"><button id="hwpGo">تعرّف الآن</button><button id="hwpUndo">تراجع</button><button id="hwpEr" title="اضغط الزر ثم انقر الرمز الذي تريد حذفه (على الكتابة أو على نتيجة التعرف)">مسح رمز</button><button id="hwpClr">مسح</button><button id="hwpCp">نسخ التفاصيل</button></div></div>' +
       '<div><div id="hwpOut"></div><div class="row"><button class="p" id="hwpIns" disabled>إدراج في المحرر ⏎</button><span style="font-size:12px;color:#5b6474">نسخة تجريبية: تعرّفها مقيس على خط كاتب واحد، وتصحيحاتك تُحفظ في متصفحك فتتعلّم منها.</span></div></div></div>';
     document.body.appendChild(panel);
     alts = document.createElement('div'); alts.id = 'hwpAlts'; document.body.appendChild(alts);
@@ -67,9 +67,10 @@
     panel.querySelector('#hwpGo').onclick = recognize;
     panel.querySelector('#hwpClr').onclick = clear;
     panel.querySelector('#hwpUndo').onclick = function () { strokes.pop(); redraw(); res = null; lines = []; render(); if (strokes.length) recognize(); };
+    panel.querySelector('#hwpEr').onclick = function () { setErase(!eraseMode); };
     panel.querySelector('#hwpIns').onclick = insert;
     panel.querySelector('#hwpCp').onclick = copyLog;
-    pad.addEventListener('pointerdown', function (e) { if (e.button > 0) return; pad.setPointerCapture(e.pointerId); clearTimeout(timer); cur = [pos(e)]; strokes.push(cur); e.preventDefault(); });
+    pad.addEventListener('pointerdown', function (e) { if (e.button > 0) return; if (eraseMode) { e.preventDefault(); eraseAt(pos(e)); return; } pad.setPointerCapture(e.pointerId); clearTimeout(timer); cur = [pos(e)]; strokes.push(cur); e.preventDefault(); });
     pad.addEventListener('pointermove', function (e) { if (!cur) return; var ev = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; for (var i = 0; i < ev.length; i++) cur.push(pos(ev[i])); redraw(); });
     function up() { if (!cur) return; cur = null; clearTimeout(timer); timer = setTimeout(recognize, 900); }
     pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
@@ -78,11 +79,29 @@
     alts.addEventListener('click', onAlt);
     alts.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'hwpIn') { e.preventDefault(); var b = alts.querySelector('b[data-ok]'); b && b.click(); } e.stopPropagation(); });
     document.addEventListener('pointerdown', function (e) { if (!alts.contains(e.target) && !(e.target.classList && e.target.classList.contains('tok'))) alts.style.display = 'none'; });
-    panel.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); e.stopPropagation(); });
+    panel.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (eraseMode) setErase(false); else close(); } e.stopPropagation(); });
   }
   function pos(e) { var r = pad.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
   function size() { if (!pad) return; var r = pad.getBoundingClientRect(), d = window.devicePixelRatio || 1; pad.width = r.width * d; pad.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0); redraw(); }
   function redraw() { var r = pad.getBoundingClientRect(); ctx.clearRect(0, 0, r.width, r.height); ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#14213d'; strokes.forEach(function (s) { ctx.beginPath(); s.forEach(function (p, i) { i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); if (s.length === 1) ctx.lineTo(s[0][0] + .1, s[0][1]); ctx.stroke(); }); }
+  function setErase(on) {
+    eraseMode = on; var b = panel.querySelector('#hwpEr'); b.style.background = on ? '#c0392b' : ''; b.style.color = on ? '#fff' : ''; b.textContent = on ? 'مسح رمز ✓ (انقر الرمز)' : 'مسح رمز';
+    pad.style.cursor = on ? 'crosshair' : ''; alts.style.display = 'none';
+  }
+  function removeStrokes(ids) {
+    clearTimeout(timer); var set = {}; ids.forEach(function (k) { set[k] = 1; });
+    strokes = strokes.filter(function (_, k) { return !set[k]; });
+    redraw(); res = null; lines = []; render();
+    if (strokes.length) recognize(); else st.textContent = 'فارغ';
+  }
+  function eraseAt(pt) {
+    var best = -1, bd = 1e9;
+    strokes.forEach(function (s, k) { s.forEach(function (p, j) { var a = p; for (var m = 0; m <= 1; m++) { var q = m ? (s[j + 1] || p) : p, mx = m ? (a[0] + q[0]) / 2 : p[0], my = m ? (a[1] + q[1]) / 2 : p[1], d = Math.hypot(mx - pt[0], my - pt[1]); if (d < bd) { bd = d; best = k; } } }); });
+    if (best < 0 || bd > 24) return;
+    var ids = [best];
+    lines.forEach(function (L) { var gi = L.ids.indexOf(best); if (gi < 0 || !L.res) return; L.res.tokens.forEach(function (t) { if (t.strokes.indexOf(gi) >= 0) ids = t.strokes.map(function (k) { return L.ids[k]; }); }); });
+    removeStrokes(ids);
+  }
   function clear() { strokes = []; res = null; lines = []; clearTimeout(timer); redraw(); render(); }
 
   function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
@@ -121,7 +140,7 @@
     boot().then(function () {
       try {
         var t0 = performance.now();
-        lines = splitLines(strokes).map(function (ids) { var ls = ids.map(function (k) { return strokes[k].map(function (p) { return [p[0], p[1]]; }); }); return { strokes: ls, res: HW.recognize(ls, {}) }; });
+        lines = splitLines(strokes).map(function (ids) { var ls = ids.map(function (k) { return strokes[k].map(function (p) { return [p[0], p[1]]; }); }); return { strokes: ls, ids: ids, res: HW.recognize(ls, {}) }; });
         res = lines.length ? lines[0].res : null;
         st.textContent = lines.length + ' سطر — زمن التعرف ' + Math.round(performance.now() - t0) + ' ملّي ثانية'; render();
       }
@@ -130,6 +149,7 @@
   }
   function onTok(e) {
     var el = e.target.closest('.tok'); if (!el || !lines.length) return;
+    if (eraseMode) { var l0 = +el.closest('.ln').dataset.l, L0 = lines[l0], t0 = L0.res.tokens[+el.dataset.i]; removeStrokes(t0.strokes.map(function (k) { return L0.ids[k]; })); return; }
     var li = +el.closest('.ln').dataset.l, i = +el.dataset.i, t = lines[li].res.tokens[i], seen = {}, list = [];
     (t.alts || []).concat(t.ranked.map(function (r) { return r[0]; })).forEach(function (l) { if (!seen[l]) { seen[l] = 1; list.push(l); } });
     alts.innerHTML = list.slice(0, 12).map(function (l, k) { return '<b data-l="' + esc(l) + '" style="' + (k < 3 ? 'border-color:#0e6658' : '') + '">' + esc(l) + '</b>'; }).join('') +
