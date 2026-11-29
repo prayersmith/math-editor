@@ -74,8 +74,8 @@ sup,sub{font-size:.6em}
 </div>
 </main>
 <div id="alts"></div>
-<script charset="utf-8" src="engine.js?v=b7d02e91"></script>
-<script charset="utf-8" src="hw-engine.js?v=b7d02e91"></script>
+<script charset="utf-8" src="engine.js?v=3fa86c5d"></script>
+<script charset="utf-8" src="hw-engine.js?v=3fa86c5d"></script>
 <script charset="utf-8">
 (function(){
 'use strict';
@@ -150,7 +150,7 @@ alts.addEventListener('click',e=>{
  if(to!==t.label){
   const pts=t.strokes.map(k=>strokes[k].map(p=>[+(p[0]).toFixed(1),+(p[1]).toFixed(1)]));
   fixes.push({from:t.label,to:to,strokes:pts,ts:Date.now()});
-  try{HW.addSamples([t.strokes.map(k=>strokes[k].map(p=>[p[0],p[1]]))],[to],3)}catch(_){}
+  try{if(t.relH>=0.3)HW.addSamples([t.strokes.map(k=>strokes[k].map(p=>[p[0],p[1]]))],[to],1)}catch(_){}
   try{localStorage.setItem('hwfixes',JSON.stringify(fixes))}catch(_){}
   document.getElementById('nfix').textContent=fixes.length;document.getElementById('dl').disabled=false;
   t.label=to;t.fixed=true;
@@ -189,7 +189,7 @@ function tsummary(){return 'نتيجة اختبار العشر معادلات\n'
 document.getElementById('tcopy').onclick=()=>{try{navigator.clipboard.writeText(tsummary());st.textContent='تم النسخ'}catch(e){st.textContent='تعذّر النسخ'}};
 document.getElementById('tdl').onclick=()=>{const b=new Blob([JSON.stringify(T.log)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='hw-test10.json';a.click()};
 window.addEventListener('resize',size);size();
-fetch('hw-model.bin?v=b7d02e91').then(r=>r.arrayBuffer()).then(b=>{const n=HW.loadModel(b);window.__seedP=fetch('seed.json?v=b7d02e91').then(r=>r.json()).then(sd=>{try{HW.addSamples(sd.map(x=>x.strokes),sd.map(x=>x.label),5)}catch(_){}}).catch(()=>{});try{if(fixes.length)HW.addSamples(fixes.map(f=>f.strokes),fixes.map(f=>f.to),3)}catch(_){}st.textContent='جاهز — '+n+' عيّنة — إصدار b7d02e91';document.getElementById('go').disabled=false;if(strokes.length)recognize()}).catch(e=>{st.textContent='تعذّر تحميل النموذج: '+e.message});
+fetch('hw-model.bin?v=3fa86c5d').then(r=>r.arrayBuffer()).then(b=>{const n=HW.loadModel(b);window.__seedP=fetch('seed.json?v=3fa86c5d').then(r=>r.json()).then(sd=>{try{HW.addSamples(sd.map(x=>x.strokes),sd.map(x=>x.label),2)}catch(_){}}).catch(()=>{});try{const ff=fixes.filter(f=>f.strokes&&f.strokes.length&&!['′','.','٫','،','٠'].includes(f.to));if(ff.length)HW.addSamples(ff.map(f=>f.strokes),ff.map(f=>f.to),1)}catch(_){}st.textContent='جاهز — '+n+' عيّنة — إصدار 3fa86c5d';document.getElementById('go').disabled=false;if(strokes.length)recognize()}).catch(e=>{st.textContent='تعذّر تحميل النموذج: '+e.message});
 window.__hw={get strokes(){return strokes},set strokes(v){strokes=v;redraw()},recognize,get res(){return res}};
 })();
 </script>
