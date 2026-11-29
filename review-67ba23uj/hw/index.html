@@ -48,7 +48,8 @@ sup,sub{font-size:.6em}
 <b>اختبار العشر معادلات</b>
 <div class="note" id="tq">اكتب كل معادلة في اللوحة، صحّح ما أخطأ فيه بالنقر على الرمز، ثم اضغط «التالية». التسجيل تلقائي.</div>
 <div class="row"><button class="p" id="tstart">ابدأ الاختبار</button><button id="tstart2">أعد ٨ و٩ و١٠ فقط</button><button id="tnext" disabled>التالية ◀</button><button id="tbad" disabled>فيها خطأ لا أستطيع تصحيحه</button><span class="note" id="tprog"></span></div>
-<div class="row"><button id="tcopy" disabled>نسخ النتيجة</button><button id="tdl" disabled>تنزيل التفاصيل</button></div>
+<div class="row"><button id="tcopy" disabled>نسخ النتيجة</button><button id="tdl" disabled>تنزيل التفاصيل</button><button id="tcopy2" disabled>نسخ الضرب للصق</button></div>
+<textarea id="tbox" readonly rows="3" style="width:100%;direction:ltr;font-size:11px;display:none" placeholder="الضرب"></textarea>
 </div>
 <div class="card">
 <canvas id="pad"></canvas>
@@ -73,8 +74,8 @@ sup,sub{font-size:.6em}
 </div>
 </main>
 <div id="alts"></div>
-<script charset="utf-8" src="engine.js?v=a40d2c68"></script>
-<script charset="utf-8" src="hw-engine.js?v=a40d2c68"></script>
+<script charset="utf-8" src="engine.js?v=c5e81b07"></script>
+<script charset="utf-8" src="hw-engine.js?v=c5e81b07"></script>
 <script charset="utf-8">
 (function(){
 'use strict';
@@ -173,17 +174,20 @@ document.getElementById('tnext').onclick=()=>{
  T.log.push({n:T.i+1,target:EQ[T.i],raw:T.raw||fin,final:fin,fixes:fixes.length-T.f0,unfixable:T.bad,strokes:strokes.map(s=>s.map(p=>[Math.round(p[0]),Math.round(p[1])]))});
  try{localStorage.setItem('hwtest',JSON.stringify(T.log))}catch(_){}
  T.i++;T.f0=fixes.length;T.raw='';T.bad=false;document.getElementById('tbad').style.background='';
- if(T.i>=EQ.length){T.on=false;document.getElementById('tnext').disabled=true;document.getElementById('tbad').disabled=true;document.getElementById('tcopy').disabled=false;document.getElementById('tdl').disabled=false;
+ if(T.i>=EQ.length){T.on=false;document.getElementById('tnext').disabled=true;document.getElementById('tbad').disabled=true;document.getElementById('tcopy').disabled=false;document.getElementById('tdl').disabled=false;document.getElementById('tcopy2').disabled=false;
   const tot=T.log.reduce((a,l)=>a+l.fixes,0),ok=T.log.filter(l=>l.fixes===0&&!l.unfixable).length;
   document.getElementById('tq').innerHTML='<b>انتهى الاختبار.</b> صحيحة دون تصحيح: '+ok+' من ١٠، مجموع التصحيحات: '+tot+'. اضغط «نسخ النتيجة» وألصقها لي.';tclear();return}
  tclear();tshow();
 };
-try{const sv=JSON.parse(localStorage.getItem('hwtest')||'[]');if(sv.length){T.log=sv;document.getElementById('tcopy').disabled=false;document.getElementById('tdl').disabled=false}}catch(_){}
+try{const sv=JSON.parse(localStorage.getItem('hwtest')||'[]');if(sv.length){T.log=sv;document.getElementById('tcopy').disabled=false;document.getElementById('tdl').disabled=false;document.getElementById('tcopy2').disabled=false}}catch(_){}
+
+function tstrokes(){return JSON.stringify(T.log.map(l=>({n:l.n,raw:l.raw,final:l.final,fx:l.fixes,bad:l.unfixable,s:l.strokes.map(st=>st.filter((p,i)=>i%2===0||i===st.length-1))})))}
+document.getElementById('tcopy2').onclick=()=>{const b=document.getElementById('tbox');b.value=tstrokes();b.style.display='block';b.focus();b.select();try{navigator.clipboard.writeText(b.value);st.textContent='تم النسخ — إن لم يُنسخ انسخ المربع يدوياً'}catch(e){st.textContent='انسخ المربع يدوياً'}};
 function tsummary(){return 'نتيجة اختبار العشر معادلات\n'+T.log.map(l=>l.n+' | '+l.target+' | قرأ: '+l.raw+' | تصحيحات: '+l.fixes+(l.unfixable?' | خطأ لا يُصحَّح':'')).join('\n')}
 document.getElementById('tcopy').onclick=()=>{try{navigator.clipboard.writeText(tsummary());st.textContent='تم النسخ'}catch(e){st.textContent='تعذّر النسخ'}};
 document.getElementById('tdl').onclick=()=>{const b=new Blob([JSON.stringify(T.log)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='hw-test10.json';a.click()};
 window.addEventListener('resize',size);size();
-fetch('hw-model.bin?v=a40d2c68').then(r=>r.arrayBuffer()).then(b=>{const n=HW.loadModel(b);st.textContent='جاهز — '+n+' عيّنة — إصدار a40d2c68';document.getElementById('go').disabled=false;if(strokes.length)recognize()}).catch(e=>{st.textContent='تعذّر تحميل النموذج: '+e.message});
+fetch('hw-model.bin?v=c5e81b07').then(r=>r.arrayBuffer()).then(b=>{const n=HW.loadModel(b);st.textContent='جاهز — '+n+' عيّنة — إصدار c5e81b07';document.getElementById('go').disabled=false;if(strokes.length)recognize()}).catch(e=>{st.textContent='تعذّر تحميل النموذج: '+e.message});
 window.__hw={get strokes(){return strokes},set strokes(v){strokes=v;redraw()},recognize,get res(){return res}};
 })();
 </script>
