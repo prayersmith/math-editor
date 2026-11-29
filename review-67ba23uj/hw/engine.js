@@ -181,7 +181,7 @@
         if (!(nb.h < 0.8 * bb.h || (nb.cy < bb.y0 && nb.w < 0.5 * bb.w && nb.h < 1.3 * Math.max(bb.h, 0.25 * bb.w)))) continue; // الأساس المسطّح (س) ارتفاعه قليل
         if (!(nb.w < 1.2 * Math.max(bb.w, 0.6 * bb.h))) continue;
         const g = hgap(n, b);
-        if (g > 1.2 * ref || g < -0.9 * Math.max(nb.w, 0.3 * ref)) continue;
+        if (g > 1.2 * ref || (g < -0.9 * Math.max(nb.w, 0.3 * ref) && !(nb.cy < bb.y0 && nb.y1 < bb.y0 + 0.3 * bb.h))) continue; // أسّ فوق منتصف الأساس
         let r = null;
         if (nb.cy < bb.y0 + 0.4 * bb.h && nb.y1 < bb.cy + 0.15 * bb.h) r = 'sup';
         else if (nb.cy > bb.cy + 0.25 * bb.h && nb.y0 > bb.cy - 0.05 * bb.h && nb.y1 > bb.y1 + 0.05 * bb.h) r = 'sub';
