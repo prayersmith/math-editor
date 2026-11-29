@@ -188,7 +188,7 @@
       var rows = [];
       lines.forEach(function (L) {
         R = L.res; var items = rowItems(R.tree, A); if (!items.length) return; rows.push({ items: items });
-        pushLog({ ts: Date.now(), s: L.strokes.map(function (q) { return q.filter(function (_, k) { return k % 2 === 0; }).map(function (p) { return [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]; }); }), rec: R.tokens.map(function (t) { return t.from0 || t.label; }).join(' '), fin: R.tokens.map(function (t) { return t.label; }).join(' '), fixes: R.tokens.filter(function (t) { return t.fixed; }).length });
+        pushLog({ ts: Date.now(), s: L.strokes.map(function (q) { return q.map(function (p) { return [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]; }); }), rec: R.tokens.map(function (t) { return t.from0 || t.label; }).join(' '), fin: R.tokens.map(function (t) { return t.label; }).join(' '), fixes: R.tokens.filter(function (t) { return t.fixed; }).length });
       });
       if (!rows.length) return;
       A.ins(rows);
