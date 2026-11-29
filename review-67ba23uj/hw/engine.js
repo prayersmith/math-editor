@@ -145,6 +145,12 @@
         const gap = small.cy < big.cy ? big.y0 - small.y1 : small.y0 - big.y1;
         if (small.cx >= big.x0 - 0.2 * big.w && small.cx <= big.x1 + 0.2 * big.w && gap > 0 && gap < 0.9 * big.h + 0.3 * small.h) { uni(i, j); continue; }
       }
+      // ≥ و≤: علامة > أو < يعلوها خط أفقي تقريباً أسفلها ويتداخل معها أفقياً
+      {
+        const flat = q => q.w >= 0.3 * ref && q.h <= 0.55 * q.w, chev = q => q.h >= 0.35 * ref && q.w >= 0.2 * ref && q.h > 0.6 * q.w && !q.bar;
+        const ge = (c, f) => chev(c) && flat(f) && f.cy >= c.cy + 0.25 * c.h && f.w >= 0.6 * c.w && f.w <= 1.6 * c.w && (Math.min(c.x1, f.x1) - Math.max(c.x0, f.x0)) >= 0.5 * Math.min(c.w, f.w) && f.y0 >= c.cy - 0.1 * c.h;
+        if (ge(a, b) || ge(b, a)) { uni(i, j); continue; }
+      }
       if (a.bar && b.bar) {
         const ov = ix / Math.max(Math.min(a.w, b.w), 1e-9);
         const gap = Math.max(a.y0, b.y0) - Math.min(a.y1, b.y1);
