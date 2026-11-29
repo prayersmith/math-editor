@@ -73,8 +73,8 @@ sup,sub{font-size:.6em}
 </div>
 </main>
 <div id="alts"></div>
-<script charset="utf-8" src="engine.js"></script>
-<script charset="utf-8" src="hw-engine.js"></script>
+<script charset="utf-8" src="engine.js?v=d5aee6a2"></script>
+<script charset="utf-8" src="hw-engine.js?v=d5aee6a2"></script>
 <script charset="utf-8">
 (function(){
 'use strict';
@@ -180,7 +180,7 @@ function tsummary(){return 'نتيجة اختبار العشر معادلات\n'
 document.getElementById('tcopy').onclick=()=>{try{navigator.clipboard.writeText(tsummary());st.textContent='تم النسخ'}catch(e){st.textContent='تعذّر النسخ'}};
 document.getElementById('tdl').onclick=()=>{const b=new Blob([JSON.stringify(T.log)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='hw-test10.json';a.click()};
 window.addEventListener('resize',size);size();
-fetch('hw-model.bin').then(r=>r.arrayBuffer()).then(b=>{const n=HW.loadModel(b);st.textContent='جاهز — '+n+' عيّنة';document.getElementById('go').disabled=false;if(strokes.length)recognize()}).catch(e=>{st.textContent='تعذّر تحميل النموذج: '+e.message});
+fetch('hw-model.bin?v=d5aee6a2').then(r=>r.arrayBuffer()).then(b=>{const n=HW.loadModel(b);st.textContent='جاهز — '+n+' عيّنة — إصدار d5aee6a2';document.getElementById('go').disabled=false;if(strokes.length)recognize()}).catch(e=>{st.textContent='تعذّر تحميل النموذج: '+e.message});
 window.__hw={get strokes(){return strokes},set strokes(v){strokes=v;redraw()},recognize,get res(){return res}};
 })();
 </script>
