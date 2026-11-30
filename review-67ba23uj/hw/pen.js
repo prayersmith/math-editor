@@ -364,6 +364,73 @@
     })();
   }
 
+
+  /* ===== وضع المدرسة: التقاط صامت للكتابة الحرة على السبورة (تجربة) ===== */
+  var cap = window.__hwCap = { on: false, seen: {}, done: {}, iv: null, busy: false };
+  var CAP_IDLE = 12000, CAP_MAX = 500;
+  function capStore() { try { return JSON.parse(localStorage.getItem('hwcap') || '[]'); } catch (_) { return []; } }
+  function capSave(a) { a = a.slice(-CAP_MAX); try { localStorage.setItem('hwcap', JSON.stringify(a)); return true; } catch (_) { try { localStorage.setItem('hwcap', JSON.stringify(a.slice(-Math.floor(CAP_MAX / 2)))); } catch (e) { } return false; } }
+  function capBtn() { return document.getElementById('mbHwSchool'); }
+  function capUI() { var b = capBtn(); if (!b) return; b.style.background = cap.on ? '#7a4b00' : ''; b.style.color = cap.on ? '#fff' : ''; b.title = cap.on ? 'وضع المدرسة يعمل: كتابتك تُلتقط بصمت لتدريب المحرك (اضغط لإيقافه)' : 'وضع المدرسة (تجربة): التقاط صامت للكتابة الحرة لتدريب المحرك'; var n = capStore().length; b.lastChild && (b.lastChild.textContent = 'وضع المدرسة' + (n ? ' (' + n + ')' : '')); }
+  function capConsent(cb) {
+    if (localStorage.getItem('hwcapok') === '1') return cb(true);
+    css(); var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;inset:0;z-index:9995;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font-family:inherit';
+    d.innerHTML = '<div dir="rtl" style="background:#fff;max-width:440px;margin:16px;border-radius:14px;padding:18px 20px;line-height:1.9;font-size:15px;box-shadow:0 10px 40px rgba(0,0,0,.35)"><b style="font-size:17px">المشاركة في تحسين التعرف على الخط</b><p style="margin:8px 0">اشرح وتكلّم كعادتك. يقرأ المحرك ما تكتبه بصمت دون أن يغيّر شيئاً على السبورة، ويحفظ مقاطع الكتابة (حركة القلم فقط) لمراجعتها لاحقاً وتدريب المحرك عليها.</p><p style="margin:8px 0;color:#555;font-size:13.5px">لا تُحفظ أسماء ولا صور للسبورة. في هذه التجربة تبقى المقاطع على هذا الجهاز فقط. يمكنك الإيقاف متى شئت.</p><div style="display:flex;gap:8px;margin-top:10px"><button id="capY" style="flex:1;padding:9px;border:0;border-radius:9px;background:#0e6658;color:#fff;font:inherit;font-weight:700;cursor:pointer">أوافق، ابدأ</button><button id="capN" style="padding:9px 16px;border:1px solid #bbb;border-radius:9px;background:#fff;font:inherit;cursor:pointer">لا</button></div></div>';
+    document.body.appendChild(d);
+    d.querySelector('#capY').onclick = function () { localStorage.setItem('hwcapok', '1'); d.remove(); cb(true); };
+    d.querySelector('#capN').onclick = function () { d.remove(); cb(false); };
+  }
+  function capStart(quiet) {
+    cap.on = true; localStorage.setItem('hwschool', '1');
+    try { doc.pages.forEach(function (pg) { pg.objs.forEach(function (o) { cap.done[o.id] = 1; }); }); } catch (_) { }
+    capUI(); if (!quiet) say('وضع المدرسة يعمل: اكتب واشرح كعادتك');
+    boot().then(function () { clearInterval(cap.iv); cap.iv = setInterval(capTick, 2000); }).catch(function (e) { say(String(e.message || e)); });
+  }
+  function capToggle() {
+    if (cap.on) { cap.on = false; clearInterval(cap.iv); localStorage.removeItem('hwschool'); capUI(); say('أُوقف وضع المدرسة. المقاطع الملتقطة: ' + capStore().length); return; }
+    capConsent(function (ok) { if (ok) capStart(false); });
+  }
+  function bboxOf(ls) { var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; ls.forEach(function (s) { s.forEach(function (p) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }); }); return { x0: x0, y0: y0, x1: x1, y1: y1 }; }
+  function splitWide(ls, ids) {
+    /* يقسم السطر أفقياً عند الفراغات الكبيرة (أكثر من ٢٫٥ ضعف ارتفاع الرموز الكبيرة) */
+    var it = ids.map(function (k) { var b = bboxOf([ls[k]]); return { k: k, x0: b.x0, x1: b.x1, h: b.y1 - b.y0 }; }).sort(function (a, b) { return a.x0 - b.x0; });
+    var mxh = Math.max.apply(null, it.map(function (o) { return o.h; }).concat([8])), hs = it.map(function (o) { return o.h; }).filter(function (h) { return h >= 0.4 * mxh; }).sort(function (a, b) { return a - b; }), ref = Math.max(8, hs[hs.length >> 1] || mxh), out = [], cur = null, right = -1e9;
+    it.forEach(function (o) { if (cur && o.x0 - right > 2.5 * ref) { out.push(cur); cur = null; } if (!cur) { cur = []; right = -1e9; } cur.push(o.k); right = Math.max(right, o.x1); });
+    if (cur) out.push(cur);
+    return out.map(function (g) { return g.sort(function (a, b) { return a - b; }); }); /* ترتيب الكتابة الزمني مهم للمحرك */
+  }
+  function capTick() {
+    if (!cap.on || cap.busy || !window.HW) return;
+    var pg, pi = 0; try { pg = page(); pi = doc.pages.indexOf(pg); } catch (_) { return; }
+    var now = Date.now();
+    var pend = pg.objs.filter(function (o) { return o.type === 'stroke' && !cap.done[o.id] && !(window.__hwAuto && window.__hwAuto.ids && window.__hwAuto.ids[o.id]) && o.pts && o.pts.length > 1; });
+    pend.forEach(function (o) { if (!cap.seen[o.id]) cap.seen[o.id] = now; });
+    if (!pend.length) return;
+    var last = Math.max.apply(null, pend.map(function (o) { return cap.seen[o.id]; }));
+    if (now - last < CAP_IDLE) return;
+    cap.busy = true;
+    try {
+      var ls = pend.map(function (o) { return o.pts.map(function (p) { return [p[0], p[1]]; }); }), store = capStore(), n0 = store.length;
+      splitLines(ls).forEach(function (ids) {
+        splitWide(ls, ids).forEach(function (seg) {
+          var sl = seg.map(function (k) { return ls[k]; }), R2 = null;
+          try { R2 = HW.recognize(sl, {}); } catch (e) { }
+          var b = bboxOf(sl);
+          store.push({ id: 'c' + now.toString(36) + Math.random().toString(36).slice(2, 6), ts: now, page: pi, bbox: [Math.round(b.x0), Math.round(b.y0), Math.round(b.x1), Math.round(b.y1)],
+            s: sl.map(function (q) { return q.map(function (p) { return [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]; }); }),
+            rec: R2 ? (R2.text || R2.tokens.map(function (t) { return t.label; }).join(' ')) : '',
+            tok: R2 ? R2.tokens.map(function (t) { return (t.alts || []).slice(0, 3).map(function (a) { return a[0]; }); }) : [] });
+        });
+      });
+      pend.forEach(function (o) { cap.done[o.id] = 1; delete cap.seen[o.id]; });
+      capSave(store); capUI();
+      ev('capture', { n: store.length - n0 });
+    } catch (e) { console.error(e); }
+    cap.busy = false;
+  }
+  window.addEventListener('load', function () { setTimeout(function () { if (localStorage.getItem('hwschool') === '1' && localStorage.getItem('hwcapok') === '1' && capBtn()) capStart(true); }, 1500); });
+
   /* زر في شريط القوائم (لا يظهر داخل السبورة) */
   function addBtn() {
     if (/[?&]board=/.test(location.search)) return;
@@ -372,7 +439,8 @@
       css(); var bb = document.createElement('button'); bb.type = 'button'; bb.id = 'mbHwPen'; bb.className = 'tb';
       bb.title = 'اكتب المعادلة بالقلم أو الإصبع فتتحول إلى معادلة قابلة للتعديل على السبورة';
       bb.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>بخط اليد';
-      bb.onclick = function (e) { if (e.shiftKey) open(); else autoToggle(); }; eqb.after(bb); return;
+      bb.onclick = function (e) { if (e.shiftKey) open(); else autoToggle(); }; eqb.after(bb);
+      var sb = document.createElement('button'); sb.type = 'button'; sb.id = 'mbHwSchool'; sb.className = 'tb'; sb.innerHTML = '<svg class="ic" viewBox="0 0 24 24"><path d="M12 3 1 9l11 6 9-4.9V17h2V9zM5 13.2v4L12 21l7-3.8v-4L12 17z"/></svg><span>وضع المدرسة</span>'; sb.onclick = capToggle; bb.after(sb); capUI(); return;
     }
     var nav = document.getElementById('menubar'); if (!nav || document.getElementById('mbHwPen')) return;
     css();

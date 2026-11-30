@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مراجعة مقاطع الكتابة الحرة — تجربة</title>
+<style>
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#f4f7f6;color:#1b2230}
+header{background:#7a4b00;color:#fff;padding:10px 16px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+header b{font-size:17px}
+main{max-width:980px;margin:0 auto;padding:12px}
+.card{background:#fff;border:1px solid #d6dedb;border-radius:14px;padding:14px;margin-bottom:12px}
+canvas{display:block;width:100%;height:300px;background:#fffef9;border:1px solid #e3ddd0;border-radius:10px}
+.rec{font-size:30px;line-height:1.6;margin:12px 0 4px;padding:8px 12px;background:#f1f6f4;border-radius:10px;direction:rtl;min-height:48px;word-break:break-word}
+.rec small{display:block;font-size:13px;color:#667}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+button{font:inherit;font-size:15px;padding:10px 16px;border-radius:10px;border:1px solid #b9c4c0;background:#fff;cursor:pointer}
+button.ok{background:#0e6658;color:#fff;border-color:#0e6658;font-weight:700;flex:1 1 160px}
+button.fix{background:#b4572a;color:#fff;border-color:#b4572a}
+kbd{font-size:11px;background:#eee;border-radius:4px;padding:1px 5px;color:#333;margin-inline-start:4px}
+input{font:inherit;font-size:24px;padding:8px 10px;border:2px solid #b4572a;border-radius:10px;flex:1;min-width:220px;direction:rtl}
+.stats{font-size:14px;color:#445;line-height:1.9}
+.tok{display:inline-block;margin:2px;padding:2px 8px;border:1px solid #cfd8d5;border-radius:8px;font-size:18px;cursor:pointer;background:#fff}
+.tok:hover{border-color:#b4572a}
+.muted{color:#778;font-size:13px}
+#empty{display:none}
+</style></head><body>
+<header><b>مراجعة مقاطع الكتابة الحرة (تجربة على رابط المراجعة)</b><span id="prog"></span></header>
+<main>
+<div class="card" id="empty"><b>لا توجد مقاطع للمراجعة بعد.</b><p class="muted">افتح <a href="../board/">السبورة</a> على هذا الجهاز وهذا المتصفح، واضغط «وضع المدرسة»، ثم اشرح واكتب كعادتك. بعد توقفك عن الكتابة قرابة ١٢ ثانية تُلتقط المقاطع، ثم ارجع إلى هذه الصفحة.</p></div>
+<div class="card" id="box">
+  <canvas id="cv"></canvas>
+  <div class="rec" id="rec"></div>
+  <div id="toks"></div>
+  <div class="row" id="acts">
+    <button class="ok" id="bOk">صحيح <kbd>Enter</kbd></button>
+    <button class="fix" id="bFix">صحّح <kbd>E</kbd></button>
+    <button id="bText">نص عادي <kbd>T</kbd></button>
+    <button id="bSkip">غير مقروء / تجاهل <kbd>X</kbd></button>
+    <button id="bBack">السابق <kbd>B</kbd></button>
+  </div>
+  <div class="row" id="fixRow" style="display:none">
+    <input id="fixIn" placeholder="اكتب الصحيح كما يُقرأ، مثل: ٢س+٣=٧ أو (س+١)/٢">
+    <button class="ok" id="fixGo" style="flex:0 0 auto">حفظ <kbd>Enter</kbd></button>
+    <button id="fixCancel">إلغاء <kbd>Esc</kbd></button>
+  </div>
+  <p class="muted">انقر رمزاً من قراءة المحرك تحت الصورة لترى بدائله وتختار الصحيح بنقرة. «نص عادي» للمقاطع التي ليست رياضيات (كلام).</p>
+</div>
+<div class="card">
+  <div class="stats" id="stats"></div>
+  <div class="row"><button id="bCopy">نسخ النتائج (JSON) لإرسالها</button><button id="bReset">إعادة مراجعة الكل</button><button id="bWipe">حذف كل المقاطع من هذا الجهاز</button><span class="muted" id="msg"></span></div>
+</div>
+</main>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+function get(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){$('#msg').textContent='تعذّر الحفظ: التخزين ممتلئ'}}
+var items=get('hwcap',[]),rv=get('hwcaprev',{}),idx=0,shown=0,hist=[];
+var cv=$('#cv'),ctx=cv.getContext('2d');
+function pending(){return items.filter(function(it){return !rv[it.id]})}
+function cur(){return pending()[0]}
+function draw(it){
+  var r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,r.width,r.height);
+  if(!it)return;var b=it.bbox,w=Math.max(1,b[2]-b[0]),h=Math.max(1,b[3]-b[1]),pad=20,sc=Math.min((r.width-2*pad)/w,(r.height-2*pad)/h,3);
+  var ox=(r.width-w*sc)/2-b[0]*sc,oy=(r.height-h*sc)/2-b[1]*sc;
+  ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#1b1b1b';ctx.lineWidth=Math.max(2,Math.min(4,2.2*sc));
+  it.s.forEach(function(s){ctx.beginPath();s.forEach(function(p,i){var x=p[0]*sc+ox,y=p[1]*sc+oy;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});if(s.length==1)ctx.lineTo(s[0][0]*sc+ox+.5,s[0][1]*sc+oy);ctx.stroke()});
+}
+function render(){
+  items=get('hwcap',[]);var p=pending(),it=p[0],done=Object.keys(rv).length;
+  $('#empty').style.display=items.length?'none':'block';$('#box').style.display=it?'block':(items.length?'block':'none');
+  $('#prog').textContent=items.length?('روجع '+done+' من '+items.length):'';
+  hideFix();
+  if(!it){draw(null);$('#rec').innerHTML=items.length?'انتهت المراجعة ✓':'';$('#toks').innerHTML='';$('#acts').style.display='none';stats();return}
+  $('#acts').style.display='flex';draw(it);
+  $('#rec').innerHTML='<small>قراءة المحرك:</small>'+pretty(it.rec||'—');
+  $('#toks').innerHTML=(it.tok||[]).map(function(a,i){return '<span class="tok" data-i="'+i+'" title="البدائل: '+esc(a.join(' ، '))+'">'+esc(a[0]||'□')+'</span>'}).join('');
+  shown=Date.now();stats();
+}
+function pretty(t){return esc(t).replace(/\^\{([^{}]*)\}/g,'<sup>$1</sup>').replace(/_\{([^{}]*)\}/g,'<sub>$1</sub>')}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function mark(v,label){var it=cur();if(!it)return;rv[it.id]={v:v,label:label==null?it.rec:label,ms:Date.now()-shown,ts:Date.now()};set('hwcaprev',rv);hist.push(it.id);render()}
+function showFix(val){$('#fixRow').style.display='flex';$('#acts').style.display='none';var i=$('#fixIn');i.value=val==null?(cur()&&cur().rec||''):val;i.focus();i.select()}
+function hideFix(){$('#fixRow').style.display='none'}
+$('#bOk').onclick=function(){mark('ok')};
+$('#bFix').onclick=function(){showFix()};
+$('#bText').onclick=function(){mark('text','')};
+$('#bSkip').onclick=function(){mark('skip','')};
+$('#bBack').onclick=function(){var id=hist.pop();if(id){delete rv[id];set('hwcaprev',rv);var k=items.findIndex(function(x){return x.id===id});if(k>=0){var x=items.splice(k,1)[0];items.unshift(x);set('hwcap',items)}render()}};
+$('#fixGo').onclick=function(){var v=$('#fixIn').value.trim();if(!v)return;mark('fix',v)};
+$('#fixCancel').onclick=function(){hideFix();$('#acts').style.display='flex'};
+$('#toks').onclick=function(e){var t=e.target.closest('.tok');if(!t)return;var it=cur(),i=+t.dataset.i,a=it.tok[i]||[];
+  var pick=prompt('بدائل هذا الرمز: '+a.join(' ، ')+'\nاكتب الرمز الصحيح:',a[1]||a[0]||'');if(pick==null||!pick.trim())return;
+  var labs=it.tok.map(function(x){return x[0]});labs[i]=pick.trim();showFix(it.rec&&it.rec.indexOf(a[0])>=0?it.rec.replace(a[0],pick.trim()):labs.join(''))};
+document.addEventListener('keydown',function(e){
+  if($('#fixRow').style.display==='flex'){if(e.key==='Enter'){e.preventDefault();$('#fixGo').click()}else if(e.key==='Escape'){$('#fixCancel').click()}return}
+  if(e.target.tagName==='INPUT')return;var k=e.key.toLowerCase();
+  if(e.key==='Enter'){e.preventDefault();$('#bOk').click()}else if(k==='e'||k==='ث'){e.preventDefault();$('#bFix').click()}else if(k==='t'||k==='ف'){$('#bText').click()}else if(k==='x'||k==='ء'){$('#bSkip').click()}else if(k==='b'||k==='لا'){$('#bBack').click()}
+});
+function stats(){
+  var v=Object.keys(rv).map(function(k){return rv[k]}),n=v.length,c={ok:0,fix:0,text:0,skip:0},ms=0;v.forEach(function(x){c[x.v]=(c[x.v]||0)+1;ms+=x.ms||0});
+  var math=c.ok+c.fix;
+  $('#stats').innerHTML=n?('روجع <b>'+n+'</b> مقطعاً: صحيح '+c.ok+'، صُحّح '+c.fix+'، نص عادي '+c.text+'، غير مقروء '+c.skip+
+   (math?'<br>قراءة المحرك كانت صحيحة في <b>'+Math.round(100*c.ok/math)+'٪</b> من مقاطع الرياضيات المراجعة (على هذه المقاطع فقط)':'')+
+   '<br>متوسط وقت مراجعة المقطع: <b>'+(ms/n/1000).toFixed(1)+' ثانية</b>'+'<br>عينات مصنّفة جاهزة للتدريب: <b>'+math+'</b>'):'لم تُراجع أي مقاطع بعد.';
+}
+$('#bCopy').onclick=function(){var out=items.filter(function(it){return rv[it.id]}).map(function(it){var r=rv[it.id];return{id:it.id,ts:it.ts,s:it.s,rec:it.rec,tok:it.tok,review:r.v,label:r.label,ms:r.ms}});
+  var t=JSON.stringify(out);(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){$('#msg').textContent='نُسخ '+out.length+' مقطعاً'},function(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();$('#msg').textContent='نُسخ '+out.length+' مقطعاً'})};
+$('#bReset').onclick=function(){if(confirm('إعادة مراجعة كل المقاطع من البداية؟')){rv={};set('hwcaprev',rv);hist=[];render()}};
+$('#bWipe').onclick=function(){if(confirm('حذف كل المقاطع الملتقطة ونتائج مراجعتها من هذا الجهاز؟ انسخ النتائج أولاً إن أردت الاحتفاظ بها.')){localStorage.removeItem('hwcap');localStorage.removeItem('hwcaprev');rv={};hist=[];render()}};
+window.addEventListener('resize',function(){draw(cur())});
+window.addEventListener('storage',function(e){if(e.key==='hwcap')render()});
+render();
+})();
+</script></body></html>
