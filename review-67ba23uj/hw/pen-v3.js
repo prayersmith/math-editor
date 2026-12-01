@@ -334,6 +334,7 @@
       items = segs.map(function (ids) { var ls = ids.map(function (k) { return strokes[k]; }); return { ids: ids, ls: ls, res: HW.recognize(ls, {}) }; });
     }
     catch (e) { console.error(e); say('خطأ في التعرف: ' + (e.message || e)); auto.busy = false; document.body.classList.remove('hwq'); return; }
+    capFromAuto(items, pg);                                          /* وضع المدرسة: احفظ ما يحوّله «بخط اليد» أيضاً، مع نتيجة التعرف */
     window.commit = function () { };
     var q = 0;
     (function next() {
@@ -396,6 +397,21 @@
   function capToggle() {
     if (cap.on) { cap.on = false; clearInterval(cap.iv); localStorage.removeItem('hwschool'); capUI(); say('أُوقف وضع المدرسة. المقاطع الملتقطة: ' + capStore().length); return; }
     capConsent(function (ok) { if (ok) capStart(false); });
+  }
+  function capFromAuto(items, pg) {
+    try {
+      if (!(window.__hwCap && window.__hwCap.on) || !items || !items.length) return;
+      var store = capStore(), now = Date.now(), pi = 0; try { pi = doc.pages.indexOf(pg); } catch (_) { }
+      items.forEach(function (it, i) {
+        var sl = it.ls, R2 = it.res, b = bboxOf(sl);
+        store.push({ id: 'a' + now.toString(36) + Math.random().toString(36).slice(2, 6), ts: now, page: pi, src: 'auto', bbox: [Math.round(b.x0), Math.round(b.y0), Math.round(b.x1), Math.round(b.y1)],
+          s: sl.map(function (q) { return q.map(function (p) { return [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]; }); }),
+          kind: kindOf(sl), ln: i + 1, sg: 1, st: sl.map(function () { return now; }),
+          rec: R2 ? (R2.text || R2.tokens.map(function (t) { return t.label; }).join(' ')) : '',
+          tok: R2 ? R2.tokens.map(function (t) { return (t.alts || []).slice(0, 3).map(function (a) { return a[0]; }); }) : [] });
+      });
+      capSave(store); capUI(); ev('capture', { n: items.length, src: 'auto' });
+    } catch (e) { console.error(e); }
   }
   function bboxOf(ls) { var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; ls.forEach(function (s) { s.forEach(function (p) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }); }); return { x0: x0, y0: y0, x1: x1, y1: y1 }; }
   function splitWide(ls, ids) {
