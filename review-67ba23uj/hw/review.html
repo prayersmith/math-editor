@@ -72,6 +72,7 @@ function render(){
   if(!it){draw(null);$('#rec').innerHTML=items.length?'انتهت المراجعة ✓':'';$('#toks').innerHTML='';$('#acts').style.display='none';stats();return}
   $('#acts').style.display='flex';draw(it);
   $('#rec').innerHTML='<small>قراءة المحرك:</small>'+pretty(it.rec||'—');
+  $('#rec').innerHTML+='<small>اقتراح التصنيف (غير مقاس): <b>'+({text:'نص عربي',eq:'معادلة',unsure:'غير متأكد'}[it.kind||'unsure'])+'</b>'+(it.ln?' — سطر '+it.ln+'، مقطع '+it.sg:'')+'</small>';$('#bText').style.outline=it.kind==='text'?'3px solid #0e6658':'';$('#bOk').style.outline=it.kind==='eq'?'3px solid #0e6658':'';
   $('#toks').innerHTML=(it.tok||[]).map(function(a,i){return '<span class="tok" data-i="'+i+'" title="البدائل: '+esc(a.join(' ، '))+'">'+esc(a[0]||'□')+'</span>'}).join('');
   shown=Date.now();stats();
 }
@@ -102,7 +103,7 @@ function stats(){
    (math?'<br>قراءة المحرك كانت صحيحة في <b>'+Math.round(100*c.ok/math)+'٪</b> من مقاطع الرياضيات المراجعة (على هذه المقاطع فقط)':'')+
    '<br>متوسط وقت مراجعة المقطع: <b>'+(ms/n/1000).toFixed(1)+' ثانية</b>'+'<br>عينات مصنّفة جاهزة للتدريب: <b>'+math+'</b>'):'لم تُراجع أي مقاطع بعد.';
 }
-$('#bCopy').onclick=function(){var out=items.filter(function(it){return rv[it.id]}).map(function(it){var r=rv[it.id];return{id:it.id,ts:it.ts,s:it.s,rec:it.rec,tok:it.tok,review:r.v,label:r.label,ms:r.ms}});
+$('#bCopy').onclick=function(){var out=items.filter(function(it){return rv[it.id]}).map(function(it){var r=rv[it.id];return{id:it.id,ts:it.ts,s:it.s,rec:it.rec,tok:it.tok,kind:it.kind,ln:it.ln,sg:it.sg,review:r.v,label:r.label,ms:r.ms}});
   var t=JSON.stringify(out);(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){$('#msg').textContent='نُسخ '+out.length+' مقطعاً'},function(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();$('#msg').textContent='نُسخ '+out.length+' مقطعاً'})};
 $('#bReset').onclick=function(){if(confirm('إعادة مراجعة كل المقاطع من البداية؟')){rv={};set('hwcaprev',rv);hist=[];render()}};
 $('#bWipe').onclick=function(){if(confirm('حذف كل المقاطع الملتقطة ونتائج مراجعتها من هذا الجهاز؟ انسخ النتائج أولاً إن أردت الاحتفاظ بها.')){localStorage.removeItem('hwcap');localStorage.removeItem('hwcaprev');rv={};hist=[];render()}};

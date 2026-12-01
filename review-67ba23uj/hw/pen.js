@@ -400,6 +400,25 @@
     if (cur) out.push(cur);
     return out.map(function (g) { return g.sort(function (a, b) { return a - b; }); }); /* ترتيب الكتابة الزمني مهم للمحرك */
   }
+  function kindOf(sl) {
+    /* اقتراح بقواعد هندسية بسيطة: نص عربي متصل أم معادلة. لم تُقَس دقته بعد، والمراجعة اليدوية هي المرجع. */
+    var n = sl.length; if (n < 3) return 'unsure';
+    var b = bboxOf(sl), w = Math.max(1, b.x1 - b.x0), bbs = sl.map(function (s) { return bboxOf([s]); });
+    var hs = bbs.map(function (o) { return o.y1 - o.y0; }).sort(function (x, y) { return x - y; }), mh = Math.max(8, hs[hs.length - 1]);
+    var big = sl.filter(function (s, i) { return (bbs[i].y1 - bbs[i].y0) >= 0.3 * mh || (bbs[i].x1 - bbs[i].x0) >= 0.3 * mh; }), nb = Math.max(1, big.length);
+    var cur = 0, dots = 0;
+    sl.forEach(function (s, i) {
+      var bw = bbs[i].x1 - bbs[i].x0, bh = bbs[i].y1 - bbs[i].y0, len = 0, k;
+      for (k = 1; k < s.length; k++) len += Math.hypot(s[k][0] - s[k - 1][0], s[k][1] - s[k - 1][1]);
+      var chord = Math.hypot(s[s.length - 1][0] - s[0][0], s[s.length - 1][1] - s[0][1]), straight = len > 0 ? chord / len : 1;
+      if (bw >= 1.8 * mh * 0.5 && straight < 0.75 && s.length > 12) cur++; /* ضربة طويلة متعرجة = اتصال حرفي */
+      if (bw < 0.25 * mh && bh < 0.25 * mh) dots++;
+    });
+    var dens = nb / (w / mh); /* عدد الضربات الكبيرة لكل ارتفاع رمز أفقياً */
+    if (cur / nb >= 0.25 && dens < 1.8) return 'text';
+    if (cur === 0 && dens >= 0.9) return 'eq';
+    return 'unsure';
+  }
   function capTick() {
     if (!cap.on || cap.busy || !window.HW) return;
     var pg, pi = 0; try { pg = page(); pi = doc.pages.indexOf(pg); } catch (_) { return; }
@@ -412,13 +431,16 @@
     cap.busy = true;
     try {
       var ls = pend.map(function (o) { return o.pts.map(function (p) { return [p[0], p[1]]; }); }), store = capStore(), n0 = store.length;
+      var li = 0;
       splitLines(ls).forEach(function (ids) {
+        var si = 0; li++;
         splitWide(ls, ids).forEach(function (seg) {
           var sl = seg.map(function (k) { return ls[k]; }), R2 = null;
           try { R2 = HW.recognize(sl, {}); } catch (e) { }
           var b = bboxOf(sl);
           store.push({ id: 'c' + now.toString(36) + Math.random().toString(36).slice(2, 6), ts: now, page: pi, bbox: [Math.round(b.x0), Math.round(b.y0), Math.round(b.x1), Math.round(b.y1)],
             s: sl.map(function (q) { return q.map(function (p) { return [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]; }); }),
+            kind: kindOf(sl), ln: li, sg: ++si, st: seg.map(function (k) { return cap.seen[pend[k].id] || now; }),
             rec: R2 ? (R2.text || R2.tokens.map(function (t) { return t.label; }).join(' ')) : '',
             tok: R2 ? R2.tokens.map(function (t) { return (t.alts || []).slice(0, 3).map(function (a) { return a[0]; }); }) : [] });
         });
