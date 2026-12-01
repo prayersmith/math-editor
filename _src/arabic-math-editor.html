@@ -5302,12 +5302,15 @@ const KP_LP={
      '∠':['°','′','″','∡'],'△':['≅','∼'],'∥':['∦'],
      '@big:∑':['∏','@fx:\\sum{ن = 1}{ك}','@fx:\\sum{ن = 1}{∞}'],'@big:∫':['∬','∭','∮','@fx:\\int{أ}{ب}']}
 };
-const KP_LTR={'/':['@fx:\\f{\\dd y}{\\dd x}','@fx:\\f{\\dd}{\\dd x}','@fx:\\f{\\dd^{2} y}{\\dd x^{2}}','@fx:\\f{∂ y}{∂ x}','@fx:\\f{Δ y}{Δ x}'],'س':['@fx:x^{2}','@fx:\\r{x}','X','χ','ξ'],'ص':['@fx:y^{2}','@fx:\\r{y}','Y','ψ','η']};
+const KP_LTR2={'أ':['@fx:a^{2}','@fx:a^{3}','@fx:\\r{a}','@fx:a_{1}','@fx:a_{n}'],
+  'ط':['@fx:ℕ_{+}','@fx:ℕ^{*}','ℤ'],'ن':['@fx:ℚ_{+}','@fx:ℚ_{−}','ℤ'],'ح':['@fx:ℝ_{+}','@fx:ℝ_{−}','@fx:ℝ^{2}','ℂ'],
+  '@big:∑':['∏','@fx:\\sum{n = 1}{k}','@fx:\\sum{n = 1}{∞}']};
+const KP_LTR={'^':['@fx:^{2}','@fx:^{3}','@fx:^{−1}','@fx:^{n}','@fx:^{\\f{1}{2}}'],'_':['@fx:_{1}','@fx:_{2}','@fx:_{0}','@fx:_{n}','@fx:_{+}','@fx:_{−}'],'.':[',',':','…'],'/':['@fx:\\f{d y}{d x}','@fx:\\f{d}{d x}','@fx:\\f{d^{2} y}{d x^{2}}','@fx:\\f{∂ y}{∂ x}','@fx:\\f{Δ y}{Δ x}'],'س':['@fx:x^{2}','@fx:\\r{x}','X','χ','ξ'],'ص':['@fx:y^{2}','@fx:\\r{y}','Y','ψ','η']};
 let kpLpFired=false;
 function kpLayer(){ return kpPage?'p'+(kpPage+1):kpMode==='shift'?'sh':(kpMode==='alpha'||kpMode==='alock')?'al':'n'; }
 function kpAlts(k0,layer,ltr){
   let a=(KP_LP[layer]||{})[k0]; if(!a) return null;
-  if(ltr){ if(layer==='n'&&KP_LTR[k0]) return KP_LTR[k0]; a=a.map(ltrM).filter(v=>!/^@sg:|^@fx:.*\\(tld|sg)\{/.test(v)&&!/[؀-ۿ]/.test(v)); }
+  if(ltr){ if(layer==='n'&&KP_LTR[k0]) return KP_LTR[k0]; if(layer==='p2'&&KP_LTR2[k0]) return KP_LTR2[k0]; a=a.map(ltrM).filter(v=>!/^@sg:|^@fx:.*\\(tld|sg)\{/.test(v)&&!/[؀-ۿ]/.test(v)); }
   return a.length?a:null;
 }
 const LT_FN={'جا':'sin','جتا':'cos','ظا':'tan','قتا':'csc','قا':'sec','ظتا':'cot','لو':'log','جاه':'sinh','جتاه':'cosh','ظاه':'tanh'};
@@ -5333,8 +5336,8 @@ function renderKeypad(){
   const ltr=state.dir==='ltr', lay=kpPage?'':kpMode, show=v=>{ let k=v; if(state.nums==='as'&&NA()&&/^[0-9]$/.test(k)) k=AR_DIG[k]; return disp(k,kindOf(k)); };
   el.className=(el.className||'').replace(/\bkp-(shift|alpha)\b/g,'').trim()+(lay==='shift'?' kp-shift':lay?' kp-alpha':'');
   el.innerHTML=([KEYS,KEYS2][kpPage]).map(([k0,label,cls])=>{
-    let k=ltr?({'س':'x','ص':'y'}[k0]||k0):k0, lg='';
-    let sh=KP_SH[k0], al=KP_AL[k0]; if(ltr){ if(sh&&sh[0].startsWith('@fx:')) sh=null; if(al&&al[0].startsWith('@fx:')) al=null; }
+    let k=ltr?({'س':'x','ص':'y','أ':'a','ط':'ℕ','ن':'ℚ','ح':'ℝ','،':','}[k0]||k0):k0, lg='';
+    let sh=KP_SH[k0], al=KP_AL[k0]; if(ltr){ const lat=t=>t&&String(t).replace(/^السابق$/,'Prev').replace(/[٠-٩]/g,d=>AR_DIG.indexOf(d)).replace(/س/g,'x').replace(/ص/g,'y').replace(/أ/g,'a').replace(/د/g,'b').replace(/،/g,','); if(sh) sh=[lat(sh[0]),lat(sh[1])].filter(x=>x!=null); if(al) al=[lat(al[0]),lat(al[1])].filter(x=>x!=null); if(sh&&sh[0].startsWith('@fx:')) sh=null; if(al&&al[0].startsWith('@fx:')) al=null; }
     const fxl=v=>{ try{ return iconSVG(null,false,parseFx(v.slice(4))); }catch(e){ return v; } };
     if(!kpPage&&!lay&&k0==='@Backspace') lg+='<sup class="lg b">مطوّلًا: مسح</sup>';
     if(!kpPage){
@@ -5346,7 +5349,7 @@ function renderKeypad(){
     let shown=label||(k.startsWith('@sg:')?iconSVG(()=>Object.assign(C('ـ','var'),{sg:k.slice(4)})):k.startsWith('@fx:')?fxl(k):k.startsWith('@iv:')?(()=>{ const a=KP_IV[+k.slice(4)]; try{ return iconSVG(()=>N.iv(a[0],a[1],a[2],a[3])); }catch(e){ return '[ ]'; } })():disp(k,kindOf(k)));
     if(k==='@dpad') shown='<i class="u">▲</i><i class="d">▼</i><i class="l">◀</i><i class="r">▶</i>';
     if(k==='@sz') shown='<i class="su">أ▲</i><i class="sd">أ▼</i>';
-    if(k==='@col') shown='<span id="kpColS" style="border-bottom:4px solid '+((document.getElementById('fmCs')||{style:{}}).style.borderBottomColor||'#c62828')+';padding:0 4px">أ</span>';
+    if(k==='@col') shown='<span id="kpColS" style="border-bottom:4px solid '+((document.getElementById('fmCs')||{style:{}}).style.borderBottomColor||'#c62828')+';padding:0 4px">'+(ltr?'A':'أ')+'</span>';
     if(k==='@alpha'&&kpMode==='alock') shown='ألفا 🔒';
     const pressed=(k==='@txt'&&state.textMode)||(k==='@sel'&&selMode)||(k==='@kb'&&sysKb)||(k==='@shift'&&kpMode==='shift')||(k==='@alpha'&&(kpMode==='alpha'||kpMode==='alock'));
     const hasLp=!!kpAlts(k0,kpPage?'p'+(kpPage+1):lay==='shift'?'sh':lay?'al':'n',ltr);
