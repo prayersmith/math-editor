@@ -13,5 +13,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 '''
 s=s.replace('</head>','<style>#btnPen,#penHint{display:none!important}</style></head>',1)
 s=s.replace(tag,board+'<script src="https://prayersmith.github.io/math-editor/hw/pen-v3.js?v=1"></script>')
+# PHONEOFF: the Windows program never uses the phone interface (it stays a separate version)
+for a,b in [("if(vw<=700||(coarse&&Math.min(vw,vh)<=500)) return 'phone';","if(vw<=700||(coarse&&Math.min(vw,vh)<=500)) return 'desk';"),
+            ("if(coarse&&vw<=1400) return 'tablet';",""),
+            ("const pref=load(DEV_KEY)||'auto';","let pref=load(DEV_KEY)||'auto'; if(pref==='phone') pref='auto';"),
+            ("const order=['auto','desk','tablet','phone'];","const order=['auto','desk','tablet'];")]:
+    assert s.count(a)==1,a; s=s.replace(a,b)
 open('/tmp/_desk_in.html','w',encoding='utf-8').write(s)
 subprocess.run(['python3','/home/claude/work/build/webprotect/build_desk2.py','/tmp/_desk_in.html','/tmp/desk_final.html','0'],check=True)
