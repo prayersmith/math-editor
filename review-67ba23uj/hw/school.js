@@ -12,7 +12,8 @@
     Element.prototype[n] = function (id) { try { return f.call(this, id); } catch (e) { } };
   });
 
-  var CM = 37.8; /* ١ سم ≈ ٣٧٫٨ بكسل CSS على الشاشة العادية؛ تقريبي */
+  var CM0 = 37.8, CM = CM0; /* ١ سم ≈ ٣٧٫٨ بكسل CSS على الشاشة العادية؛ تقريبي حتى تُعاير */
+  try { var q0 = +localStorage.getItem('clsCM'); if (q0 > 20 && q0 < 90) CM = q0; } catch (_) { }
   function ar(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }).replace('.', '٫'); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function $(i) { return document.getElementById(i); }
@@ -412,6 +413,27 @@
     tools.picker = { close: function () { c.remove(); } };
   }
 
+  /* ---------- معايرة المسطرة: تُحفظ على هذا الجهاز ---------- */
+  function calib() {
+    var c = card('calib', '📏 معايرة المسطرة',
+      '<div style="font-size:12.5px;line-height:1.8;color:#3a4352">ضع مسطرة حقيقية على الشاشة وعدّل الشريط حتى يساوي ١٠ سم تماماً، ثم احفظ.</div>' +
+      '<div id="cbBar" style="height:16px;background:#0e6658;border-radius:3px;margin:10px 0;width:' + Math.round(10 * CM) + 'px;max-width:none"></div>' +
+      '<div class="row"><button class="go" id="cbMinus">أقصر</button><button class="go" id="cbPlus">أطول</button></div>' +
+      '<div style="font-size:12px;color:#5b6474;margin-top:6px" id="cbInfo"></div>' +
+      '<div class="row" style="margin-top:8px"><button class="go" id="cbSave">حفظ</button><button class="go" id="cbReset">الافتراضي</button></div>', 40, 120);
+    var cur = CM, bar = c.querySelector('#cbBar'), info = c.querySelector('#cbInfo');
+    function show() { bar.style.width = Math.round(10 * cur) + 'px'; info.textContent = 'سم واحد = ' + ar(cur.toFixed(1)) + ' بكسل'; }
+    c.querySelector('#cbMinus').onclick = function () { cur = clamp(cur - 0.2, 20, 90); show(); };
+    c.querySelector('#cbPlus').onclick = function () { cur = clamp(cur + 0.2, 20, 90); show(); };
+    c.querySelector('#cbReset').onclick = function () { cur = CM0; show(); };
+    c.querySelector('#cbSave').onclick = function () {
+      CM = cur; try { localStorage.setItem('clsCM', String(cur)); } catch (_) { }
+      ['ruler', 'compass'].forEach(function (k) { if (tools[k] && tools[k].close) { tools[k].close(); delete tools[k]; } });
+      c.remove(); delete tools.calib; refreshTray(); toast('حُفظت المعايرة. افتح المسطرة من جديد');
+    };
+    show(); tools.calib = { close: function () { c.remove(); } };
+  }
+
   /* ---------- كتاب PDF: اختصار لما تفعله السبورة أصلاً ---------- */
   function openBook() {
     var b = $('btnPdf'); if (b) b.click(); else { var i = $('pdfIn'); if (i) i.click(); }
@@ -429,7 +451,8 @@
     { id: 'curtain', e: '🎭', t: 'ستارة', f: curtain },
     { id: 'spot', e: '🔦', t: 'بقعة ضوء', f: spot },
     { id: 'timer', e: '⏱', t: 'المؤقت', f: timer },
-    { id: 'picker', e: '🎲', t: 'اختيار طالب', f: picker }
+    { id: 'picker', e: '🎲', t: 'اختيار طالب', f: picker },
+    { id: 'calib', e: '🧭', t: 'معايرة المسطرة', f: calib }
   ];
   var tray, btn;
   function refreshTray() {
@@ -448,7 +471,7 @@
       };
       tray.appendChild(b);
     });
-    tray.appendChild(mk('div', 'hr', 'المسطرة والمنقلة والمثلثان والفرجار: اكتب بالقلم قرب حافتها فيلتصق الخط بها. الأرقام على المسطرة تقريبية.'));
+    tray.appendChild(mk('div', 'hr', 'المسطرة والمنقلة والمثلثان والفرجار: اكتب بالقلم قرب حافتها فيلتصق الخط بها. الأرقام على المسطرة تقريبية حتى تضغط «معايرة المسطرة» مرة واحدة على هذه السبورة.'));
     var ca = mk('button', '', '<span class="e">🧹</span><span>إغلاق الكل</span>'); ca.style.gridColumn = '1/-1'; ca.style.flexDirection = 'row'; ca.style.justifyContent = 'center'; ca.style.gap = '8px';
     ca.onclick = function () { Object.keys(tools).forEach(closeTool); refreshTray(); };
     tray.appendChild(ca);

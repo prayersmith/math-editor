@@ -257,7 +257,7 @@
 
   /* ===== السبورة: تحويل تلقائي للكتابة بالقلم إلى معادلة ===== */
   function say(m) { try { window.toast && window.toast(m); } catch (_) { } }
-  var auto = window.__hwAuto = { held: {}, heldSig: null, on: false, ids: {}, iv: null, down: false, last: 0, busy: false, sig: '' };
+  var auto = window.__hwAuto = { held: {}, skip: {}, heldSig: null, on: false, ids: {}, iv: null, down: false, last: 0, busy: false, sig: '' };
   function dockApi() { try { var w = document.getElementById('dockFrame').contentWindow; return (w && w.__hwApi) || null; } catch (_) { return null; } }
   function ensureDock(cb) {
     var A = dockApi(); if (A) { cb(A); return; }
@@ -292,7 +292,7 @@
   window.addEventListener('pointerdown', function (e) { if (auto.on && e.target && e.target.closest && e.target.closest('#stage')) auto.down = true; }, true);
   function upd() { auto.down = false; auto.last = Date.now(); }
   window.addEventListener('pointerup', upd, true); window.addEventListener('pointercancel', upd, true);
-  function pendOf(pg) { return pg.objs.filter(function (o) { return o.type === 'stroke' && (!auto.ids[o.id] || auto.held[o.id]) && o.pts && o.pts.length > 1; }); }
+  function pendOf(pg) { return pg.objs.filter(function (o) { return o.type === 'stroke' && !auto.skip[o.id] && (!auto.ids[o.id] || auto.held[o.id]) && o.pts && o.pts.length > 1; }); }
   function fixChip(pg) {
     var c = document.getElementById('hwFix');
     if (!c) { css(); c = document.createElement('button'); c.id = 'hwFix'; c.type = 'button'; c.textContent = '✎ صحّح بخط اليد'; c.onclick = function () { var o = c._o; c.style.display = 'none'; if (o) restoreSrc(o); }; document.body.appendChild(c); }
@@ -326,7 +326,13 @@
     function fin() { window.commit = realCommit; if (n) { try { realCommit(); window.render(); window.toast && window.toast('حُوّلت إلى معادلة. Ctrl+Z يعيد خطك اليدوي'); } catch (_) { } } auto.busy = false; auto.sig = ''; document.body.classList.remove('hwq'); }
     auto.dbg = [];
     var items;
-    try { items = splitLines(strokes).map(function (ids) { var ls = ids.map(function (k) { return strokes[k]; }); return { ids: ids, ls: ls, res: HW.recognize(ls, {}) }; }); }
+    try {
+      /* في وضع المدرسة: يُقسم السطر عند الفراغات الكبيرة ويُترك النص العربي المتصل بخط المعلم دون تحويل (التصنيف هندسي وغير مقاس الدقة) */
+      var gate = !!(window.__hwCap && window.__hwCap.on), segs = [];
+      splitLines(strokes).forEach(function (ids) { (gate ? splitWide(strokes.map(function (q) { return q; }), ids) : [ids]).forEach(function (g) { segs.push(g); }); });
+      if (gate) segs = segs.filter(function (g) { if (kindOf(g.map(function (k) { return strokes[k]; })) !== 'text') return true; g.forEach(function (k) { auto.skip[pend[k].id] = 1; }); return false; });
+      items = segs.map(function (ids) { var ls = ids.map(function (k) { return strokes[k]; }); return { ids: ids, ls: ls, res: HW.recognize(ls, {}) }; });
+    }
     catch (e) { console.error(e); say('خطأ في التعرف: ' + (e.message || e)); auto.busy = false; document.body.classList.remove('hwq'); return; }
     window.commit = function () { };
     var q = 0;
