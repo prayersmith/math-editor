@@ -570,6 +570,9 @@ html[data-dev="phone"] .keypad button{height:auto}
 html[data-dev="phone"] .phws{display:flex;order:3;flex:0 0 auto;justify-content:center;min-height:44px;font-size:15px}
 html[data-dev="phone"].ph-set .phws,html[data-dev="phone"].ph-pal.ph-set .phws{display:none}
 @media (orientation:landscape) and (max-height:520px){ html[data-dev="phone"] .phws{display:none} }
+.edgrp{display:inline-flex;align-items:center;gap:6px;padding:3px 6px;border:1px solid var(--line,#cfd8e3);border-radius:10px;background:rgba(0,0,0,.025)}
+.edgrp .btn.danger{color:#b3261e;border-color:#e3a8a4;background:#fff5f4;font-weight:700}
+#btnNewLine{font-weight:700}
 </style>
 </head>
 <body>
@@ -643,11 +646,13 @@ html[data-dev="phone"].ph-set .phws,html[data-dev="phone"].ph-pal.ph-set .phws{d
         <label class="zoomgrp" title="التكبير"><span aria-hidden="true">🔍︎</span><input type="range" id="zoom" min="0.6" max="1.8" step="0.1" value="1" aria-label="التكبير"></label>
         <span class="spacer"></span>
         <button type="button" class="btn sm" id="btnBig" aria-pressed="false" title="يكبّر مساحة الكتابة إلى أقصى حد، ويخفي «معادلاتي» والاختصارات">⛶ مساحة أكبر</button>
-        <button type="button" class="btn sm" id="btnSelAll" title="Ctrl+A">تحديد الكل</button>
-        <button type="button" class="btn sm" id="btnPickEl" title="حدّد العنصر الذي قبل المؤشر (كسر، جذر، رمز…). اضغط مرة أخرى لتوسيع التحديد للعنصر الأكبر">تحديد عنصر</button>
-        <button type="button" class="btn sm" id="btnNewLine" title="سطر جديد: ابدأ معادلة أو سطرًا جديدًا تحت الحالي (Enter)">↵ سطر جديد</button>
-        <button type="button" class="btn sm danger" id="btnDelSel" title="احذف المحدد، وإن لم يكن هناك تحديد فاحذف العنصر الذي قبل المؤشر (Delete)">🗑 حذف</button>
-        <button type="button" class="btn sm" id="btnClear">مسح الكل</button>
+        <span class="edgrp" role="group" aria-label="تحرير">
+          <button type="button" class="btn sm" id="btnNewLine" title="سطر جديد: ابدأ معادلة أو سطرًا جديدًا تحت الحالي (Enter)">↵ سطر جديد</button>
+          <button type="button" class="btn sm" id="btnPickEl" title="حدّد العنصر الذي قبل المؤشر (كسر، جذر، رمز…). اضغط مرة أخرى لتوسيع التحديد للعنصر الأكبر">تحديد عنصر</button>
+          <button type="button" class="btn sm" id="btnSelAll" title="Ctrl+A">تحديد الكل</button>
+          <button type="button" class="btn sm danger" id="btnDelSel" title="احذف المحدد، وإن لم يكن هناك تحديد فاحذف العنصر الذي قبل المؤشر (Delete)">🗑 حذف</button>
+          <button type="button" class="btn sm" id="btnClear">مسح الكل</button>
+        </span>
         <span class="sep" aria-hidden="true"></span>
         <button type="button" class="btn sm primary" id="btnWs" title="صفحات A4 بترويسة وأسئلة، تُصدَّر PDF أو Word">ورقة العمل</button>
         <button type="button" class="btn sm" id="btnToWs" title="يضيف ما في المحرر إلى آخر ورقة العمل">↳ أدرج في ورقة العمل</button>
@@ -8801,15 +8806,15 @@ function wsEqDigApply(val){ const to=val.slice(-2)==='ar'?'ar':'en', all=val.ind
   const BLK=[['all','كل الرموز',null],['ar','عربي',[[0x590,0x6FF],[0x750,0x77F],[0x8A0,0x8FF],[0xFB00,0xFDFF],[0xFE70,0xFEFF]]],['la','لاتيني',[[0x21,0x2FF],[0x1E00,0x1EFF],[0xA640,0xA7FF],[0x2C60,0x2C7F]]],['gr','يوناني وسيريلي',[[0x370,0x52F],[0x1F00,0x1FFF]]],['pu','علامات وأعلى/أسفل وعملات',[[0x2000,0x20CF]]],['ma','رياضيات',[[0x2100,0x218F],[0x2200,0x22FF],[0x27C0,0x27EF],[0x2980,0x2AFF],[0x1D400,0x1D7FF]]],['ar2','أسهم',[[0x2190,0x21FF],[0x27F0,0x27FF],[0x2900,0x297F],[0x2B00,0x2BFF]]],['sh','أشكال ورموز',[[0x2300,0x23FF],[0x2400,0x243F],[0x2440,0x24FF],[0x2500,0x27BF]]],['pua','رموز خاصة (PUA)',[[0xE000,0xF8FF]]]];
   const cache=new Map(); let glState={n:400,blk:'all',q:'',std:false};
   const fontId=()=>{ let id=''; try{ id=(curFm().f)||''; }catch(e){} if(!id) id=(state.dir==='ltr'?state.fontEn:state.fontAr)||''; return /^(sys|usr):/.test(id)?id:''; };
-  async function scan(fam,prog){
+  async function scan(fam,prog,raw){
     try{ await document.fonts.load('20px "'+fam+'"'); }catch(e){}
     const S=26, cv=document.createElement('canvas'); cv.width=cv.height=S; const x=cv.getContext('2d',{willReadFrequently:true}); const out=[]; const subj='"'+fam+'", "__zz_none__"', ref='"__zz_none__"';
     const draw=(ff,ch)=>{ x.clearRect(0,0,S,S); x.font='20px '+ff; x.fillText(ch,3,20); return x.getImageData(0,0,S,S).data; };
-    let total=0; SCAN.forEach(r=>total+=r[1]-r[0]+1); let done=0, t0=performance.now();
+    let total=0; SCAN.forEach(r=>total+=r[1]-r[0]+1); let done=0, t0=performance.now(); const seen=new Set();   /* the same drawing under several code points (presentation forms, private-use copies) is listed once, lowest code point first */
     for(const [a,b] of SCAN){ for(let cp=a;cp<=b;cp++){ done++;
         if((cp>=0xD800&&cp<=0xDFFF)||(cp>=0x7F&&cp<=0x9F)||cp===0xAD) continue;
         const ch=String.fromCodePoint(cp), A=draw(subj,ch); let ink=false; for(let i=3;i<A.length;i+=4){ if(A[i]){ ink=true; break; } } if(!ink) continue;
-        const R=draw(ref,ch); let same=true; for(let i=3;i<A.length;i+=4){ if(A[i]!==R[i]){ same=false; break; } } if(!same) out.push(cp);
+        const R=draw(ref,ch); let same=true; for(let i=3;i<A.length;i+=4){ if(A[i]!==R[i]){ same=false; break; } } if(!same){ if(!raw){ let k=''; for(let i=3;i<A.length;i+=4) k+=A[i]>96?'1':'0'; if(seen.has(k)) continue; seen.add(k); } out.push(cp); }
         if(performance.now()-t0>40){ await new Promise(r=>setTimeout(r,0)); t0=performance.now(); prog&&prog(done/total); } } }
     return out;
   }
@@ -8821,7 +8826,7 @@ function wsEqDigApply(val){ const to=val.slice(-2)==='ar'?'ar':'en', all=val.ind
     const shown=L2.slice(0,glState.n);
     g.innerHTML=shown.map(cp=>`<button type="button" class="key gl" data-gl="${cp}" title="U+${cp.toString(16).toUpperCase().padStart(4,'0')}" style="font-family:'${fam}'">${esc(String.fromCodePoint(cp))}</button>`).join('')+(L2.length>shown.length?`<button type="button" class="key wide" data-glmore="1">${L('عرض المزيد')} (${L2.length-shown.length})</button>`:'')||`<span class="glprog">${L('لا رموز مطابقة.')}</span>`;
   }
-  window.glActive=()=>!!fontId(); window.glStd=()=>glState.std;
+  window.glScan=scan; window.glActive=()=>!!fontId(); window.glStd=()=>glState.std;
   window.glMount=async function(){
     const id=fontId(), pal=$('pal'); if(!id||!pal) return; const fam=famOf(id), nm=id.replace(/^(sys|usr):/,'');
     pal.insertAdjacentHTML('afterbegin',`<div class="glwrap" id="glWrap" data-fam="${esc(fam)}"><div class="glhead"><b>${L('كل رموز الخط')} «${esc(nm)}»</b><span class="glcnt" id="glCnt"></span><select id="glBlk" aria-label="${L('نوع الرموز')}">${BLK.map(b=>`<option value="${b[0]}"${b[0]===glState.blk?' selected':''}>${L(b[1])}</option>`).join('')}</select><input id="glQ" type="search" placeholder="${L('ابحث: حرف أو U+221E')}" value="${esc(glState.q)}"><label class="glstd"><input type="checkbox" id="glStd"${glState.std?' checked':''}> ${L('أزرار الحروف المعتادة')}</label></div><div class="glgrid" id="glGrid"><span class="glprog" id="glProg">${L('جارٍ فحص رموز الخط…')}</span></div></div>`);

@@ -11,6 +11,7 @@ tag='<script src="hw/pen-v3.js?v=1"></script>'; assert s.count(tag)==1
 board='''<script>(function(){function add(){var nav=document.getElementById('menubar');if(!nav||document.getElementById('mbBoard'))return;var b=document.createElement('button');b.type='button';b.id='mbBoard';b.className='mb-hwpen';b.title='السبورة الرياضية العربية: تفتح في المتصفح (تحتاج إنترنت)';b.textContent='🖍 السبورة';b.onclick=function(){window.open('https://editor.arabmathlab.com/board/','_blank')};var a=document.getElementById('mbLib');a?a.after(b):nav.appendChild(b)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(add,200)});else setTimeout(add,200)})();</script>
 '''
+s=s.replace('</head>','<style>#btnPen,#penHint{display:none!important}</style></head>',1)
 s=s.replace(tag,board+'<script src="https://prayersmith.github.io/math-editor/hw/pen-v3.js?v=1"></script>')
 open('/tmp/_desk_in.html','w',encoding='utf-8').write(s)
 subprocess.run(['python3','/home/claude/work/build/webprotect/build_desk2.py','/tmp/_desk_in.html','/tmp/desk_final.html','0'],check=True)
