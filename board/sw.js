@@ -2,7 +2,7 @@
 // The board page: newest copy when online, saved copy when offline.
 // Fonts, pdf.js, icons and styles: kept after first use (CSS/JS refreshed in the background).
 // The Arabic editor (../index.html) is cached by the editor's own service worker.
-const VERSION = 'b1';
+const VERSION = 'b2';
 const CACHE = 'arabic-board-' + VERSION;
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   '../fonts.css', '../custom-fonts.css', '../pdfjs/pdf.min.js', '../pdfjs/pdf.worker.min.js'];
