@@ -250,7 +250,7 @@
   }
 
   /* ---------- التصاق القلم بحواف الأدوات ---------- */
-  function curTool() { var b = document.querySelector('#tools button.on'); return b ? b.dataset.tool : null; }
+  function curTool() { var b = document.querySelector('#tools button.on'); var t = b ? b.dataset.tool : null; if (t === 'geolast') { try { t = style.geo; } catch (_) { } } return t; }   // line/arrow now live in the shapes library
   var SNAP = { pen: 1, hl: 1, line: 1, arrow: 1 }, snap = null, ACQ = 26;
   function project(e, x, y) {
     if (e.k === 'seg') {
