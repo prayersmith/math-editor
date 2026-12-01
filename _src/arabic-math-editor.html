@@ -549,7 +549,11 @@ html[data-dev="phone"] .keypad button{height:auto}
 .keypad button.lp::after{content:"";position:absolute;bottom:3px;inset-inline-end:4px;width:4px;height:4px;border-radius:50%;background:var(--muted,#8a94a0);opacity:.6;pointer-events:none}
 .kp-lp{position:fixed;z-index:99999;display:flex;flex-wrap:wrap;gap:6px;padding:8px;max-width:min(94vw,372px);background:var(--panel,#fff);border:1px solid var(--line,#ccc);border-radius:14px;box-shadow:0 10px 32px rgba(0,0,0,.35);direction:rtl;touch-action:none}
 .kp-lp button{min-width:46px;height:46px;padding:0 8px;border:1px solid var(--line,#ccc);border-radius:10px;background:var(--panel,#fff);color:var(--ink,#111);font:19px "MF Two",Amiri,serif;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.kp-lp button svg{max-height:30px;width:auto}
+.kp-lp button svg{max-height:30px}
+html[data-dev="phone"] header .btn.phonly{min-height:42px;padding:4px 10px;font-size:14px;white-space:nowrap;justify-content:center}
+html[data-dev="phone"] #phTxtBtn{min-width:52px;font-weight:700;color:#1b5e20;border-color:#43a047;background:#e8f5e9}
+html[data-dev="phone"] #phTxtBtn[aria-pressed=true]{background:#1b5e20;color:#fff}
+html[data-dev="phone"] .ver{display:none}
 .kp-lp button.on{background:var(--accent,#0e6b52);color:var(--accent-ink,#fff);border-color:var(--accent,#0e6b52)}
 .keypad button.szb{font-size:21px!important;font-weight:700}
 .keypad .dpad,.keypad .sz{position:relative;padding:0}
@@ -567,7 +571,7 @@ html[data-dev="phone"] .keypad button{height:auto}
 .ph-fsh-h{display:flex;justify-content:space-between;align-items:center;font-weight:700;padding:2px 4px 8px}
 .ph-fsh-l{overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .ph-fsh-l .btn{min-height:46px;font-size:18px;justify-content:center}.ph-fsh-l .btn.on{background:var(--accent);color:var(--accent-ink)}
-html[data-dev="phone"] .phws{display:flex;order:3;flex:0 0 auto;justify-content:center;min-height:44px;font-size:15px}
+html[data-dev="phone"] .phws{display:none!important}
 html[data-dev="phone"].ph-set .phws,html[data-dev="phone"].ph-pal.ph-set .phws{display:none}
 @media (orientation:landscape) and (max-height:520px){ html[data-dev="phone"] .phws{display:none} }
 .edgrp{display:inline-flex;align-items:center;gap:6px;padding:3px 6px;border:1px solid var(--line,#cfd8e3);border-radius:10px;background:rgba(0,0,0,.025)}
@@ -583,6 +587,8 @@ html[data-dev="phone"].ph-set .phws,html[data-dev="phone"].ph-pal.ph-set .phws{d
       <p>اكتب المعادلات بالترميز العربي من اليمين لليسار، ثم انسخها صورةً أو نزّلها لتضعها في Word.</p>
     </div>
     <button type="button" class="btn phonly" id="phMenuBtn" aria-label="القوائم" aria-expanded="false">☰</button>
+    <button type="button" class="btn phonly primary" id="phWsBtn" aria-label="أدرج في ورقة العمل">↳ ورقة العمل</button>
+    <button type="button" class="btn phonly" id="phTxtBtn" aria-pressed="false" aria-label="وضع النص">نص</button>
     <div class="hdr-side"><button type="button" class="btn link-pill" id="linkPill" hidden>⚠ المحرر غير مربوط بـ Word — اربطه الآن</button><button type="button" class="btn" id="btnContact" title="حسابات التواصل مع صاحب المحرر">✉ تواصل معي</button><button type="button" class="btn lang-btn no-tr" id="btnLang" title="English interface / الواجهة العربية">English</button><div class="author"><span>إعداد</span><strong>أ. محمد حسن المتولي</strong></div></div>
   </header>
 
@@ -3707,6 +3713,7 @@ function parseFx(src){
       case 'dd': return Object.assign(C('د','var'),{dv:1});
       case 'bar': { const n=N.acc('bar'); n.c[0]=R(...group()); return n; }
       case 'vec': { const n=N.acc('arrow'); n.c[0]=R(...group()); return n; }
+      case 'sg': { const g=group().map(x=>x&&x.t==='ch'?x.v:'').join(''); return Object.assign(C('ـ','var'),{sg:g}); }
       case 'tld': { const g=group().find(x=>x&&x.t==='ch'); return Object.assign(C(g?g.v:'س','var'),{hk:1}); }
     }
     return C('?');
@@ -4929,7 +4936,7 @@ function syncAll(){
   { const bn=$('segLnum').querySelector('[data-v="num"]'), ba=$('segLnum').querySelector('[data-v="abj"]');
     if(bn) bn.textContent='('+numTxt(1)+') ('+numTxt(2)+')'; if(ba) ba.textContent=state.dir==='ltr'?'(a) (b)':'(أ) (ب)'; }
   syncSeg('segDir',state.dir); syncSeg('segNum',state.fa?'fa':(state.nums==='as'?state.typeNums:state.nums)); syncSeg('segAlign',state.align); syncSeg('segLnum',state.lnum||'none'); syncSeg('segBg',state.bg);
-  $('btnText').setAttribute('aria-pressed',String(state.textMode)); $('modeTag').hidden=!state.textMode; try{ if(typeof _kpInit!=='undefined'&&_kpInit) renderKeypad(); }catch(e){}
+  $('btnText').setAttribute('aria-pressed',String(state.textMode)); { const pt=document.getElementById('phTxtBtn'); if(pt) pt.setAttribute('aria-pressed',String(state.textMode)); } $('modeTag').hidden=!state.textMode; try{ if(typeof _kpInit!=='undefined'&&_kpInit) renderKeypad(); }catch(e){}
 }
 $('segDir').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; state.dir=b.dataset.v; state.align=state.dir==='rtl'?'right':'left'; if(state.nums!=='as') state.nums=state.dir==='rtl'?'ar':'en'; syncAll(); renderKeypad(); renderPal(); render(); focusEd(); });
 $('segNum').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
@@ -4939,7 +4946,15 @@ $('segNum').addEventListener('click',e=>{ const b=e.target.closest('button'); if
 $('segAlign').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; state.align=b.dataset.v; syncAll(); render(); focusEd(); });
 $('segLnum').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; state.lnum=b.dataset.v; syncAll(); render(); focusEd(); });
 $('segBg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; state.bg=b.dataset.v; syncAll(); });
-$('btnText').addEventListener('click',()=>{ state.textMode=!state.textMode; syncAll(); focusEd(); });
+function convSelText(){   // a selected run of characters becomes ordinary text, or goes back to math
+  if(!hasSel()||sel.lines) return false;
+  const r=selRange(), its=r.row.items.slice(r.a,r.b).filter(x=>x&&x.t==='ch'&&!x.sg&&!x.hk);
+  if(!its.length) return false;
+  const toTxt=its.some(x=>x.k!=='txt');
+  act(()=>{ its.forEach(x=>{ x.k=toTxt?'txt':(x.v===' '?'sp':kindOf(x.v)); }); });
+  setStatus(toTxt?'حُوّل المحدد إلى نص عادي.':'أُعيد المحدد إلى رموز رياضية.',true); return true;
+}
+$('btnText').addEventListener('click',()=>{ if(convSelText()){ syncAll(); focusEd(); return; } state.textMode=!state.textMode; syncAll(); focusEd(); });
 $('zoom').addEventListener('input',e=>{ state.zoom=+e.target.value; render(); });
 $('btnUndo').addEventListener('click',()=>{ undo(); focusEd(); });
 $('btnRedo').addEventListener('click',()=>{ redo(); focusEd(); });
@@ -5228,17 +5243,26 @@ const KEYS=[
   ['1'],['2'],['3'],['−'],['.'],['='],
   ['0'],['+'],['/','كسر','fn'],['^','أُس','fn'],['_','دليل','fn'],[' ','مسافة','fn'],
   ['@sel','تحديد','fn'],['@Backspace','⌫','fn'],['@dpad','','fn dpad'],['@Enter','↵','fn'],['@Tab','التالي','fn'],
-  ['@more','أخرى','fn'],['@shift','⇧','fn sft'],['@alpha','ألفا','fn alp'],['@sqrt','√','fn'],
-  ['@szu','أ▲','fn szb'],['@szd','أ▼','fn szb'],['@col','','fn col w2'],['@fnt','خط','fn'],['@txt','نص','fn txt']
+  ['@more','رموز ٢','fn'],['@shift','⇧','fn sft'],['@alpha','ألفا','fn alp'],['@sqrt','√','fn'],
+  ['@szu','أ▲','fn szb'],['@szd','أ▼','fn szb'],['@fnt','خط','fn'],['@col','','fn col w2'],['%']
 ];
 const KEYS2=[
   ['≥'],['≤'],['≠'],['>'],['<'],['π'],
-  ['@iv:0'],['@iv:1'],['@iv:2'],['@iv:3'],['@iv:4'],['@iv:5'],
-  ['∴'],['@big:∑','∑','fn'],['@big:∫','∫','fn'],['أ'],['@fn:نق','نق','fn'],['@fx:\\tld{ب}'],
-  ['ط'],['@fx:\\tld{ص}'],['∞'],['∈'],['∪'],['∩'],
+  ['∠'],['△'],['⊥'],['∥'],['°'],['≅'],
+  ['∴'],['@big:∑','∑','fn'],['@big:∫','∫','fn'],['أ'],['@sg:m2043'],['@fx:\\tld{ب}'],
+  ['ط'],['@fx:\\tld{ص}'],['ن'],['ح'],['∞'],['∈'],
   ['@sel','تحديد','fn'],['@Backspace','⌫','fn'],['@dpad','','fn dpad'],['@Enter','↵','fn'],['@Tab','التالي','fn'],
-  ['@more','رجوع','fn'],['⋅'],['@alpha','ألفا','fn alp'],['@sqrt','√','fn'],
-  ['@szu','أ▲','fn szb'],['@szd','أ▼','fn szb'],['@col','','fn col w2'],['@fnt','خط','fn'],['@txt','نص','fn txt']
+  ['@more','رموز ٣','fn'],['⋅'],['@alpha','ألفا','fn alp'],['@sqrt','√','fn'],
+  ['@szu','أ▲','fn szb'],['@szd','أ▼','fn szb'],['@fnt','خط','fn'],['@col','','fn col w2'],['%']
+];
+const KEYS3=[
+  ['@fx:\\f{\\dd ص}{\\dd س}'],['@fx:\\f{\\dd}{\\dd س}'],['′'],['∂'],['@lim','نها','fn'],['Δ'],
+  ['@fx:\\int{أ}{ب}'],['@fx:\\sum{ن = 1}{ك}'],['@fx:\\vec{أب}'],['@fx:\\bar{أب}'],['∇'],['!'],
+  ['@fx:\\bar{س}'],['σ'],['μ'],['@fx:\\fn{ق}(ن , ر)'],['@fx:\\fn{ل}(أ)'],['∝'],
+  ['@fx:\\a{س}'],['@fx:\\f{ص}{س}'],['@fx:\\n{3}{س}'],['@fx:\\fn{لو}_{أ}'],['@fx:\\fn{ln}'],['@fx:هـ^{س}'],
+  ['@sel','تحديد','fn'],['@Backspace','⌫','fn'],['@dpad','','fn dpad'],['@Enter','↵','fn'],['@Tab','التالي','fn'],
+  ['@more','أساسية','fn'],['⋅'],['@alpha','ألفا','fn alp'],['@sqrt','√','fn'],
+  ['@szu','أ▲','fn szb'],['@szd','أ▼','fn szb'],['@fnt','خط','fn'],['@col','','fn col w2'],['%']
 ];
 // second layer (shift): the symbol a teacher reaches for most, on the key that already exists
 const KP_SH={'7':['≤'],'8':['≥'],'9':['%'],'÷':[':'],'(':['['],')':['{'],
@@ -5254,31 +5278,68 @@ const KP_AL={'7':['∠'],'8':['△'],'9':['⊥'],'÷':['∥'],'(':['≅'],')':['
   '@sqrt':['@lim','نها']};
 const KP_IV=[['[','[',false,false],['[','[',true,true],['[','[',false,true],['[','[',true,false],['(','[',false,false],['[','(',false,false]];
 // long press on a key: more symbols and letters on the same key, per layer (n: normal, sh: ⇧, al: ألفا/رموز, p2: second page)
+const FAM=b=>['@fx:'+b+'^{2}','@fx:'+b+'^{3}','@fx:\\r{'+b+'}','@fx:'+b+'_{+}','@fx:'+b+'_{−}'];   // a letter's family: square, cube, root, positive, negative
+const SGF=id=>'\\sg{'+id+'}';
 const KP_LP={
-  n:{'÷':['⁄','∶'],'×':['⋅','∗','⊗'],'−':['–','∓'],'+':['±','⊕'],'=':['≈','≠','≡','≃'],'.':['،','؛',':','…'],'(':['[','{','⟨','⌊'],')':[']','}','⟩','⌋'],'0':['°','∅'],
-     'س':['@sg:m1003','@sg:m1000','@fx:\\tld{س}','ش','@sg:m1022'],'ص':['@sg:m1001','@sg:m1004','@fx:\\tld{ص}','ض','@sg:m1010']},
+  n:{'÷':['⁄','∶'],'×':['⋅','∗','⊗'],'−':['–','∓'],'+':['±','⊕'],'=':['≈','≠','≡','≃'],'.':['،','؛',':','…'],'(':['[','{','⟨','⌊','@iv:0','@iv:1','@iv:2','@iv:3','@iv:4','@iv:5'],')':[']','}','⟩','⌋','@iv:0','@iv:1','@iv:2','@iv:3','@iv:4','@iv:5'],'0':['°','∅'],
+     'س':['@fx:\\tld{س}',...FAM('\\tld{س}'),'ش'],'ص':['@fx:\\tld{ص}',...FAM('\\tld{ص}'),'ض']},
   sh:{'7':['≦','⩽','≪'],'8':['≧','⩾','≫'],'9':['‰'],'4':['≪','⟨'],'5':['≫','⟩'],'6':['≢','≉'],'1':['θ','α','β','γ','δ','ω','φ','λ','μ','σ'],'3':['′','″'],'=':['≃','≅','≡'],'+':['∓','⊕']},
-  al:{'4':['@fn:جا','@sg:m2011','@fn:ظتا'],'5':['@fn:جتا','@sg:m2010','@fn:قتا'],'6':['@fn:ظا','@sg:m2012','@fn:قا'],'×':['@fn:لو','@sg:m2013','@fn:ln'],
+  al:{'4':['@fn:جا','@fx:\\fn{جا}^{−1}','@fx:\\fn{جا}^{2}','@fn:قتا','@fx:\\fn{قتا}^{2}','@fx:\\fn{جاه}','@sg:m2011'],
+     '5':['@fn:جتا','@fx:\\fn{جتا}^{−1}','@fx:\\fn{جتا}^{2}','@fn:قا','@fx:\\fn{قا}^{2}','@fx:\\fn{جتاه}','@sg:m2010'],
+     '6':['@fn:ظا','@fx:\\fn{ظا}^{−1}','@fx:\\fn{ظا}^{2}','@fn:ظتا','@fx:\\fn{ظتا}^{2}','@fx:\\fn{ظاه}','@sg:m2012'],
+     '×':['@fn:لو','@fn:ln','@fx:\\fn{لو}_{أ}','@fx:\\fn{لو}_{10}','@fx:\\fn{لو}_{2}','@fx:\\fn{لو}_{هـ}','@sg:m2013'],
      '1':['∈','∋'],'2':['∉','∌'],'3':['⊂','⊃','⊆','⊄'],'−':['∪','⋃'],'.':['∩','⋂'],'=':['∅','∀','∃'],'0':['⇒','⇐','→'],'+':['⇔','↔'],
      '/':['θ','φ','ψ','ω'],'^':['α','γ','δ','ε'],'_':['β','η','λ','μ'],
      'س':['@fx:\\tld{ع}','@sg:m1002','@sg:m1012'],'ص':['@fx:\\tld{ش}','@sg:m1013','@sg:m1015']},
-  p2:{'أ':['@sg:m2601','@sg:m2602','@sg:m2603','@sg:m2604','@sg:m2605','@sg:m2606','@sg:m2607','@sg:m2608','@sg:m2609','@sg:m2610','@sg:m2611','@sg:m2612','@sg:m2613','@sg:m2614','@sg:m1005','ا','إ','آ'],
-     'ط':['@sg:m2609','@sg:m2115','ظ'],'@fn:نق':['@sg:m2043','@fn:نق'],'π':['θ','α','β','ω'],'≥':['≧','⩾'],'≤':['≦','⩽'],'≠':['≢','≉'],'∴':['∵'],
-     '@fx:\\tld{ب}':['@sg:m2602','@sg:m1006'],
-     '@fx:\\tld{ص}':['@fx:\\tld{ص}_{+}','@fx:\\tld{ص}_{−}','@fx:\\tld{ص}^{+}','@fx:\\tld{ص}^{−}','@sg:m1001'],
-     '∞':['∝','ℵ','∅'],'∈':['∉','∋','∌'],'∪':['⋃','⊔','⊂'],'∩':['⋂','⊓','⊃']}
+  p2:{'أ':['@sg:m2601','@fx:'+SGF('m2601')+'^{2}','@fx:'+SGF('m2601')+'^{3}','@fx:\\r{'+SGF('m2601')+'}','@sg:m1005','ا','إ','آ'],
+     'ط':['@sg:m2115','@fx:'+SGF('m2115')+'^{2}','@fx:\\r{'+SGF('m2115')+'}','@fx:'+SGF('m2115')+'_{+}','ظ'],
+     'ن':['@sg:m2614','@fx:'+SGF('m2614')+'^{2}','@fx:\\r{'+SGF('m2614')+'}','@fx:'+SGF('m2614')+'_{+}','@sg:m1015'],
+     'ح':['@sg:m211d','@fx:'+SGF('m211d')+'^{2}','@fx:\\r{'+SGF('m211d')+'}','@fx:'+SGF('m211d')+'_{+}','@sg:m2608','@sg:m1028'],
+     '@sg:m2043':['@fn:نق','@fx:'+SGF('m2043')+'^{2}','@fx:'+SGF('m2043')+'^{3}','@fx:\\r{'+SGF('m2043')+'}'],
+     'π':['θ','α','β','ω'],'≥':['≧','⩾'],'≤':['≦','⩽'],'≠':['≢','≉'],'∴':['∵'],
+     '@fx:\\tld{ب}':['@sg:m2602',...FAM('\\tld{ب}')],
+     '@fx:\\tld{ص}':[...FAM('\\tld{ص}'),'@fx:\\tld{ص}^{+}','@fx:\\tld{ص}^{−}'],
+     '∞':['∝','ℵ'],'∈':['∉','∋','∪','∩','⊂','∅'],'∠':['∡','∢'],'△':['▵','▲'],'°':['′','″']}
 };
-const KP_LTR={'س':['X','χ','ξ'],'ص':['Y','ψ','η']};
+KP_LP.p3={'@fx:\\f{\\dd ص}{\\dd س}':['@fx:\\f{\\dd^{2} ص}{\\dd س^{2}}','@fx:\\f{\\dd س}{\\dd ص}','@fx:\\f{∂ ص}{∂ س}','@fx:\\f{Δ ص}{Δ س}'],
+  '@fx:\\f{\\dd}{\\dd س}':['@fx:\\f{\\dd}{\\dd ص}','@fx:\\f{\\dd^{2}}{\\dd س^{2}}','@fx:\\f{∂}{∂س}','@fx:\\f{\\dd}{\\dd ز}'],
+  '′':['″','‴','@fx:قَ(س)'],'∂':['∇','Δ','δ'],
+  '@lim':['@fx:\\lim{س → ∞}','@fx:\\lim{س → −∞}','@fx:\\lim{س → 0}','@fx:\\lim{هـ → 0}','@fx:\\lim{س → أ}'],
+  'Δ':['δ','∇'],
+  '@fx:\\int{أ}{ب}':['@big:∫','∬','∭','∮','@fx:[ق(س)]_{أ}^{ب}'],
+  '@fx:\\sum{ن = 1}{ك}':['@big:∑','∏','@fx:\\sum{ن = 1}{∞}','@fx:\\sum{ن = 0}{ك}'],
+  '@fx:\\vec{أب}':['@fx:\\vec{جـ د}','@fx:\\vec{ع}','@fx:\\vec{ق}','@fx:\\vec{ف}','∥','⊥'],
+  '@fx:\\bar{أب}':['@fx:\\bar{جـ د}','@fx:\\bar{س ص}','@fx:\\bar{أ}','∠','△'],
+  '∇':['∂','Δ'],'!':['‼'],
+  '@fx:\\bar{س}':['@fx:\\bar{ص}','@fx:\\bar{ك}','@fx:\\bar{ع}'],
+  'σ':['@fx:σ^{2}','Σ','ρ','ν'],'μ':['λ','ϑ','θ'],
+  '@fx:\\fn{ق}(ن , ر)':['@fx:\\fn{ل}(ن , ر)','@fx:\\f{ن!}{ر!(ن − ر)!}','@fx:ن!'],
+  '@fx:\\fn{ل}(أ)':['@fx:\\fn{ل}(أ|ب)','@fx:\\fn{ل}(أ ∩ ب)','@fx:\\fn{ل}(أ ∪ ب)','@fx:أ^{ـ}'],
+  '∝':['∼','≈','≅'],
+  '@fx:\\a{س}':['@fx:\\a{أ − ب}','‖','⌊','⌈'],
+  '@fx:\\f{ص}{س}':['@fx:\\f{١}{٢}','@fx:\\f{π}{٢}','@fx:\\f{π}{٣}','@fx:\\f{π}{٤}','@fx:\\f{π}{٦}'],
+  '@fx:\\n{3}{س}':['@fx:\\n{4}{س}','@fx:\\n{ن}{س}','@fx:\\r{س}','@fx:س^{\\f{1}{2}}','@fx:س^{\\f{1}{3}}'],
+  '@fx:\\fn{لو}_{أ}':['@fn:لو','@fn:ln','@fx:\\fn{لو}_{10}','@fx:\\fn{لو}_{2}'],
+  '@fx:\\fn{ln}':['@fn:ln','@fn:log','@fx:\\fn{ln}(س)'],
+  '@fx:هـ^{س}':['@fx:هـ^{−س}','@fx:هـ^{س^{2}}','@fx:هـ^{ك س}','@fx:أ^{س}']};
+Object.assign(KP_LP.p2,{'@big:∫':['∬','∭','∮','@fx:\\int{أ}{ب}'],'@big:∑':['∏','@fx:\\sum{ن = 1}{∞}','@fx:\\sum{ن = 1}{ك}']});
+const KP_LTR={'س':['@fx:x^{2}','@fx:\\r{x}','X','χ','ξ'],'ص':['@fx:y^{2}','@fx:\\r{y}','Y','ψ','η']};
 let kpLpFired=false;
-function kpLayer(){ return kpPage?'p2':kpMode==='shift'?'sh':(kpMode==='alpha'||kpMode==='alock')?'al':'n'; }
+function kpLayer(){ return kpPage?'p'+(kpPage+1):kpMode==='shift'?'sh':(kpMode==='alpha'||kpMode==='alock')?'al':'n'; }
 function kpAlts(k0,layer,ltr){
   let a=(KP_LP[layer]||{})[k0]; if(!a) return null;
-  if(ltr){ if(layer==='n'&&KP_LTR[k0]) return KP_LTR[k0]; a=a.filter(v=>!/^@sg:|^@fx:\\tld|^@fn:/.test(v)&&!/[؀-ۿ]/.test(v)); }
+  if(ltr){ if(layer==='n'&&KP_LTR[k0]) return KP_LTR[k0]; a=a.filter(v=>!/^@sg:|^@fx:.*\\(tld|sg)\{|^@fn:/.test(v)&&!/[؀-ۿ]/.test(v)); }
   return a.length?a:null;
 }
+function lpSvg(t,h){   // fixed pixel size: a viewBox-only svg collapses to nothing inside a flex button on Safari
+  const m=t.match(/viewBox="(-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+)"/); if(!m) return t;
+  let w=h*(+m[3])/(+m[4]); if(w>64){ h=h*64/w; w=64; }
+  return t.replace('style="','style="width:'+w.toFixed(1)+'px;height:'+h.toFixed(1)+'px;flex:none;');
+}
 function kpLpLabel(v){
-  if(v.startsWith('@sg:')) return iconSVG(()=>Object.assign(C('ـ','var'),{sg:v.slice(4)}));
-  if(v.startsWith('@fx:')){ try{ return iconSVG(null,false,parseFx(v.slice(4))); }catch(e){ return v; } }
+  if(v.startsWith('@sg:')) return lpSvg(iconSVG(()=>Object.assign(C('ـ','var'),{sg:v.slice(4)})),30);
+  if(v.startsWith('@iv:')){ const a=KP_IV[+v.slice(4)]; try{ return lpSvg(iconSVG(()=>N.iv(a[0],a[1],a[2],a[3])),28); }catch(e){ return '[ ]'; } }
+  if(v.startsWith('@fx:')){ try{ return lpSvg(iconSVG(null,false,parseFx(v.slice(4))),30); }catch(e){ return v; } }
   if(v.startsWith('@fn:')) return v.slice(4);
   return disp(v,kindOf(v));
 }
@@ -5288,7 +5349,7 @@ function renderKeypad(){
   const el=$('keypad'); if(el.hidden) return;
   const ltr=state.dir==='ltr', lay=kpPage?'':kpMode, show=v=>{ let k=v; if(state.nums==='as'&&NA()&&/^[0-9]$/.test(k)) k=AR_DIG[k]; return disp(k,kindOf(k)); };
   el.className=(el.className||'').replace(/\bkp-(shift|alpha)\b/g,'').trim()+(lay==='shift'?' kp-shift':lay?' kp-alpha':'');
-  el.innerHTML=(kpPage?KEYS2:KEYS).map(([k0,label,cls])=>{
+  el.innerHTML=([KEYS,KEYS2,KEYS3][kpPage]).map(([k0,label,cls])=>{
     let k=ltr?({'س':'x','ص':'y'}[k0]||k0):k0, lg='';
     let sh=KP_SH[k0], al=KP_AL[k0]; if(ltr){ if(sh&&sh[0].startsWith('@fx:')) sh=null; if(al&&al[0].startsWith('@fx:')) al=null; }
     const fxl=v=>{ try{ return iconSVG(null,false,parseFx(v.slice(4))); }catch(e){ return v; } };
@@ -5299,13 +5360,13 @@ function renderKeypad(){
       else if(!lay){ if(sh) lg+=`<sup class="lg s">${sh[1]||(sh[0].startsWith('@fx:')?fxl(sh[0]):show(sh[0]))}</sup>`; if(al) lg+=`<sup class="lg a">${al[1]||(al[0].startsWith('@fx:')?fxl(al[0]):show(al[0]))}</sup>`; }
     }
     if(state.nums==='as'&&NA()&&/^[0-9]$/.test(k)) k=AR_DIG[k];
-    let shown=label||(k.startsWith('@fx:')?fxl(k):k.startsWith('@iv:')?(()=>{ const a=KP_IV[+k.slice(4)]; try{ return iconSVG(()=>N.iv(a[0],a[1],a[2],a[3])); }catch(e){ return '[ ]'; } })():disp(k,kindOf(k)));
+    let shown=label||(k.startsWith('@sg:')?iconSVG(()=>Object.assign(C('ـ','var'),{sg:k.slice(4)})):k.startsWith('@fx:')?fxl(k):k.startsWith('@iv:')?(()=>{ const a=KP_IV[+k.slice(4)]; try{ return iconSVG(()=>N.iv(a[0],a[1],a[2],a[3])); }catch(e){ return '[ ]'; } })():disp(k,kindOf(k)));
     if(k==='@dpad') shown='<i class="u">▲</i><i class="d">▼</i><i class="l">◀</i><i class="r">▶</i>';
     if(k==='@sz') shown='<i class="su">أ▲</i><i class="sd">أ▼</i>';
     if(k==='@col') shown='<span id="kpColS" style="border-bottom:4px solid '+((document.getElementById('fmCs')||{style:{}}).style.borderBottomColor||'#c62828')+';padding:0 4px">أ</span>';
     if(k==='@alpha'&&kpMode==='alock') shown='ألفا 🔒';
     const pressed=(k==='@txt'&&state.textMode)||(k==='@sel'&&selMode)||(k==='@kb'&&sysKb)||(k==='@shift'&&kpMode==='shift')||(k==='@alpha'&&(kpMode==='alpha'||kpMode==='alock'));
-    const hasLp=!!kpAlts(k0,kpPage?'p2':lay==='shift'?'sh':lay?'al':'n',ltr);
+    const hasLp=!!kpAlts(k0,kpPage?'p'+(kpPage+1):lay==='shift'?'sh':lay?'al':'n',ltr);
     return `<button type="button" data-k="${k}" data-k0="${esc(k0)}" class="${((cls||'')+(hasLp?' lp':'')).trim()}" aria-pressed="${pressed}">${shown}${lg}</button>`;
   }).join('');
 }
@@ -5418,7 +5479,7 @@ function initKeypad(){
     else if(k==='@sel'){ selMode=!selMode; renderKeypad(); }
     else if(k==='@kb'){ sysKb=!sysKb; kbd.setAttribute('inputmode',sysKb?'text':'none'); kbd.blur(); renderKeypad(); }
     else if(k==='@undo') undo();
-    else if(k==='@more'){ kpPage=kpPage?0:1; renderKeypad(); }
+    else if(k==='@more'){ kpPage=(kpPage+1)%3; renderKeypad(); }
     else if(k==='@dpad'){ /* handled on pointerdown */ }
     else if(k==='@sz'){ const r=b.getBoundingClientRect(), up=(e.clientY||r.top)<r.top+r.height/2; $(up?'fmGrow':'fmShrink').click(); }
     else if(k==='@szu'){ $('fmGrow').click(); }
@@ -5453,6 +5514,7 @@ function initPhone(){
   $('phUndo').addEventListener('click',()=>{ $('btnUndo').click(); focusEd(); });
   $('phRedo').addEventListener('click',()=>{ $('btnRedo').click(); focusEd(); });
   $('phCopy').addEventListener('click',()=>{ $('btnCopy').click(); });
+  $('phWsBtn').addEventListener('click',()=>$('phToWs').click()); $('phTxtBtn').addEventListener('click',()=>$('btnText').click());
   $('phToWs').addEventListener('click',()=>{ if(!linesHaveContent(targetLines())){ setStatus('اكتب معادلة أولًا.'); return; } $('btnToWs').click(); });
   $('phShare').addEventListener('click',()=>{ const b=$('btnShare'); if(b&&!b.hidden) b.click(); else $('btnCopy').click(); });
   $('phPal').addEventListener('click',()=>{ const on=!H.classList.contains('ph-pal'); H.classList.toggle('ph-pal',on); sysOff(); sysKb=false; $('phKb').setAttribute('aria-pressed','false'); $('phPalL').textContent=on?'أرقام':'رموز'; document.querySelector('#phPal b').textContent=on?'١٢٣':'∑'; if(!on) renderKeypad(); });
