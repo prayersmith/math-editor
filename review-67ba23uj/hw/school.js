@@ -23,7 +23,8 @@
   var css = mk('style');
   css.textContent =
     '.cls-tool{position:fixed;z-index:25;touch-action:none;cursor:move;user-select:none;-webkit-user-select:none;transform-origin:50% 50%}' +
-    '.cls-tool svg{display:block;overflow:visible}' +
+    '.cls-tool svg{display:block;overflow:visible;pointer-events:none}' +
+    '.cls-tool{pointer-events:none}.cls-tool svg *{pointer-events:visiblePainted}.cls-tool .cls-ctl,.cls-tool .cls-rot{pointer-events:auto}' +
     '.cls-rot{position:absolute;width:30px;height:30px;border-radius:50%;background:#0e6658;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:grab;box-shadow:0 1px 6px rgba(0,0,0,.3)}' +
     '.cls-ctl{position:absolute;display:flex;gap:4px;direction:ltr}' +
     '.cls-ctl button{width:30px;height:30px;border-radius:8px;border:1px solid #8a7a30;background:#fffdf0;font-size:16px;line-height:1;padding:0;cursor:pointer}' +
