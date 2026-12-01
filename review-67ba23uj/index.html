@@ -519,11 +519,11 @@ html[data-dev="phone"] footer.credit .who{font-size:12px;line-height:1.3}
 html[data-dev="phone"] .status{order:3;flex:0 0 auto;font-size:12px;padding:0 4px;min-height:0}
 html[data-dev="phone"] .status:empty{display:none}
 html[data-dev="phone"] .keypad{gap:6px}
-html[data-dev="phone"] .keypad{grid-auto-rows:42px}
+html[data-dev="phone"] .keypad{grid-auto-rows:clamp(30px,calc((var(--ph-h,100dvh) - 450px)/7),42px)}
 html[data-dev="phone"] .keypad button{height:auto;font-size:19px}
 html[data-dev="phone"] .key{min-width:46px;height:46px}
 html[data-dev="phone"] #keypad,html[data-dev="phone"] #palPanel{max-height:47dvh}
-html[data-dev="phone"] .stage{min-height:150px}
+html[data-dev="phone"] .stage{min-height:84px}
 @media (orientation:landscape) and (max-height:520px){
 html[data-dev="phone"] .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,47%);grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:8px;row-gap:4px}
 html[data-dev="phone"] .wrap>header,html[data-dev="phone"] .wrap>.hdr{grid-column:1/3;grid-row:1}
@@ -1003,6 +1003,35 @@ try{
 })();
 
 }catch(e){}
+</script>
+<style>.keypad button.txt{background:#e8f5e9;color:#1b5e20;border-color:#43a047;font-weight:700}.keypad button.txt[aria-pressed=true]{background:#2e7d32;color:#fff}</style>
+<script>
+(function(){
+  var kp=document.getElementById('keypad'), bt=document.getElementById('btnText'); if(!kp||!bt) return;
+  function on(){ return bt.getAttribute('aria-pressed')==='true'; }
+  var busy=false;
+  function fix(){
+    if(busy) return; var f=kp.querySelector('button[data-k="@fnt"]'); if(!f) return;
+    var t=kp.querySelector('button[data-k="@txt"]');
+    busy=true;
+    try{
+      f.className=f.className.replace(/\bw2\b/,'').trim();
+      if(!t){ t=document.createElement('button'); t.type='button'; t.setAttribute('data-k','@txt'); t.className='fn txt'; t.textContent='\u0646\u0635'; f.insertAdjacentElement('afterend',t); }
+      t.setAttribute('aria-pressed',String(on()));
+    }finally{ busy=false; }
+  }
+  new MutationObserver(function(){ fix(); }).observe(kp,{childList:true});
+  new MutationObserver(function(){ var t=kp.querySelector('button[data-k="@txt"]'); if(t) t.setAttribute('aria-pressed',String(on())); }).observe(bt,{attributes:true,attributeFilter:['aria-pressed']});
+  kp.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button[data-k="@txt"]'); if(!b) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    bt.click();
+    var st=document.getElementById('status');
+    if(st){ st.textContent=on()?'\u0648\u0636\u0639 \u0627\u0644\u0646\u0635 \u064a\u0639\u0645\u0644: \u0645\u0627 \u062a\u0643\u062a\u0628\u0647 \u0627\u0644\u0622\u0646 \u0643\u0644\u0645\u0627\u062a \u0639\u0627\u062f\u064a\u0629 \u0645\u062a\u0635\u0644\u0629. \u0627\u0636\u063a\u0637 \u00ab\u0646\u0635\u00bb \u0645\u0631\u0629 \u0623\u062e\u0631\u0649 \u0644\u0644\u0639\u0648\u062f\u0629 \u0625\u0644\u0649 \u0627\u0644\u0645\u0639\u0627\u062f\u0644\u0627\u062a.':'\u0639\u062f\u062a\u064e \u0625\u0644\u0649 \u0648\u0636\u0639 \u0627\u0644\u0645\u0639\u0627\u062f\u0644\u0627\u062a.'; }
+    var ed=document.getElementById('ed')||document.querySelector('[contenteditable],textarea'); 
+  },true);
+  fix();
+})();
 </script>
 </body>
 </html>
