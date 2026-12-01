@@ -532,7 +532,9 @@ html[data-dev="phone"] .phsel{grid-column:2;grid-row:2;align-self:end}
 html[data-dev="phone"] #keypad,html[data-dev="phone"] #palPanel{grid-column:2;grid-row:2/4;max-height:none;min-height:0;overflow:auto}
 html[data-dev="phone"] .phbar{grid-column:2;grid-row:4}
 html[data-dev="phone"] .phbar .btn{min-height:40px}
-html[data-dev="phone"] footer.credit{display:none}
+html[data-dev="phone"] footer.credit{grid-column:1/-1;grid-row:5;display:block;padding:0;gap:0;font-size:10px;line-height:12px;max-height:14px;overflow:hidden;opacity:.7}
+html[data-dev="phone"] footer.credit>:not(.who){display:none}
+html[data-dev="phone"] footer.credit .who{font-size:10px;line-height:12px}
 html[data-dev="phone"] .keypad{grid-auto-rows:36px}
 html[data-dev="phone"] .keypad button{height:auto}
 }

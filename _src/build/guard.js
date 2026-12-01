@@ -30,6 +30,5 @@
     document.documentElement.innerHTML='<head><meta charset="utf-8"><title>'+D('__TTL__')+'</title></head><body dir="rtl" style="margin:0;font:18px/1.9 system-ui,sans-serif;background:#f4f6f8;color:#14202b;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box"><div style="max-width:560px;background:#fff;border-radius:14px;padding:28px;box-shadow:0 4px 18px rgba(0,0,0,.08)"><div style="font-size:22px;font-weight:700;margin-bottom:10px">'+D('__T1__')+'</div><div>'+D('__T2__')+'</div><div style="margin-top:14px"><a href="'+ORIG+'" target="_blank" rel="noopener" style="color:#0b6b4f;font-weight:700;word-break:break-all">'+ORIG+'</a></div><div dir="ltr" style="margin-top:16px;font-size:14px;color:#5b6573">'+D('__T3__')+'</div></div></body>';
   }
   if(!hostOk()){ stop(); return; }
-  const check=()=>{ if(!done&&!nameOk()) stop(); };
-  setTimeout(()=>{ check(); setInterval(check,6000); },3000);
+  /* name check disabled by the owner's decision: a hidden/short credit line never blocks the page (host check above stays) */
 })();
