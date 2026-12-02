@@ -453,6 +453,7 @@ html[data-dev="phone"] #phMenuBtn{font-size:22px;min-width:46px;justify-content:
 html[data-dev="phone"] .cols,html[data-dev="phone"] .main{display:contents}
 html[data-dev="phone"] .stage{order:2;flex:1 1 auto;min-height:0;display:flex}
 html[data-dev="phone"] .paper{flex:1;min-height:0;padding:8px;border-radius:10px}
+.keypad .aa{font:700 20px Arial,Helvetica,sans-serif;direction:ltr;display:inline-block}.keypad .aa.sm{font-size:15px}.keypad .aa i{font-style:normal;font-size:12px;vertical-align:super;margin-left:1px}.ph-lnav{display:none}html[data-dev="phone"] .ph-lnav:not([hidden]){display:flex;flex-direction:column;gap:6px;position:absolute;left:8px;bottom:8px;z-index:5}html[data-dev="phone"] .ph-lnav .btn{width:40px;height:36px;min-height:0;padding:0;justify-content:center;font-size:16px;border-radius:10px;background:var(--panel,#fff);box-shadow:0 2px 6px rgba(0,0,0,.15)}
 html[data-dev="phone"] #wordBar{order:1}
 html[data-dev="phone"] #penPad{order:3;flex:0 0 auto}
 html[data-dev="phone"] .phbar{order:4;flex:0 0 auto;display:flex;gap:4px;align-items:stretch;padding:4px}
@@ -680,6 +681,7 @@ html[data-dev="phone"].ph-set .phws,html[data-dev="phone"].ph-pal.ph-set .phws{d
       <div class="stage">
         <div class="paper" id="paper" aria-label="مساحة كتابة المعادلة"><div id="canvas" style="margin:0 auto"></div></div>
         <span class="mode" id="modeTag" hidden>وضع النص</span>
+        <div class="ph-lnav" id="phLnav" hidden><button type="button" class="btn" id="phLnUp" aria-label="السطر السابق">▲</button><button type="button" class="btn" id="phLnDn" aria-label="السطر التالي">▼</button></div>
         <textarea id="kbd" aria-label="إدخال المعادلة" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
       </div>
       <div class="panel penpad" id="penPad" hidden>
@@ -1580,13 +1582,22 @@ function render(){
     }
   }
   canvasEl.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${f2(L.W*z)}" height="${f2(L.H*z)}" viewBox="0 0 ${f2(L.W)} ${f2(L.H)}" style="direction:ltr;font-family:${MF_SVG};color:#111" role="img" aria-label="المعادلة">${hl}<g fill="currentColor">${primsSVG(L.prims,true,'ph')}</g><line class="caret" x1="${f2(c.x)}" y1="${f2(c.t)}" x2="${f2(c.x)}" y2="${f2(c.b)}"/></svg>`;
-  const svg=canvasEl.firstChild; const r=svg.getBoundingClientRect(), pr=paper.getBoundingClientRect();
+  const svg=canvasEl.firstChild; let r=svg.getBoundingClientRect(); const pr=paper.getBoundingClientRect();
+  if(document.documentElement.getAttribute('data-dev')==='phone'){   // phone: keep the line being written in view, and offer ▲▼ to move between lines
+    const off=r.top-pr.top+paper.scrollTop, t=off+c.t*z-10, bt=off+c.b*z+10;
+    if(t<paper.scrollTop) paper.scrollTop=Math.max(0,t); else if(bt>paper.scrollTop+paper.clientHeight) paper.scrollTop=bt-paper.clientHeight;
+    r=svg.getBoundingClientRect();
+    const ln=document.getElementById('phLnav'); if(ln) ln.hidden=doc.lines.length<2;
+  }
   kbd.style.top=Math.max(0,Math.min(pr.height-4,r.top-pr.top+c.t*z))+'px'; kbd.style.insetInlineStart='auto'; kbd.style.left=Math.max(0,Math.min(pr.width-4,r.left-pr.left+c.x*z))+'px';
   $('btnUndo').disabled=!undoS.length; $('btnRedo').disabled=!redoS.length;
   document.documentElement.classList.toggle('ph-hassel',hasSel());
   try{ syncFmt(); }catch(e){}
   store('arabic-eq-draft',JSON.stringify({j:ser(doc),st:stNow()}));
 }
+function lineOf(row){ const has=(r,t)=>r===t||r.items.some(it=>it&&it.c&&it.c.some(ch=>ch&&ch.items&&has(ch,t))); return doc.lines.findIndex(l=>has(l,row)); }
+function phLine(d){ const li=lineOf(cur.row), ni=li+d; if(li<0||ni<0||ni>=doc.lines.length) return; const x=caretXY().x, l=doc.lines[ni]; sel=null; cur={row:l,i:l._abs?nearestIdx(l._abs,x):0}; render(); focusEd(); }
+['phLnUp','phLnDn'].forEach((id,k)=>{ const b=document.getElementById(id); if(b){ b.addEventListener('pointerdown',e=>e.preventDefault()); b.addEventListener('click',()=>phLine(k?1:-1)); } });
 function nearestIdx(ab,x){ let bi=0,bd=Infinity; ab.carets.forEach((cx,i)=>{ const d=Math.abs(cx-x); if(d<bd){bd=d;bi=i;} }); return bi; }
 function hitPos(px,py){
   let best=null, ba=Infinity; const tol=0.08*S0;
@@ -5264,22 +5275,22 @@ function openSysKb(){
   }catch(e){ kbd.focus({preventScroll:true}); }
 }
 const KEYS=[
+  ['@szu','<span class="aa">A<i>+</i></span>','fn'],['@szd','<span class="aa sm">A<i>−</i></span>','fn'],['@col','','fn col'],['@fnt','خط','fn'],['@Tab','التالي','fn'],['@Backspace','⌫','fn'],
   ['7'],['8'],['9'],['÷'],['('],[')'],
   ['4'],['5'],['6'],['×'],['س'],['ص'],
   ['1'],['2'],['3'],['−'],['.'],['='],
   ['0'],['+'],['/','كسر','fn'],['^','أُس','fn'],['_','دليل','fn'],[' ','مسافة','fn'],
-  ['≤'],['@Backspace','⌫','fn'],['@dpad','','fn dpad'],['@Enter','↵','fn'],['@Tab','التالي','fn'],
-  ['@more','رموز','fn'],['@lim','نها','fn'],['@fx:\\f{\\dd ص}{\\dd س}'],['@sqrt','√','fn'],
-  ['@sz','','fn sz'],['@fnt','خط','fn'],['@col','','fn col w2'],['أ'],['@big:∫','∫','fn']
+  ['≤'],['أ'],['@dpad','','fn dpad'],['@Enter','↵','fn'],['@big:∫','∫','fn'],
+  ['@more','رموز','fn'],['@lim','نها','fn'],['@fx:\\f{\\dd ص}{\\dd س}'],['@sqrt','√','fn']
 ];
 const KEYS2=[
+  ['@szu','<span class="aa">A<i>+</i></span>','fn'],['@szd','<span class="aa sm">A<i>−</i></span>','fn'],['@col','','fn col'],['@fnt','خط','fn'],['@Tab','التالي','fn'],['@Backspace','⌫','fn'],
   ['∪'],['∩'],['∈'],['∉'],['⊂'],['∅'],
   ['ب'],['ط'],['ن'],['ح'],['π'],['θ'],
   ['@fn:جا','جا','fn'],['@fn:جتا','جتا','fn'],['@fn:ظا','ظا','fn'],['@fn:لو','لو','fn'],['°'],['∴'],
   ['∠'],['△'],['⊥'],['∥'],['⇒'],['∘'],
-  ['@sg:m2605'],['@Backspace','⌫','fn'],['@dpad','','fn dpad'],['@Enter','↵','fn'],['@Tab','التالي','fn'],
-  ['@more','أساسية','fn'],['@fn:نق','نق','fn'],['@big:∑','∑','fn'],['ج'],
-  ['@sz','','fn sz'],['@fnt','خط','fn w2'],['@col','','fn col w2'],['ع']
+  ['@sg:m2605'],['ع'],['@dpad','','fn dpad'],['@Enter','↵','fn'],['∵'],
+  ['@more','أساسية','fn'],['@fn:نق','نق','fn'],['@big:∑','∑','fn'],['ج']
 ];
 // two pages only; the shift and alpha layers are gone (their places hold the limits and calculus groups)
 const KP_SH={}, KP_AL={};
@@ -5316,7 +5327,7 @@ const KP_LP={
      '@fn:ظا':['@fx:\\fn{ظا}^{−1}','@fx:\\fn{ظا}^{2}','@fn:ظتا','@fx:\\fn{ظتا}^{2}','@fx:\\fn{ظاه}','@sg:m2012'],
      '@fn:لو':['@fn:ln','@fx:\\fn{لو}_{أ}','@fx:\\fn{لو}_{10}','@fx:\\fn{لو}_{2}','@fx:\\fn{لو}_{هـ}','@sg:m2013'],
      '∠':['≅','∼','∟','⌒','′','″'],
-     '∴':['∵'],'⇒':['⇐','⇔','∀','∃','∧','∨','¬'],'∘':['→','←','↦','∝'],
+     '⇒':['⇐','⇔','∀','∃','∧','∨','¬'],'∘':['→','←','↦','∝'],
      '@big:∑':['@fx:\\sum{ن = 1}{ك}','@fx:\\sum{ن = 1}{∞}','@fx:\\sum{ك = 0}{ن}']}
 };
 const KP_LTR2={'ب':['@fx:b^{2}','@fx:b^{3}','@fx:\\r{b}','@fx:b_{+}','@fx:b_{−}'],
@@ -9111,7 +9122,7 @@ try{
     { sel: ['#keypad [data-k="@dpad"]'], t: 'السهم الأوسط', p: 'تنقّل به بين أجزاء المعادلة: يمينًا ويسارًا، وصعودًا ونزولًا بين البسط والمقام والأس.' },
     { sel: ['#keypad [data-k="@Backspace"]'], t: 'الحذف', p: 'ضغطة قصيرة تحذف خطوة واحدة. والضغط المطوّل يمسح الشاشة كلها.' },
     { sel: ['#keypad [data-k="@sel"]'], t: 'تحديد', p: 'يمكّنك من تحديد جزء من المعادلة لتغيير لونه أو حجمه أو حذفه.' },
-    { sel: ['#keypad [data-k="@sz"]', '#keypad [data-k="@col"]', '#keypad [data-k="@fnt"]'], t: 'الحجم واللون والخط', p: '«أ▲» و«أ▼» يكبّران الخط ويصغّرانه، والزر الملوّن يغيّر اللون، و«خط» يختار نوعه، للمحدَّد أو لما تكتبه بعده.' },
+    { sel: ['#keypad [data-k="@szu"]', '#keypad [data-k="@szd"]', '#keypad [data-k="@col"]', '#keypad [data-k="@fnt"]'], t: 'الحجم واللون والخط', p: '«A+» و«A−» يكبّران الخط ويصغّرانه، والزر الملوّن يغيّر اللون، و«خط» يختار نوعه، للمحدَّد أو لما تكتبه بعده.' },
     { sel: ['#phUndo', '#phRedo'], t: 'تراجع وإعادة', p: 'تراجع عن آخر خطوة، أو أعدها.' },
     { sel: ['#phPal'], t: 'رموز: اللوحة الكاملة', p: 'تفتح القوالب والرموز والحروف والدوال والمثلثات والهندسة والتفاضل والتكامل وغيرها. يتحول الزر إلى «أرقام» للعودة إلى لوحة المفاتيح.' },
     { sel: ['#phKb'], t: 'مفاتيح هاتفك', p: 'تُظهر لوحة مفاتيح الهاتف نفسها لكتابة النص العادي بالعربية أو الإنجليزية. اضغطه ثانية للعودة.' },
