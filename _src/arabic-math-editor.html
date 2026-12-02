@@ -1198,7 +1198,7 @@ function withFm(fm,s,fn){
   if(fm.h) b.prims.unshift({t:'path',fill:true,col:fm.h,cmds:[['M',0,-b.a-0.05*s],['L',b.w,-b.a-0.05*s],['L',b.w,b.d+0.05*s],['L',0,b.d+0.05*s],['Z']]});
   return b;
 }
-function layItem(n,cx,prev,prevItem){ if(!(n.fm&&n.t==='ch')) return layItem0(n,cx,prev,prevItem); const cz=n.fm.z?Object.assign({},cx,{s:cx.s*n.fm.z}):cx; return withFm(n.fm,cz.s,()=>layItem0(n,cz,prev,prevItem)); }
+function layItem(n,cx,prev,prevItem){ if(!(n.fm&&(n.t==='ch'||n.t==='fn'))) return layItem0(n,cx,prev,prevItem); const cz=n.fm.z?Object.assign({},cx,{s:cx.s*n.fm.z}):cx; return withFm(n.fm,cz.s,()=>layItem0(n,cz,prev,prevItem)); }
 function layItem0(n,cx,prev,prevItem){
   const s=cx.s, rtl=cx.dir==='rtl';
   switch(n.t){
@@ -8040,11 +8040,11 @@ let wsCheckPass=false;
   [['طبّق الخط على:','Apply the font to:'],['كل المعادلة','The whole equation'],['السطر الحالي أو الأسطر المحددة','The current line or selected lines'],['إزالة خط السطر','Clear line font'],['أُزيل خط السطر.','Line font cleared.'],['طُبّق الخط على هذا السطر فقط.','Font applied to this line only.'],['طُبّق الخط على الأسطر المحددة.','Font applied to the selected lines.'],['سطر جديد لخطوات الحل (يحمل خط السطر السابق)','New line for solution steps (keeps the previous line\'s font)']].forEach(([a,b])=>{ if(!EN[a]) EN[a]=b; });
 
 /* ---------------- Word-style formatting bar: font, bold, italic, underline, highlight, colour ---------------- */
-function fmLeaves(rows,fn){ const wr=r=>r.items.forEach(n=>{ if(n.t==='ch') fn(n); if(n.c) n.c.forEach(wr); }); rows.forEach(wr); }
+function fmLeaves(rows,fn){ const wr=r=>r.items.forEach(n=>{ if(n.t==='ch'||n.t==='fn') fn(n); if(n.c) n.c.forEach(wr); }); rows.forEach(wr); }
 function selLeaves(){
   const out=[]; if(!hasSel()) return out;
   if(sel.lines){ const lo=Math.min(sel.anc,sel.foc), hi=Math.max(sel.anc,sel.foc); for(let li=lo;li<=hi;li++) fmLeaves([doc.lines[li]],n=>out.push(n)); }
-  else { const {row,a,b}=selRange(); row.items.slice(a,b).forEach(n=>{ if(n.t==='ch') out.push(n); if(n.c) fmLeaves(n.c,x=>out.push(x)); }); }
+  else { const {row,a,b}=selRange(); row.items.slice(a,b).forEach(n=>{ if(n.t==='ch'||n.t==='fn') out.push(n); if(n.c) fmLeaves(n.c,x=>out.push(x)); }); }
   return out;
 }
 function curFm(){ const lv=selLeaves(); if(lv.length) return lv[0].fm||{}; if(state.pend) return state.pend; const pv=cur.row.items[cur.i-1]; return (pv&&pv.t==='ch'&&pv.fm)||{}; }
