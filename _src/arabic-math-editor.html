@@ -508,6 +508,45 @@ html[data-dev="phone"] .ws-title{font-size:20px}
 html[data-dev="phone"] .ws-prev{padding:2px 0 16px}
 html[data-dev="phone"] .ws-prev canvas{width:100%}
 html[data-dev="phone"] .ws-fmtbar select,html[data-dev="phone"] .ws-fmtbar input,html[data-dev="phone"] .fm-tbl select{max-width:130px}
+
+/* worksheet on the phone: short top bar, tools dock at the bottom, one tap to write */
+html[data-dev="phone"] #ws{padding-bottom:var(--wsdock,104px)}
+html[data-dev="phone"] #ws .ws-top{flex:0 0 auto;min-height:50px;align-items:center;flex-wrap:nowrap;overflow:visible}
+html[data-dev="phone"] #ws .ws-top #wsClose{order:-2}
+html[data-dev="phone"] #ws .ws-top .ws-title{display:none}
+html[data-dev="phone"] #ws .ws-ruler{display:none!important}
+html[data-dev="phone"] #wsDock{position:fixed;left:0;right:0;bottom:var(--wskb,0px);z-index:60;background:var(--panel,#fff);border-top:1px solid var(--line,#d5dbe6);box-shadow:0 -4px 14px rgba(0,0,0,.12);padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+html[data-dev="phone"] #wsDock #wsAddRow{border:0;box-shadow:none;padding:0;background:none;margin:0;width:100%}
+html[data-dev="phone"] #wsDock #wsAddRow[hidden]{display:none}
+html[data-dev="phone"] #wsDock #wsTabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+html[data-dev="phone"] #wsDock #wsTabs .btn{flex:0 0 auto;white-space:nowrap}
+html[data-dev="phone"] #wsFmtT{display:none}
+html[data-dev="phone"] #wsFmtBar>*{order:9}
+html[data-dev="phone"] #wsFmtBar [data-fm]{order:1}
+html[data-dev="phone"] #wsFmtBar #wsFmtSz{order:2}
+html[data-dev="phone"] #wsFmtBar #wsFmtCol{order:3}
+html[data-dev="phone"] #wsFmtBar #wsFmtFont{order:4}
+html[data-dev="phone"] #wsFmtBar [data-rv]{display:none}
+html[data-dev="phone"] .ws-form .ws-pane.open{position:fixed;z-index:90;inset-inline:0;top:auto;bottom:0;width:auto;max-height:72vh;overflow:auto;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.3);grid-template-columns:1fr;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+html[data-dev="phone"] .ws-pop{z-index:70;bottom:calc(var(--wsdock,104px) + var(--wskb,0px));max-height:48vh}
+html[data-dev="phone"] #wsMore{position:fixed;left:0;right:0;bottom:0;z-index:80;border-radius:18px 18px 0 0;padding:14px 12px calc(16px + env(safe-area-inset-bottom));max-height:78vh;overflow:auto;display:flex;flex-wrap:wrap;gap:8px;box-shadow:0 -6px 24px rgba(0,0,0,.25);animation:phUp .2s ease-out}
+html[data-dev="phone"] #wsMore[hidden]{display:none}
+html[data-dev="phone"] #wsMore .ws-more-h{flex:1 0 100%;font-weight:700;margin-bottom:2px}
+html[data-dev="phone"] #wsMore .btn,html[data-dev="phone"] #wsMore select{min-height:44px}
+html[data-dev="phone"] #wsMore .ws-imp{position:relative;display:contents}
+html[data-dev="phone"] #wsMore .ws-imp-menu{position:static!important;display:flex;flex:1 0 100%;flex-wrap:wrap;gap:6px;box-shadow:none;border:0;padding:0}
+html[data-dev="phone"] #wsMore .ws-imp-menu[hidden]{display:none}
+html[data-dev="phone"] #ws:not(.ws-adv) #wsFmtBar #wsFmtScope,html[data-dev="phone"] #ws:not(.ws-adv) #wsFmtBar #wsFmtNi,html[data-dev="phone"] #ws:not(.ws-adv) #wsFmtBar .fm-box{display:none!important}
+html[data-dev="phone"] #wsFmtBar{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:6px;padding:0}
+html[data-dev="phone"] #wsFmtBar>*{flex:0 0 auto}
+html[data-dev="phone"] #wsFmtBar #wsFmtFont{max-width:108px}
+html[data-dev="phone"] #wsFmtBar #wsFmtSz{width:56px}
+html[data-dev="phone"] #wsFmtBar #wsFmtCol{max-width:100px}
+html[data-dev="phone"] #wsDock:has(#wsAddBar:not([hidden])) #wsFmtBar,html[data-dev="phone"] #wsDock:has(.fm-tbl:not([hidden])) #wsFmtBar{display:none}
+html[data-dev="phone"] #wsListBtn{display:none}
+html[data-dev="phone"] #wsMore .ws-more-g{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px}
+html[data-dev="phone"] #wsPrev>canvas{width:var(--wsz,100%);max-width:none}
+html[data-dev="phone"] #wsPrev.wsz{justify-items:start}
 /* floating selection bar */
 .phsel{display:none}
 html[data-dev="phone"] .phsel{display:none!important}
@@ -9105,6 +9144,56 @@ function devPick(){
 devApply();
 window.addEventListener('resize',()=>{ if((load(DEV_KEY)||'auto')==='auto') devApply(); });
 window.addEventListener('orientationchange',()=>setTimeout(()=>{ if((load(DEV_KEY)||'auto')==='auto') devApply(); },250));
+
+/* ---- worksheet on the phone: template chooser, short top bar, tools dock, one tap to write, zoom ---- */
+(function wsPhone(){
+  const isPh=()=>document.documentElement.dataset.dev==='phone';
+  let built=false, asked=false, zi=0; const ZS=[100,150,200];
+  [['كل نص الورقة','Whole sheet text'],['إعدادات الصفحة','Page settings'],['تنسيق متقدم','Advanced formatting'],['قالب','Template'],['ماذا تريد أن تنشئ؟','What do you want to create?'],['ورقة اختبار','Exam paper'],['ورقة عمل','Worksheet'],['ورقة فارغة','Blank page'],['المزيد','More'],['تكبير الصفحة','Zoom the page'],['اضغط للكتابة','Tap to write'],['اضغط','Tap']].forEach(([a,b])=>{ if(!EN[a]) EN[a]=b; });
+  function build(){
+    if(built||!isPh()) return; built=true;
+    const wsEl=$('ws'), top=wsEl.querySelector('.ws-top'); if(!top) return;
+    const keep=new Set(['wsUndo','wsRedo','wsTpl','wsClose']);
+    const more=document.createElement('div'); more.id='wsMore'; more.className='panel'; more.hidden=true;
+    more.innerHTML='';
+    [...top.children].forEach(el=>{ if(keep.has(el.id)||el.classList.contains('ws-title')||el.classList.contains('spacer')||el.tagName==='INPUT'||el.id==='wsTabs') return; more.appendChild(el); });
+    const pg=document.createElement('div'); pg.className='ws-more-g'; pg.innerHTML='<div class="ws-more-h" style="flex:1 0 100%">'+L('إعدادات الصفحة')+'</div>';
+    [...$('wsTabs').querySelectorAll('[data-pane]')].forEach(b2=>pg.appendChild(b2));
+    const adv=document.createElement('button'); adv.type='button'; adv.className='btn'; adv.textContent='🎨 '+L('تنسيق متقدم'); adv.addEventListener('click',()=>{ wsEl.classList.toggle('ws-adv'); adv.classList.toggle('primary',wsEl.classList.contains('ws-adv')); }); pg.appendChild(adv); const whole=document.createElement('button'); whole.type='button'; whole.className='btn'; whole.textContent='🌐 '+L('كل نص الورقة'); whole.addEventListener('click',()=>{ const o=document.querySelector('[data-rv=sheet]'); if(o) o.click(); setStatus&&0; }); pg.appendChild(whole);
+    pg.addEventListener('click',e=>{ const b2=e.target.closest('[data-pane]'); if(b2) wsPaneSet(b2.dataset.pane); });
+    more.insertBefore(pg,more.firstChild);
+    wsEl.appendChild(more);
+    const mb=document.createElement('button'); mb.type='button'; mb.className='btn'; mb.id='wsMoreBtn'; mb.textContent='⋯'; mb.setAttribute('aria-label',L('المزيد'));
+    const zb=document.createElement('button'); zb.type='button'; zb.className='btn'; zb.id='wsZoom'; zb.textContent='🔍 '+numTxt(100)+'%'; zb.setAttribute('aria-label',L('تكبير الصفحة'));
+    top.insertBefore(mb,$('wsClose')); $('wsTpl').textContent='▦ '+L('قالب');
+    mb.addEventListener('click',()=>{ more.hidden=!more.hidden; });
+    document.addEventListener('pointerdown',e=>{ if(!more.hidden&&!e.target.closest('#wsMore,#wsMoreBtn,.ui-mdl')) more.hidden=true; },true);
+    more.addEventListener('click',e=>{ const b=e.target.closest('button.btn'); if(b&&!b.hasAttribute('aria-haspopup')) setTimeout(()=>{ more.hidden=true; },120); });
+    zb.addEventListener('click',()=>{ zi=(zi+1)%ZS.length; const v=ZS[zi]; $('wsPrev').style.setProperty('--wsz',v+'%'); $('wsPrev').classList.toggle('wsz',v>100); zb.textContent='🔍 '+numTxt(v)+'%'; setTimeout(()=>{ try{ wsPhOverlay(); wsIpPlace(); wsPopHighlight(); }catch(e){} },60); });
+    const dock=document.createElement('div'); dock.id='wsDock'; const tabsEl=$('wsTabs'); dock.appendChild($('wsAddRow')); dock.appendChild(tabsEl); tabsEl.insertBefore(zb,tabsEl.firstChild); wsEl.appendChild(dock);
+    const sync=()=>{ const h=Math.round(dock.getBoundingClientRect().height); wsEl.style.setProperty('--wsdock',(h+8)+'px'); };
+    try{ new ResizeObserver(sync).observe(dock); }catch(e){} sync();
+    const vv=window.visualViewport; if(vv){ const kb=()=>{ const off=Math.max(0,Math.round(window.innerHeight-(vv.height+vv.offsetTop))); wsEl.style.setProperty('--wskb',off+'px'); }; vv.addEventListener('resize',kb); vv.addEventListener('scroll',kb); kb(); }
+  }
+  function ask(){
+    if(asked||!isPh()) return; let blank=false; try{ blank=JSON.stringify(ws.items)===JSON.stringify(wsNew().items); }catch(e){}
+    if(!blank) return; asked=true;
+    uiModal((box,done)=>{ box.innerHTML='<p class="ui-mdl-t">'+L('ماذا تريد أن تنشئ؟')+'</p>'+[['exam','📝 '+L('ورقة اختبار'),1],['sheet','📄 '+L('ورقة عمل'),0],['blank','⬜ '+L('ورقة فارغة'),0]].map(o=>'<button type="button" class="btn'+(o[2]?' primary':'')+'" data-v="'+o[0]+'" style="display:block;width:100%;margin:6px 0;min-height:52px;font-size:17px">'+o[1]+'</button>').join(''); box.addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); if(b) done(b.dataset.v); }); }).then(v=>{
+      if(v==='exam'){ openWsTemplate(); }
+      else if(v==='blank'){ ['title','hR','hL','line1','line2','school','grade','date','teacher'].forEach(k=>{ ws[k]=''; }); ws.name=false; wsBuildForm(); wsRefresh(true); }
+    });
+  }
+  $('btnWs').addEventListener('click',()=>{ if(!isPh()) return; build(); setTimeout(ask,350); });
+  // one tap on a cell or a question line opens the writing box (a double tap is hard on a phone)
+  $('wsPrev').addEventListener('click',e=>{
+    if(!isPh()) return; const cv=e.target.closest&&e.target.closest('canvas'); if(!cv||!cv._cells||!cv._pw) return;
+    const r=cv.getBoundingClientRect(), x=(e.clientX-r.left)*cv._pw/r.width, y=(e.clientY-r.top)*cv._ph/r.height;
+    const hs=cv._cells.filter(c=>x>=c.x1&&x<=c.x2&&y>=c.y1&&y<=c.y2).sort((a,b)=>(a.x2-a.x1)*(a.y2-a.y1)-(b.x2-b.x1)*(b.y2-b.y1)); if(!hs.length) return;
+    const c=hs[0]; let real=null; try{ real=wsIpReal({i:c.i,k:c.k,r:c.r,c:c.c}); }catch(err){} if(!real) return;
+    e.stopPropagation(); clearTimeout(wsClickT); if(wsPopI!=null) wsPopClose(); wsIpOpen(c); },true);
+  // the placeholder says what to do on a phone
+  const ph=wsPhOverlay; wsPhOverlay=function(){ ph.apply(this,arguments); if(!isPh()) return; $('wsPrev').querySelectorAll('.ws-ph').forEach(d=>{ d.textContent=L('اضغط للكتابة'); }); };
+})();
 })();
 </script>
 <script src="hw/pen-v3.js?v=1"></script>
