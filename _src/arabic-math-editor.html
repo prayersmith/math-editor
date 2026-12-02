@@ -510,7 +510,8 @@ html[data-dev="phone"] .ws-prev canvas{width:100%}
 html[data-dev="phone"] .ws-fmtbar select,html[data-dev="phone"] .ws-fmtbar input,html[data-dev="phone"] .fm-tbl select{max-width:130px}
 /* floating selection bar */
 .phsel{display:none}
-html[data-dev="phone"].ph-hassel:not(.ph-set) .phsel{display:flex;order:3;flex:0 0 auto;gap:6px;padding:4px;align-items:stretch}
+html[data-dev="phone"] .phsel{display:none!important}
+.ph-cp{display:none}html[data-dev="phone"] .ph-cp:not([hidden]){display:block;position:absolute;z-index:6;transform:translateX(-50%);padding:6px 16px;min-height:0;font-size:15px;border-radius:18px;background:#222;color:#fff;border:0;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 html[data-dev="phone"] .phsel .btn{flex:1 1 0;min-width:0;min-height:44px;justify-content:center;padding:4px;font-size:14px}
 html[data-dev="phone"] .phsel .btn.danger{color:#b3261e;border-color:#e3a8a4}
 html[data-dev="phone"] .side,html[data-dev="phone"] .wrap>section{display:none}
@@ -681,6 +682,7 @@ html[data-dev="phone"].ph-set .phws,html[data-dev="phone"].ph-pal.ph-set .phws{d
       <div class="stage">
         <div class="paper" id="paper" aria-label="مساحة كتابة المعادلة"><div id="canvas" style="margin:0 auto"></div></div>
         <span class="mode" id="modeTag" hidden>وضع النص</span>
+        <button type="button" class="ph-cp" id="phCp" hidden>نسخ</button>
         <div class="ph-lnav" id="phLnav" hidden><button type="button" class="btn" id="phLnUp" aria-label="السطر السابق">▲</button><button type="button" class="btn" id="phLnDn" aria-label="السطر التالي">▼</button></div>
         <textarea id="kbd" aria-label="إدخال المعادلة" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
       </div>
@@ -1588,6 +1590,12 @@ function render(){
     if(t<paper.scrollTop) paper.scrollTop=Math.max(0,t); else if(bt>paper.scrollTop+paper.clientHeight) paper.scrollTop=bt-paper.clientHeight;
     r=svg.getBoundingClientRect();
     const ln=document.getElementById('phLnav'); if(ln) ln.hidden=doc.lines.length<2;
+    const cp=document.getElementById('phCp');   // a small «نسخ» bubble just above what is selected, instead of the old selection bar
+    if(cp){ let bx=null;
+      if(hasSel()){ if(sel.lines){ const l=L.lines[Math.min(sel.anc,sel.foc)]; bx={x:l.x+l.w/2,y:l.y-l.a}; } else { const a=sel.row._abs, rg=selRange(); let x0=Infinity,x1=-Infinity; for(let k=rg.a;k<=rg.b;k++){ x0=Math.min(x0,a.carets[k]); x1=Math.max(x1,a.carets[k]); } bx={x:(x0+x1)/2,y:a.y-a.a}; } }
+      cp.hidden=!bx;
+      if(bx){ const st=paper.parentElement.getBoundingClientRect(), W=st.width; cp.style.left=Math.max(40,Math.min(W-40,r.left-st.left+bx.x*z))+'px'; cp.style.top=Math.max(4,r.top-st.top+bx.y*z-44)+'px'; }
+    }
   }
   kbd.style.top=Math.max(0,Math.min(pr.height-4,r.top-pr.top+c.t*z))+'px'; kbd.style.insetInlineStart='auto'; kbd.style.left=Math.max(0,Math.min(pr.width-4,r.left-pr.left+c.x*z))+'px';
   $('btnUndo').disabled=!undoS.length; $('btnRedo').disabled=!redoS.length;
@@ -5574,6 +5582,7 @@ function initPhone(){
 
   // selection bar
   $('pscCopy').addEventListener('click',()=>doCopy(false));
+  { const cp=$('phCp'); if(cp){ cp.addEventListener('pointerdown',e=>e.preventDefault()); cp.addEventListener('click',()=>{ doCopy(false); focusEd(); }); } }
   $('pscCut').addEventListener('click',()=>doCopy(true));
   $('pscDel').addEventListener('click',()=>{ act(()=>{ deleteSel(); }); focusEd(); });
   $('pscOff').addEventListener('click',()=>{ sel=null; selMode=false; renderKeypad(); render(); focusEd(); });
