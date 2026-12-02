@@ -5249,6 +5249,15 @@ $('btnSave').addEventListener('click',()=>{
 /* ---------------- touch keypad (phones and tablets) ---------------- */
 const TOUCH=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches;
 let selMode=false, sysKb=false;
+/* iOS Safari: a plain blur()+focus() on the same field often keeps the keyboard hidden after inputmode changed from none to text. Focus a fresh temporary input inside the tap (opens the keyboard), then hand focus to the editor's field while the keyboard stays up. */
+function openSysKb(){
+  try{
+    const t=document.createElement('input'); t.type='text'; t.setAttribute('inputmode','text'); t.setAttribute('aria-hidden','true'); t.tabIndex=-1;
+    t.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px';
+    document.body.appendChild(t); t.focus({preventScroll:true});
+    setTimeout(()=>{ try{ kbd.setAttribute('inputmode','text'); kbd.focus({preventScroll:true}); }catch(e){} t.remove(); },80);
+  }catch(e){ kbd.focus({preventScroll:true}); }
+}
 const KEYS=[
   ['7'],['8'],['9'],['÷'],['('],[')'],
   ['4'],['5'],['6'],['×'],['س'],['ص'],
@@ -5467,7 +5476,7 @@ function initKeypad(){
     else if(k==='@back'){ onKey({key:'Tab',code:'',ctrlKey:false,metaKey:false,altKey:false,shiftKey:true,isComposing:false,preventDefault(){}}); }
     else if(k==='@del'){ onKey({key:'Delete',code:'',ctrlKey:false,metaKey:false,altKey:false,shiftKey:false,isComposing:false,preventDefault(){}}); }
     else if(k==='@sel'){ selMode=!selMode; renderKeypad(); }
-    else if(k==='@kb'){ sysKb=!sysKb; kbd.setAttribute('inputmode',sysKb?'text':'none'); H.classList.toggle('ph-kb',sysKb); kbd.blur(); if(sysKb) kbd.focus({preventScroll:true}); renderKeypad(); }
+    else if(k==='@kb'){ sysKb=!sysKb; kbd.setAttribute('inputmode',sysKb?'text':'none'); H.classList.toggle('ph-kb',sysKb); kbd.blur(); if(sysKb) openSysKb(); renderKeypad(); }
     else if(k==='@undo') undo();
     else if(k==='@more'){ kpPage=kpPage?0:1; renderKeypad(); }
     else if(k==='@dpad'){ /* handled on pointerdown */ }
@@ -5526,7 +5535,7 @@ function initPhone(){
   $('phToWs').addEventListener('click',()=>{ if(!linesHaveContent(targetLines())){ setStatus('اكتب معادلة أولًا.'); return; } $('btnToWs').click(); });
   $('phShare').addEventListener('click',()=>{ const b=$('btnShare'); if(b&&!b.hidden) b.click(); else $('btnCopy').click(); });
   $('phPal').addEventListener('click',()=>{ const on=!H.classList.contains('ph-pal'); H.classList.toggle('ph-pal',on); sysOff(); sysKb=false; $('phKb').setAttribute('aria-pressed','false'); $('phPalL').textContent=on?'أرقام':'رموز'; document.querySelector('#phPal b').textContent=on?'١٢٣':'∑'; if(!on) renderKeypad(); });
-  $('phKb').addEventListener('click',()=>{ sysKb=!sysKb; kbd.setAttribute('inputmode',sysKb?'text':'none'); $('phKb').setAttribute('aria-pressed',String(sysKb)); H.classList.toggle('ph-kb',sysKb); kbd.blur(); if(sysKb) kbd.focus({preventScroll:true}); renderKeypad(); });
+  $('phKb').addEventListener('click',()=>{ sysKb=!sysKb; kbd.setAttribute('inputmode',sysKb?'text':'none'); $('phKb').setAttribute('aria-pressed',String(sysKb)); H.classList.toggle('ph-kb',sysKb); kbd.blur(); if(sysKb) openSysKb(); renderKeypad(); });
   $('phSet').addEventListener('click',()=>{ const on=!H.classList.contains('ph-set'); sheet('ph-set',on); if(on) setMenu(false); $('phSet').setAttribute('aria-pressed',String(on)); $('phSetL').textContent=on?'رجوع':'إعدادات'; document.querySelector('#phSet b').textContent=on?'✕':'⚙'; if(!on){ render(); } });
   new MutationObserver(()=>{ place(); if(isPh()&&$('keypad').hidden){ $('keypad').hidden=false; initKeypadOnce(); } }).observe(H,{attributes:true,attributeFilter:['data-dev']});
   place();
