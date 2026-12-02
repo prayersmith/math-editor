@@ -521,6 +521,7 @@ html[data-dev="phone"] .status:empty{display:none}
 html[data-dev="phone"] .keypad{gap:6px}
 html[data-dev="phone"] .keypad{grid-auto-rows:clamp(30px,calc((var(--ph-h,100dvh) - 450px)/7),42px)}
 html[data-dev="phone"] .keypad button{height:auto;font-size:19px}
+.keypad button.kbig{font-size:32px!important;font-weight:700;line-height:1}.keypad button.kmid{font-size:27px!important}.keypad button.hl{padding-top:13px}.kp-lp button.kbig{font-size:32px;font-weight:700}.keypad .lg{font-size:10px}
 html[data-dev="phone"] .key{min-width:46px;height:46px}
 html[data-dev="phone"] #keypad,html[data-dev="phone"] #palPanel{max-height:47dvh}
 html[data-dev="phone"] .stage{min-height:84px}
@@ -5284,7 +5285,7 @@ const KP_SH={'7':['≤'],'8':['≥'],'9':['%'],'÷':[':'],'(':['['],')':['{'],
   '4':['<'],'5':['>'],'6':['≠'],'×':['⋅'],'س':['@fx:\\tld{س}'],'ص':['@fx:\\tld{ص}'],
   '1':['π'],'2':['∞'],'3':['°'],'−':['∓'],'.':['،'],'=':['≈'],
   '0':['|','|x|'],'+':['±'],'/':['@mixed','٢½'],'^':['@sq','س²'],'_':['@ssup','أ/د'],' ':['∴'],
-  '@Tab':['@back','السابق'],'@Backspace':['@del','⌦'],'@sqrt':['@cbrt','∛']};
+  '@Tab':['@back','السابق'],'@Backspace':['@del','⌦'],'@sqrt':['@cbrt','<span dir="ltr">³√</span>']};
 // third layer (alpha, shown as «رموز»): geometry, trigonometry, sets, logic, Greek — letters come from the phone keyboard
 const KP_AL={'7':['∠'],'8':['△'],'9':['⊥'],'÷':['∥'],'(':['≅'],')':['∼'],
   '4':['@fn:جا','جا'],'5':['@fn:جتا','جتا'],'6':['@fn:ظا','ظا'],'×':['@fn:لو','لو'],'س':['@fx:\\tld{ع}'],'ص':['@fx:\\tld{ش}'],
@@ -5352,13 +5353,15 @@ function lpSvg(t,h){   // fixed pixel size: a viewBox-only svg collapses to noth
 function kpLpLabel(v){
   if(v.startsWith('@sg:')) return lpSvg(iconSVG(()=>Object.assign(C('ـ','var'),{sg:v.slice(4)})),30);
   if(v.startsWith('@iv:')){ const a=KP_IV[+v.slice(4)]; try{ return lpSvg(iconSVG(()=>N.iv(a[0],a[1],a[2],a[3])),28); }catch(e){ return '[ ]'; } }
-  if(v==='@cbrt') return '∛'; if(v==='@lim') return state.dir==='ltr'?'lim':'نها';
+  if(v==='@cbrt') return '<span dir="ltr">³√</span>'; if(v==='@lim') return state.dir==='ltr'?'lim':'نها';
   if(v.startsWith('@fx:')){ try{ return lpSvg(iconSVG(null,false,parseFx(fxD(v.slice(4)))),30); }catch(e){ return v; } }
   if(v.startsWith('@fn:')) return v.slice(4);
   return disp(v,kindOf(v));
 }
 let kpMode='';   // '' | 'shift' | 'alpha' | 'alock'
 let kpPage=0;
+const KP_BIG=new Set(Array.from('،؛؟.٫·⋅∙•°′″‴:∶∷∴∵…‥⁄∕∣|‖')), KP_MID=new Set(Array.from('≈≊≒∼∽∓±−–=+⌦∖∘∗≔≜'));
+function kpFix(root){ root.querySelectorAll('button').forEach(b=>{ if(b.querySelector('svg,i')) return; const c=b.cloneNode(true); c.querySelectorAll('sup').forEach(x=>x.remove()); const t=c.textContent.trim(); if(!t) return; const a=Array.from(t); if(a.length<=3&&a.every(ch=>KP_BIG.has(ch))) b.classList.add('kbig'); else if(a.length===1&&!/[ء-ي٠-٩0-9A-Za-z]/.test(t)&&!b.classList.contains('fn')) b.classList.add('kmid'); if(b.querySelector('sup.lg')&&/[ء-ي]{2,}/.test(t)) b.classList.add('hl'); }); }
 function renderKeypad(){
   const el=$('keypad'); if(el.hidden) return;
   const ltr=state.dir==='ltr', lay=kpPage?'':kpMode, show=v=>{ let k=v; if(state.nums==='as'&&NA()&&/^[0-9]$/.test(k)) k=AR_DIG[k]; return disp(k,kindOf(k)); };
@@ -5383,6 +5386,7 @@ function renderKeypad(){
     const hasLp=!!kpAlts(k0,kpPage?'p'+(kpPage+1):lay==='shift'?'sh':lay?'al':'n',ltr);
     return `<button type="button" data-k="${k}" data-k0="${esc(k0)}" class="${((cls||'')+(hasLp?' lp':'')).trim()}" aria-pressed="${pressed}">${shown}${lg}</button>`;
   }).join('');
+  kpFix(el);
 }
 function phFontSheet(){
   const old=document.getElementById('phFontSh'); if(old){ old.remove(); return; }
@@ -5438,7 +5442,7 @@ function initKeyLong(){
     items=list; kpLpFired=true; try{ navigator.vibrate&&navigator.vibrate(20); }catch(err){}
     pop=document.createElement('div'); pop.className='kp-lp'; pop.setAttribute('role','menu');
     pop.innerHTML=list.map((v,i)=>`<button type="button" role="menuitem" data-i="${i}">${kpLpLabel(v)}</button>`).join('');
-    document.body.appendChild(pop);
+    document.body.appendChild(pop); kpFix(pop);
     pop.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); });
     pop.addEventListener('click',e=>{ const i=e.target.closest('button'); if(i) pick(items[+i.dataset.i],false); });
     const r=b.getBoundingClientRect(), pr=pop.getBoundingClientRect(), W=document.documentElement.clientWidth;
