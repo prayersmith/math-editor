@@ -5267,71 +5267,61 @@ const KEYS=[
   ['4'],['5'],['6'],['×'],['س'],['ص'],
   ['1'],['2'],['3'],['−'],['.'],['='],
   ['0'],['+'],['/','كسر','fn'],['^','أُس','fn'],['_','دليل','fn'],[' ','مسافة','fn'],
-  ['@sel','تحديد','fn'],['@Backspace','⌫','fn'],['@dpad','','fn dpad'],['@Enter','↵','fn'],['@Tab','التالي','fn'],
-  ['@more','رموز','fn'],['@shift','⇧','fn sft'],['@alpha','ألفا','fn alp'],['@sqrt','√','fn'],
+  ['≤'],['@Backspace','⌫','fn'],['@dpad','','fn dpad'],['@Enter','↵','fn'],['@Tab','التالي','fn'],
+  ['@more','رموز','fn'],['@lim','نها','fn'],['@big:∫','∫','fn'],['@sqrt','√','fn'],
   ['@szu','أ▲','fn szb'],['@szd','أ▼','fn szb'],['@fnt','خط','fn'],['@col','','fn col w2'],['،']
 ];
 const KEYS2=[
-  ['≅'],['∼'],['∝'],['∘'],['⇔'],['∀'],
-  ['∃'],['∧'],['∨'],['¬'],['∟'],['∞'],
-  ['أ'],['ط'],['ن'],['ح'],['⇒'],['π'],
-  ['∠'],['△'],['⊥'],['∥'],['@big:∑','∑','fn'],['@big:∫','∫','fn'],
-  ['@sel','تحديد','fn'],['@Backspace','⌫','fn'],['@dpad','','fn dpad'],['@Enter','↵','fn'],['@Tab','التالي','fn'],
-  ['@more','أساسية','fn'],['⋅'],['@alpha','ألفا','fn alp'],['@sqrt','√','fn'],
+  ['∪'],['∩'],['∈'],['∉'],['⊂'],['∅'],
+  ['أ'],['ط'],['ن'],['ح'],['π'],['θ'],
+  ['@fn:جا','جا','fn'],['@fn:جتا','جتا','fn'],['@fn:ظا','ظا','fn'],['@fn:لو','لو','fn'],['°'],['∴'],
+  ['∠'],['△'],['⊥'],['∥'],['⇒'],['∘'],
+  ['Δ'],['@Backspace','⌫','fn'],['@dpad','','fn dpad'],['@Enter','↵','fn'],['@Tab','التالي','fn'],
+  ['@more','أساسية','fn'],['!'],['@big:∑','∑','fn'],['%'],
   ['@szu','أ▲','fn szb'],['@szd','أ▼','fn szb'],['@fnt','خط','fn'],['@col','','fn col w2'],['،']
 ];
-// second layer (shift): the symbol a teacher reaches for most, on the key that already exists
-const KP_SH={'7':['≤'],'9':['%'],'÷':[':'],'(':['['],')':['{'],
-  'س':['@fx:\\tld{س}'],'ص':['@fx:\\tld{ص}'],
-  '2':['@fx:+∞'],'3':['°'],'−':['∓'],'.':['؛'],'=':['≈'],
-  '0':['|','|x|'],'+':['±'],'/':['@mixed','٢½'],'^':['@sq','س²'],'_':['@ssup','أ/د'],' ':['∴'],
-  '@Tab':['@back','السابق'],'@Backspace':['@del','⌦'],'@sqrt':['@cbrt','<span dir="ltr">³√</span>']};
-// third layer (alpha, shown as «رموز»): geometry, trigonometry, sets, logic, Greek — letters come from the phone keyboard
-const KP_AL={'7':['γ'],'8':['δ'],'9':['λ'],
-  '4':['@fn:جا','جا'],'5':['@fn:جتا','جتا'],'6':['@fn:ظا','ظا'],'×':['@fn:لو','لو'],'س':['@fx:\\tld{ع}'],'ص':['@fx:\\tld{ش}'],
-  '1':['μ'],'2':['σ'],'3':['ω'],'−':['∪'],
-  '/':['θ'],'^':['α'],'_':['β'],
-  '@sqrt':['@lim','نها']};
+// two pages only; the shift and alpha layers are gone (their places hold the limits and calculus groups)
+const KP_SH={}, KP_AL={};
 const KP_IV=[['[','[',false,false],['[','[',true,true],['[','[',false,true],['[','[',true,false],['(','[',false,false],['[','(',false,false]];
 // long press on a key: more symbols and letters on the same key, per layer (n: normal, sh: ⇧, al: ألفا/رموز, p2: second page)
 const FAM=b=>['@fx:'+b+'^{2}','@fx:'+b+'^{3}','@fx:\\r{'+b+'}','@fx:'+b+'_{+}','@fx:'+b+'_{−}'];   // a letter's family: square, cube, root, positive, negative
 const SGF=id=>'\\sg{'+id+'}';
 const KP_LP={
-  // every list is one family: the symbols that share a meaning with the key's own symbol; no symbol appears in two lists
-  n:{
-     '/':['@fx:\\f{\\dd ص}{\\dd س}','@fx:\\f{\\dd}{\\dd س}','@fx:\\f{\\dd^{2} ص}{\\dd س^{2}}','@fx:\\f{Δ ص}{Δ س}'],
+  // each long press = one family from the agreed groups; the key shows the most used symbol; no symbol in two places
+  n:{'+':['±','∓'],'×':['⋅'],'÷':[':'],'=':['≈'],'≤':['≥','<','>','≠'],
+     '(':['[','{','|','⟦','@iv:0','@iv:1','@iv:2'],')':[']','}','⟧','@iv:3','@iv:4','@iv:5'],
+     '@sqrt':['@cbrt','@fx:\\n{4}{س}','@fx:\\n{ن}{س}'],
      '^':['@fx:^{2}','@fx:^{3}','@fx:^{−1}','@fx:^{ن}','@fx:^{\\f{1}{2}}'],'_':['@fx:_{1}','@fx:_{2}','@fx:_{0}','@fx:_{ن}','@fx:_{+}','@fx:_{−}'],
-     '@sqrt':['@cbrt','@fx:\\n{4}{س}','@fx:\\n{ن}{س}'],'.':['…','!'],
-     '(':['[','{','@iv:0','@iv:1','@iv:2'],')':[']','}','@iv:3','@iv:4','@iv:5'],
-     'س':['س',...FAM('س'),'ش'],'ص':['ص',...FAM('ص'),'ض']},
-  sh:{'س':[...FAM('\\tld{س}')],'ص':[...FAM('\\tld{ص}')],'7':['≥','<','>','≠'],
-     '2':['@fx:−∞'],'3':['′','″'],'0':['|x|'],
-     '(':['⟦'],')':['⟧'],' ':['∵']},
-  al:{'4':['@fn:جا','@fx:\\fn{جا}^{−1}','@fx:\\fn{جا}^{2}','@fn:قتا','@fx:\\fn{قتا}^{2}','@fx:\\fn{جاه}','@sg:m2011'],
-     '5':['@fn:جتا','@fx:\\fn{جتا}^{−1}','@fx:\\fn{جتا}^{2}','@fn:قا','@fx:\\fn{قا}^{2}','@fx:\\fn{جتاه}','@sg:m2010'],
-     '6':['@fn:ظا','@fx:\\fn{ظا}^{−1}','@fx:\\fn{ظا}^{2}','@fn:ظتا','@fx:\\fn{ظتا}^{2}','@fx:\\fn{ظاه}','@sg:m2012'],
-     '×':['@fn:لو','@fn:ln','@fx:\\fn{لو}_{أ}','@fx:\\fn{لو}_{10}','@fx:\\fn{لو}_{2}','@fx:\\fn{لو}_{هـ}','@sg:m2013'],
-     '/':['φ'],'^':['ε'],'−':['∩','⊂','⊄','⊆','⊃','∈','∉','∅','∁','℘'],
-     '@sqrt':['@lim','@fx:\\lim{س → أ}','@fx:\\lim{س → ∞}','@fx:\\lim{س → 0}','@fx:\\lim{س → أ^{+}}','@fx:\\lim{س → أ^{-}}'],
-     'س':['@fx:\\tld{ع}','@sg:m1002','@sg:m1012'],'ص':['@fx:\\tld{ش}','@sg:m1013','@sg:m1015']},
+     '/':['@mixed','@ssup'],'،':['؛','…'],
+     'س':['@fx:\\tld{س}',...FAM('س'),...FAM('\\tld{س}'),'ش','ع','@fx:\\tld{ع}'],
+     'ص':['@fx:\\tld{ص}',...FAM('ص'),...FAM('\\tld{ص}'),'ض','@fx:\\tld{ش}'],
+     '@lim':['@fx:\\lim{س → أ}','@fx:\\lim{س → ∞}','@fx:\\lim{س → 0}','@fx:\\lim{س → أ^{+}}','@fx:\\lim{س → أ^{-}}','∞','@fx:+∞','@fx:−∞','@fx:∞ − ∞','@fx:\\f{∞}{∞}','@fx:0 ⋅ ∞','@fx:1^{∞}','@fx:∞^{0}'],
+     '@big:∫':['@fx:\\int{أ}{ب}','@fx:\\int{0}{∞}','@fx:\\f{\\dd ص}{\\dd س}','@fx:\\f{\\dd}{\\dd س}','@fx:\\f{\\dd^{2} ص}{\\dd س^{2}}','@fx:\\f{Δ ص}{Δ س}'],
+     '@Tab':['@back']},
   p2:{'أ':['@sg:m2601','@fx:'+SGF('m2601')+'^{2}','@fx:'+SGF('m2601')+'^{3}','@fx:\\r{'+SGF('m2601')+'}','@sg:m1005','ا','إ','آ'],
-
-     '∞':['@fx:∞ − ∞','@fx:\\f{∞}{∞}','@fx:0 ⋅ ∞','@fx:1^{∞}','@fx:∞^{0}'],
+     '∪':['∁','℘'],'⊂':['⊄','⊆','⊃'],
      'ط':['@sg:m2115','@fx:'+SGF('m2115')+'_{+}','@fx:'+SGF('m2115')+'^{*}'],
      'ن':['@sg:m2614','@fx:'+SGF('m2614')+'_{+}','@fx:'+SGF('m2614')+'_{−}'],
      'ح':['@sg:m211d','@fx:'+SGF('m211d')+'_{+}','@fx:'+SGF('m211d')+'_{−}','@fx:'+SGF('m211d')+'^{2}'],
-     '⇒':['⇐','→','←','↦'],'π':['Δ','Σ'],
-     '∠':['⌒'],
-     '@big:∑':['@fx:\\sum{ن = 1}{ك}','@fx:\\sum{ن = 1}{∞}','@fx:\\sum{ك = 0}{ن}'],
-     '@big:∫':['@fx:\\int{أ}{ب}','@fx:\\int{0}{∞}']}
+     'θ':['α','β','γ','δ','λ','μ','σ','ω','φ'],
+     '@fn:جا':['@fx:\\fn{جا}^{−1}','@fx:\\fn{جا}^{2}','@fn:قتا','@fx:\\fn{قتا}^{2}','@fx:\\fn{جاه}','@sg:m2011'],
+     '@fn:جتا':['@fx:\\fn{جتا}^{−1}','@fx:\\fn{جتا}^{2}','@fn:قا','@fx:\\fn{قا}^{2}','@fx:\\fn{جتاه}','@sg:m2010'],
+     '@fn:ظا':['@fx:\\fn{ظا}^{−1}','@fx:\\fn{ظا}^{2}','@fn:ظتا','@fx:\\fn{ظتا}^{2}','@fx:\\fn{ظاه}','@sg:m2012'],
+     '@fn:لو':['@fn:ln','@fx:\\fn{لو}_{أ}','@fx:\\fn{لو}_{10}','@fx:\\fn{لو}_{2}','@fx:\\fn{لو}_{هـ}','@sg:m2013'],
+     '∴':['∵'],'∠':['≅','∼','∟','⌒','′','″'],
+     '⇒':['⇐','⇔','∀','∃','∧','∨','¬'],'∘':['→','←','↦','∝'],
+     '@big:∑':['@fx:\\sum{ن = 1}{ك}','@fx:\\sum{ن = 1}{∞}','@fx:\\sum{ك = 0}{ن}']}
 };
 const KP_LTR2={'أ':['@fx:a^{2}','@fx:a^{3}','@fx:\\r{a}','@fx:a_{1}','@fx:a_{n}'],
   'ط':['@fx:ℕ_{+}','@fx:ℕ^{*}','ℤ'],'ن':['@fx:ℚ_{+}','@fx:ℚ_{−}'],'ح':['@fx:ℝ_{+}','@fx:ℝ_{−}','@fx:ℝ^{2}','ℂ'],
-  '@big:∑':['@fx:\\sum{n = 1}{k}','@fx:\\sum{n = 1}{∞}','@fx:\\sum{k = 0}{n}'],
-  '@big:∫':['@fx:\\int{a}{b}','@fx:\\int{0}{∞}']};
-const KP_LTRAL={'×':['@fn:log','@fn:ln','@fx:\\fn{log}_{a}','@fx:\\fn{log}_{10}','@fx:\\fn{log}_{2}','@fx:\\fn{log}_{e}'],
-  '@sqrt':['@lim','@fx:\\liml{x → a}','@fx:\\liml{x → ∞}','@fx:\\liml{x → 0}','@fx:\\liml{x → a^{+}}','@fx:\\liml{x → a^{-}}']};
-const KP_LTR={'^':['@fx:^{2}','@fx:^{3}','@fx:^{−1}','@fx:^{n}','@fx:^{\\f{1}{2}}'],'_':['@fx:_{1}','@fx:_{2}','@fx:_{0}','@fx:_{n}','@fx:_{+}','@fx:_{−}'],'@sqrt':['@cbrt','@fx:\\n{4}{x}','@fx:\\n{n}{x}'],'.':['…','!'],'/':['@fx:\\f{d y}{d x}','@fx:\\f{d}{d x}','@fx:\\f{d^{2} y}{d x^{2}}','@fx:\\f{Δ y}{Δ x}'],'س':['@fx:x^{2}','@fx:x^{3}','@fx:\\r{x}','X'],'ص':['@fx:y^{2}','@fx:y^{3}','@fx:\\r{y}','Y']};
+  '@fn:لو':['@fn:ln','@fx:\\fn{log}_{a}','@fx:\\fn{log}_{10}','@fx:\\fn{log}_{2}','@fx:\\fn{log}_{e}'],
+  '@big:∑':['@fx:\\sum{n = 1}{k}','@fx:\\sum{n = 1}{∞}','@fx:\\sum{k = 0}{n}']};
+const KP_LTRAL={};
+const KP_LTR={'^':['@fx:^{2}','@fx:^{3}','@fx:^{−1}','@fx:^{n}','@fx:^{\\f{1}{2}}'],'_':['@fx:_{1}','@fx:_{2}','@fx:_{0}','@fx:_{n}','@fx:_{+}','@fx:_{−}'],'@sqrt':['@cbrt','@fx:\\n{4}{x}','@fx:\\n{n}{x}'],
+  '/':['@mixed','@ssup'],'،':[';','…'],
+  'س':['@fx:x^{2}','@fx:x^{3}','@fx:\\r{x}','@fx:x_{+}','@fx:x_{−}','X'],'ص':['@fx:y^{2}','@fx:y^{3}','@fx:\\r{y}','@fx:y_{+}','@fx:y_{−}','Y'],
+  '@lim':['@fx:\\liml{x → a}','@fx:\\liml{x → ∞}','@fx:\\liml{x → 0}','@fx:\\liml{x → a^{+}}','@fx:\\liml{x → a^{-}}','∞','@fx:+∞','@fx:−∞','@fx:∞ − ∞','@fx:\\f{∞}{∞}','@fx:0 ⋅ ∞','@fx:1^{∞}','@fx:∞^{0}'],
+  '@big:∫':['@fx:\\int{a}{b}','@fx:\\int{0}{∞}','@fx:\\f{d y}{d x}','@fx:\\f{d}{d x}','@fx:\\f{d^{2} y}{d x^{2}}','@fx:\\f{Δ y}{Δ x}']};
 let kpLpFired=false;
 function kpLayer(){ return kpPage?'p'+(kpPage+1):kpMode==='shift'?'sh':(kpMode==='alpha'||kpMode==='alock')?'al':'n'; }
 function kpAlts(k0,layer,ltr){
@@ -5350,6 +5340,7 @@ function lpSvg(t,h){   // fixed pixel size: a viewBox-only svg collapses to noth
 function kpLpLabel(v){
   if(v.startsWith('@sg:')) return lpSvg(iconSVG(()=>Object.assign(C('ـ','var'),{sg:v.slice(4)})),30);
   if(v.startsWith('@iv:')){ const a=KP_IV[+v.slice(4)]; try{ return lpSvg(iconSVG(()=>N.iv(a[0],a[1],a[2],a[3])),28); }catch(e){ return '[ ]'; } }
+  const SPL={'@mixed':'٢½','@ssup':'أ/د','@back':state.dir==='ltr'?'Prev':'السابق','@del':'⌦'}; if(SPL[v]) return state.dir==='ltr'?SPL[v].replace('٢','2').replace('أ/د','a/b'):SPL[v];
   if(v==='@cbrt') return '<span dir="ltr">³√</span>'; if(v==='@lim') return state.dir==='ltr'?'lim':'نها';
   if(v.startsWith('@fx:')){ try{ return lpSvg(iconSVG(null,false,parseFx(fxD(v.slice(4)))),30); }catch(e){ return v; } }
   if(v.startsWith('@fn:')) return v.slice(4);
@@ -5365,6 +5356,7 @@ function renderKeypad(){
   el.className=(el.className||'').replace(/\bkp-(shift|alpha)\b/g,'').trim()+(lay==='shift'?' kp-shift':lay?' kp-alpha':'');
   el.innerHTML=([KEYS,KEYS2][kpPage]).map(([k0,label,cls])=>{
     let k=ltr?({'س':'x','ص':'y','أ':'a','ط':'ℕ','ن':'ℚ','ح':'ℝ','،':','}[k0]||k0):k0, lg='';
+    if(ltr&&k0.startsWith('@fn:')){ k=ltrM(k0); label=LT_FN[label]||label; } if(ltr&&k0==='@lim') label='lim';
     let sh=KP_SH[k0], al=KP_AL[k0]; if(ltr){ const lat=t=>t&&String(t).replace(/^السابق$/,'Prev').replace(/[٠-٩]/g,d=>AR_DIG.indexOf(d)).replace(/س/g,'x').replace(/ص/g,'y').replace(/أ/g,'a').replace(/د/g,'b').replace(/،/g,','); if(sh) sh=[lat(sh[0]),lat(sh[1])].filter(x=>x!=null); if(al) al=[lat(al[0]),lat(al[1])].filter(x=>x!=null); if(sh&&sh[0].startsWith('@fx:')) sh=null; if(al&&al[0].startsWith('@fx:')) al=null; }
     const fxl=v=>{ try{ return iconSVG(null,false,parseFx(v.slice(4))); }catch(e){ return v; } };
     if(!kpPage&&!lay&&k0==='@Backspace') lg+='<sup class="lg b">مطوّلًا: مسح</sup>';
@@ -9099,10 +9091,10 @@ try{
   var STEPS = [
     { t: 'جولة نسخة الجوال', p: 'في دقيقة تعرف أين كل شيء. اضغط «التالي» للمتابعة، أو «تخطّي» وأعدها متى شئت من ☰ القائمة ← «جولة الجوال».' },
     { sel: ['.stage'], t: 'ورقة الكتابة', p: 'تظهر معادلتك هنا. المس موضعًا لوضع المؤشر فيه، واضغط مطوّلًا ثم اسحب لتحديد جزء منها.' },
-    { sel: ['#keypad'], t: 'لوحة المفاتيح', p: 'الأرقام والعمليات والحرفان س وص. على كل مفتاح رموز صغيرة في زواياه، تظهر بالضغط على ⇧ أو ألفا.' },
-    { sel: ['#keypad [data-k="@shift"]'], t: '⇧ الطبقة الثانية', p: 'اضغطه فتتحول المفاتيح إلى رموزها العليا الصغيرة: المقارنات ≥ ≤ > < ≠ والنسبة % والأقواس [ ] { } وπ و∞ والدرجة °.' },
-    { sel: ['#keypad [data-k="@alpha"]'], t: 'ألفا: الطبقة الثالثة', p: 'تفتح رموز الهندسة (∠ △ ⊥ ∥ ≅ ∼) والمثلثات (جا جتا ظا) واللوغاريتم لو والمجموعات (∪ ∩ ∅ ⊃) والمنطق (⇐ ⇔) والحروف اليونانية.' },
-    { sel: ['#keypad [data-k="@more"]'], t: 'أخرى: الصفحة الثانية', p: 'تنقلك إلى صفحة مفاتيح ثانية فيها رموز إضافية ومجموعات الأعداد.' },
+    { sel: ['#keypad'], t: 'لوحة المفاتيح', p: 'الأرقام والعمليات والحرفان س وص. ما تحتاجه كثيرًا ظاهر على المفاتيح، وأقاربه تحت الضغطة الطويلة.' },
+    { sel: ['#keypad [data-k="≤"]'], t: 'المقارنة', p: 'مفتاح ≤ يعطي بالضغطة الطويلة ≥ < > ≠.' },
+    { sel: ['#keypad [data-k="@lim"]', '#keypad [data-k="@big:∫"]'], t: 'النهايات والتفاضل والتكامل', p: '«نها» تحمل صور النهايات واللانهاية، و«∫» تحمل التكامل المحدد والمشتقات.' },
+    { sel: ['#keypad [data-k="@more"]'], t: 'رموز: الصفحة الثانية', p: 'فيها المجموعات ومجموعات الأعداد والمثلثات واللوغاريتم والهندسة والمنطق والحروف اليونانية.' },
     { sel: ['#keypad [data-k="/"]', '#keypad [data-k="^"]', '#keypad [data-k="_"]', '#keypad [data-k="@sqrt"]'], t: 'كسر وأُسس ودليل وجذر', p: 'اضغط «كسر» لبسط ومقام، و«أُسس» لرفع الرقم إلى قوة، و«دليل» لرقم سفلي، و√ للجذر. ثم اكتب داخل الخانة التي تظهر.' },
     { sel: ['#keypad button.lp'], t: 'ضغطة طويلة: رموز وحروف أكثر', p: 'المفاتيح التي في زاويتها نقطة صغيرة تحمل رموزًا وحروفًا أخرى. اضغط عليها مطوّلًا فتظهر قائمة صغيرة، ثم اختر منها، أو اسحب إصبعك إلى الرمز وارفعه.' },
     { sel: ['#keypad [data-k="@dpad"]'], t: 'السهم الأوسط', p: 'تنقّل به بين أجزاء المعادلة: يمينًا ويسارًا، وصعودًا ونزولًا بين البسط والمقام والأس.' },
