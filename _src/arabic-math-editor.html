@@ -5364,7 +5364,9 @@ function phFontSheet(){
   const d=document.createElement('div'); d.id='phFontSh'; d.className='ph-fsh';
   d.innerHTML='<div class="ph-fsh-h">اختر الخط <button type="button" class="btn" data-x>✕</button></div><div class="ph-fsh-l"></div>';
   const l=d.querySelector('.ph-fsh-l');
-  [...sel.options].forEach(o=>{ if(!o.value&&!o.textContent.trim()) return; const b=document.createElement('button'); b.type='button'; b.className='btn'+(o.selected?' on':''); b.textContent=o.textContent; b.style.fontFamily='"'+o.textContent+'", inherit'; b.addEventListener('click',()=>{ sel.value=o.value; sel.dispatchEvent(new Event('change',{bubbles:true})); d.remove(); focusEd(); }); l.appendChild(b); });
+  const opts=[...sel.options].filter(o=>o.value||o.textContent.trim()), top=['sys:Mathar','sys:KacstBook','sys:Al-Quran'+'AlKareem'], rank=o=>{ const i=top.indexOf(o.value); return i<0?99:i; };
+  const seenV=new Set(); const ord=opts.map((o,i)=>[o,i]).sort((a,b)=>rank(a[0])-rank(b[0])||a[1]-b[1]).map(x=>x[0]).filter(o=>{ if(seenV.has(o.value)) return false; seenV.add(o.value); return true; });
+  ord.forEach(o=>{ const b=document.createElement('button'); b.type='button'; b.className='btn'+(o.selected?' on':''); b.textContent=o.textContent; const fam=/^(sys|usr):/.test(o.value)?o.value.replace(/^(sys|usr):/,''):o.textContent; b.style.fontFamily='"'+fam+'", sans-serif'; b.addEventListener('click',()=>{ sel.value=o.value; sel.dispatchEvent(new Event('change',{bubbles:true})); d.remove(); focusEd(); }); l.appendChild(b); });
   d.querySelector('[data-x]').addEventListener('click',()=>d.remove());
   document.body.appendChild(d);
 }
@@ -5465,7 +5467,7 @@ function initKeypad(){
     else if(k==='@back'){ onKey({key:'Tab',code:'',ctrlKey:false,metaKey:false,altKey:false,shiftKey:true,isComposing:false,preventDefault(){}}); }
     else if(k==='@del'){ onKey({key:'Delete',code:'',ctrlKey:false,metaKey:false,altKey:false,shiftKey:false,isComposing:false,preventDefault(){}}); }
     else if(k==='@sel'){ selMode=!selMode; renderKeypad(); }
-    else if(k==='@kb'){ sysKb=!sysKb; kbd.setAttribute('inputmode',sysKb?'text':'none'); kbd.blur(); renderKeypad(); }
+    else if(k==='@kb'){ sysKb=!sysKb; kbd.setAttribute('inputmode',sysKb?'text':'none'); H.classList.toggle('ph-kb',sysKb); kbd.blur(); if(sysKb) kbd.focus({preventScroll:true}); renderKeypad(); }
     else if(k==='@undo') undo();
     else if(k==='@more'){ kpPage=kpPage?0:1; renderKeypad(); }
     else if(k==='@dpad'){ /* handled on pointerdown */ }
