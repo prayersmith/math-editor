@@ -578,6 +578,7 @@ html[data-dev="phone"] .ver{display:none}
 .keypad .sz i{position:absolute;left:0;right:0;text-align:center;font-style:normal;font-size:15px;line-height:1;pointer-events:none}
 .keypad .sz i.su{top:7px}.keypad .sz i.sd{bottom:7px;font-size:12px}
 .keypad .sz::after{content:"";position:absolute;left:8px;right:8px;top:50%;border-top:1px solid var(--line)}
+html[data-dev="phone"] .keypad .sz i{top:50%!important;bottom:auto!important;transform:translateY(-50%);width:50%;font-size:13px!important;letter-spacing:-1px}html[data-dev="phone"] .keypad .sz i.su{right:0;left:auto}html[data-dev="phone"] .keypad .sz i.sd{left:0;right:auto}html[data-dev="phone"] .keypad .sz::after{left:50%;right:auto;top:6px;bottom:6px;border-top:0;border-left:1px solid var(--line)}
 .fmpop.ph{z-index:60;width:min(330px,94vw);grid-template-columns:repeat(4,1fr)}.fmpop.ph button{min-height:46px}
 .ph-fsh{position:fixed;left:0;right:0;bottom:0;max-height:62dvh;z-index:60;background:var(--panel);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;padding:10px}
 .ph-fsh-h{display:flex;justify-content:space-between;align-items:center;font-weight:700;padding:2px 4px 8px}
@@ -5269,7 +5270,7 @@ const KEYS=[
   ['0'],['+'],['/','كسر','fn'],['^','أُس','fn'],['_','دليل','fn'],[' ','مسافة','fn'],
   ['≤'],['@Backspace','⌫','fn'],['@dpad','','fn dpad'],['@Enter','↵','fn'],['@Tab','التالي','fn'],
   ['@more','رموز','fn'],['@lim','نها','fn'],['@fx:\\f{\\dd ص}{\\dd س}'],['@sqrt','√','fn'],
-  ['@szu','أ▲','fn szb'],['@szd','أ▼','fn szb'],['@fnt','خط','fn'],['@col','','fn col w2'],['@big:∫','∫','fn']
+  ['@sz','','fn sz'],['@fnt','خط','fn w2'],['@col','','fn col w2'],['@big:∫','∫','fn']
 ];
 const KEYS2=[
   ['∪'],['∩'],['∈'],['∉'],['⊂'],['∅'],
@@ -5278,7 +5279,7 @@ const KEYS2=[
   ['∠'],['△'],['⊥'],['∥'],['⇒'],['∘'],
   ['Δ'],['@Backspace','⌫','fn'],['@dpad','','fn dpad'],['@Enter','↵','fn'],['@Tab','التالي','fn'],
   ['@more','أساسية','fn'],['!'],['@big:∑','∑','fn'],['%'],
-  ['@szu','أ▲','fn szb'],['@szd','أ▼','fn szb'],['@fnt','خط','fn'],['@col','','fn col w2'],['∵']
+  ['@sz','','fn sz'],['@fnt','خط','fn w2'],['@col','','fn col w2'],['∵']
 ];
 // two pages only; the shift and alpha layers are gone (their places hold the limits and calculus groups)
 const KP_SH={}, KP_AL={};
@@ -5492,7 +5493,7 @@ function initKeypad(){
     else if(k==='@undo') undo();
     else if(k==='@more'){ kpPage=kpPage?0:1; renderKeypad(); }
     else if(k==='@dpad'){ /* handled on pointerdown */ }
-    else if(k==='@sz'){ const r=b.getBoundingClientRect(), up=(e.clientY||r.top)<r.top+r.height/2; $(up?'fmGrow':'fmShrink').click(); }
+    else if(k==='@sz'){ const r=b.getBoundingClientRect(), up=document.documentElement.getAttribute('data-dev')==='phone'?(e.clientX||r.right)>r.left+r.width/2:(e.clientY||r.top)<r.top+r.height/2; $(up?'fmGrow':'fmShrink').click(); }
     else if(k==='@szu'){ $('fmGrow').click(); }
     else if(k==='@szd'){ $('fmShrink').click(); }
     else if(k==='@col'){ $('fmC').click(); }
@@ -9102,7 +9103,7 @@ try{
     { sel: ['#keypad [data-k="@dpad"]'], t: 'السهم الأوسط', p: 'تنقّل به بين أجزاء المعادلة: يمينًا ويسارًا، وصعودًا ونزولًا بين البسط والمقام والأس.' },
     { sel: ['#keypad [data-k="@Backspace"]'], t: 'الحذف', p: 'ضغطة قصيرة تحذف خطوة واحدة. والضغط المطوّل يمسح الشاشة كلها.' },
     { sel: ['#keypad [data-k="@sel"]'], t: 'تحديد', p: 'يمكّنك من تحديد جزء من المعادلة لتغيير لونه أو حجمه أو حذفه.' },
-    { sel: ['#keypad [data-k="@szu"]', '#keypad [data-k="@szd"]', '#keypad [data-k="@col"]', '#keypad [data-k="@fnt"]'], t: 'الحجم واللون والخط', p: '«أ▲» و«أ▼» يكبّران الخط ويصغّرانه، والزر الملوّن يغيّر اللون، و«خط» يختار نوعه، للمحدَّد أو لما تكتبه بعده.' },
+    { sel: ['#keypad [data-k="@sz"]', '#keypad [data-k="@col"]', '#keypad [data-k="@fnt"]'], t: 'الحجم واللون والخط', p: '«أ▲» و«أ▼» يكبّران الخط ويصغّرانه، والزر الملوّن يغيّر اللون، و«خط» يختار نوعه، للمحدَّد أو لما تكتبه بعده.' },
     { sel: ['#phUndo', '#phRedo'], t: 'تراجع وإعادة', p: 'تراجع عن آخر خطوة، أو أعدها.' },
     { sel: ['#phPal'], t: 'رموز: اللوحة الكاملة', p: 'تفتح القوالب والرموز والحروف والدوال والمثلثات والهندسة والتفاضل والتكامل وغيرها. يتحول الزر إلى «أرقام» للعودة إلى لوحة المفاتيح.' },
     { sel: ['#phKb'], t: 'مفاتيح هاتفك', p: 'تُظهر لوحة مفاتيح الهاتف نفسها لكتابة النص العادي بالعربية أو الإنجليزية. اضغطه ثانية للعودة.' },
