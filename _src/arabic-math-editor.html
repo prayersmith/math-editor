@@ -5351,7 +5351,7 @@ function kpLpLabel(v){
   if(v.startsWith('@sg:')) return lpSvg(iconSVG(()=>Object.assign(C('ـ','var'),{sg:v.slice(4)})),30);
   if(v.startsWith('@iv:')){ const a=KP_IV[+v.slice(4)]; try{ return lpSvg(iconSVG(()=>N.iv(a[0],a[1],a[2],a[3])),28); }catch(e){ return '[ ]'; } }
   const SPL={'@mixed':'٢½','@ssup':'أ/د','@back':state.dir==='ltr'?'Prev':'السابق','@del':'⌦'}; if(SPL[v]) return state.dir==='ltr'?SPL[v].replace('٢','2').replace('أ/د','a/b'):SPL[v];
-  if(v==='@cbrt') return '<span dir="ltr">³√</span>'; if(v==='@lim') return state.dir==='ltr'?'lim':'نها';
+  if(v==='@cbrt'){ try{ return lpSvg(iconSVG(null,false,parseFx(fxD(state.dir==='ltr'?'\\n{3}{x}':'\\n{3}{س}'))),30); }catch(e){ return '∛'; } } if(v==='@lim') return state.dir==='ltr'?'lim':'نها';
   if(v.startsWith('@fx:')){ try{ return lpSvg(iconSVG(null,false,parseFx(fxD(v.slice(4)))),30); }catch(e){ return v; } }
   if(v.startsWith('@fn:')) return v.slice(4);
   return disp(v,kindOf(v));
@@ -5493,7 +5493,7 @@ function initKeypad(){
     else if(k.startsWith('@big:')){ act(()=>{ placeNode(N.big(k.slice(5))); }); }
     else if(k==='@lim'){ act(()=>{ placeNode(N.lim('نها')); }); }
     else if(k==='@ssup'){ act(()=>{ placeNode(N.ssup()); }); }
-    else if(k==='@cbrt'){ act(()=>{ const sl=hasSel(), n=N.root(); n.c[0]=R(C('3')); placeNode(n); if(!sl) cur={row:n.c[1],i:0}; }); }
+    else if(k==='@cbrt'){ act(()=>{ const sl=hasSel(), n=N.root(); n.c[0]=R(C(NA()?AR_DIG[3]:'3')); placeNode(n); if(!sl) cur={row:n.c[1],i:0}; }); }
     else if(k==='@back'){ onKey({key:'Tab',code:'',ctrlKey:false,metaKey:false,altKey:false,shiftKey:true,isComposing:false,preventDefault(){}}); }
     else if(k==='@del'){ onKey({key:'Delete',code:'',ctrlKey:false,metaKey:false,altKey:false,shiftKey:false,isComposing:false,preventDefault(){}}); }
     else if(k==='@sel'){ selMode=!selMode; renderKeypad(); }
