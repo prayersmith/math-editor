@@ -5341,16 +5341,16 @@ function openSysKb(){
   }catch(e){ kbd.focus({preventScroll:true}); }
 }
 const KEYS=[
-  ['@szu','<span class="aa">A<i>+</i></span>','fn'],['@szd','<span class="aa sm">A<i>−</i></span>','fn'],['@col','','fn col'],['@fnt','خط','fn'],['@Tab','التالي','fn'],['@Backspace','⌫','fn'],
+  ['@Backspace','⌫','fn'],['@szu','<span class="aa">A<i>+</i></span>','fn'],['@szd','<span class="aa sm">A<i>−</i></span>','fn'],['@col','','fn col'],['@fnt','خط','fn'],['@Tab','التالي','fn'],
   ['7'],['8'],['9'],['÷'],['('],[')'],
   ['4'],['5'],['6'],['×'],['س'],['ص'],
   ['1'],['2'],['3'],['−'],['.'],['='],
   ['0'],['+'],['/','كسر','fn'],['^','أُس','fn'],['_','دليل','fn'],[' ','مسافة','fn'],
-  ['≤'],['أ'],['@dpad','','fn dpad'],['@Enter','↵','fn'],['@big:∫','∫','fn'],
+  ['ن'],['أ'],['@dpad','','fn dpad'],['@Enter','↵','fn'],['@big:∫','∫','fn'],
   ['@more','رموز','fn'],['@lim','نها','fn'],['@fx:\\f{\\dd ص}{\\dd س}'],['@sqrt','√','fn']
 ];
 const KEYS2=[
-  ['@szu','<span class="aa">A<i>+</i></span>','fn'],['@szd','<span class="aa sm">A<i>−</i></span>','fn'],['@col','','fn col'],['@fnt','خط','fn'],['@Tab','التالي','fn'],['@Backspace','⌫','fn'],
+  ['@Backspace','⌫','fn'],['@szu','<span class="aa">A<i>+</i></span>','fn'],['@szd','<span class="aa sm">A<i>−</i></span>','fn'],['@col','','fn col'],['@fnt','خط','fn'],['@Tab','التالي','fn'],
   ['∪'],['∩'],['∈'],['∉'],['⊂'],['∅'],
   ['ب'],['ط'],['ن'],['ح'],['π'],['θ'],
   ['@fn:جا','جا','fn'],['@fn:جتا','جتا','fn'],['@fn:ظا','ظا','fn'],['@fn:لو','لو','fn'],['°'],['∴'],
@@ -5366,7 +5366,7 @@ const FAM=b=>['@fx:'+b+'^{2}','@fx:'+b+'^{3}','@fx:\\r{'+b+'}','@fx:'+b+'_{+}','
 const SGF=id=>'\\sg{'+id+'}';
 const KP_LP={
   // each long press = one family from the agreed groups; the key shows the most used symbol; no symbol in two places
-  n:{'+':['±','∓'],'×':['⋅'],'÷':[':','%'],'=':['≈'],'≤':['≥','<','>','≠'],
+  n:{'+':['±','∓'],'×':['⋅'],'÷':[':','%'],'=':['≈','≤','≥','<','>','≠'],'ن':['@sg:m2614','@fx:'+SGF('m2614')+'_{+}','@fx:'+SGF('m2614')+'_{−}','@sg:42','@sg:43','@sg:54','@sg:m1014'],'≤':['≥','<','>','≠'],
      '(':['[','{','|','⟦','@iv:0','@iv:1','@iv:2'],')':[']','}','⟧','@iv:3','@iv:4','@iv:5'],
      '@sqrt':['@cbrt','@fx:\\n{4}{س}','@fx:\\n{ن}{س}'],
      '^':['@fx:^{2}','@fx:^{3}','@fx:^{−1}','@fx:^{ن}','@fx:^{\\f{1}{2}}'],'_':['@fx:_{1}','@fx:_{2}','@fx:_{0}','@fx:_{ن}','@fx:_{+}','@fx:_{−}'],
@@ -5589,6 +5589,7 @@ function initKeypad(){
       const key=k.slice(1), move=key.startsWith('Arrow');
       onKey({key,code:'',ctrlKey:false,metaKey:false,altKey:false,shiftKey:selMode&&move,isComposing:false,preventDefault(){}});
     }
+    else if(k==='/'||k==='^'||k==='_'){ act(()=>{ const tm=state.textMode; state.textMode=false; try{ typeChar(k); } finally{ state.textMode=tm; } }); }
     else act(()=>{ typeChar(k); });
     focusEd();
   });
