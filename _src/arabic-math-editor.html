@@ -1851,6 +1851,16 @@ function del(){
   if(nodeEmpty(p)){ act(()=>{ const pr=p._pr, k=idxOf(p); pr.items.splice(k,1); cur={row:pr,i:k}; }); return; }
   moveNext(); render();
 }
+async function askMatrix(){
+  const v=await uiModal((box,done)=>{ box.innerHTML=`<p class="ui-mdl-t">${L('مصفوفة بأبعاد تختارها')}</p>
+    <div class="mx-row"><label>${L('الشكل')} <select id="mxK"><option value="[">${L('مصفوفة [ ]')}</option><option value="(">${L('مصفوفة ( )')}</option><option value="|">${L('محدد | |')}</option><option value="{">${L('جملة معادلات {')}</option></select></label></div>
+    <div class="mx-row"><label>${L('عدد الصفوف')} <input type="number" id="mxR" min="1" max="10" value="3" class="ui-mdl-in" style="width:72px"></label> <label>${L('عدد الأعمدة')} <input type="number" id="mxC" min="1" max="10" value="3" class="ui-mdl-in" style="width:72px"></label></div>
+    <div class="ui-mdl-r"><button type="button" class="btn" data-v="0">${L('إلغاء')}</button><button type="button" class="btn primary" data-v="1">${L('أدرج')}</button></div>`;
+    const K=box.querySelector('#mxK'), C0=box.querySelector('#mxC'), sync=()=>{ if(K.value==='{'){ C0.value=1; C0.disabled=true; } else C0.disabled=false; }; K.addEventListener('change',sync);
+    const go=()=>done({k:K.value,r:Math.max(1,Math.min(10,+box.querySelector('#mxR').value||1)),c:Math.max(1,Math.min(10,+C0.value||1))});
+    box.addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); if(b) b.dataset.v==='1'?go():done(null); });
+    box.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); go(); } }); });
+  if(!v) return; act(()=>placeNode(v.k==='{'?N.par('{',false,R(N.mat(v.r,1,'s'))):N.par(v.k,true,R(N.mat(v.r,v.c))))); focusEd(); }
 function newline(){
   act(()=>{ if(hasSel()) deleteSel(); let r=cur.row, i=cur.i; while(r._p){ i=idxOf(r._p)+1; r=r._p._pr; }
     const lastc=r.items[i-1]; const carry=(lastc&&lastc.t==='ch'&&lastc.fm)?Object.assign({},lastc.fm):(state.pend||null); const tail=r.items.splice(i); const nl=R(...tail); if(r.mf) nl.mf=r.mf; doc.lines.splice(r._line+1,0,nl); cur={row:nl,i:0}; if(!tail.length&&carry){ state.pend=carry; fmPos={row:cur.row,i:0}; } });
@@ -3900,6 +3910,7 @@ const TABS = [
     {tip:'فترة ( ]', node:()=>N.iv('(','[',false,false)},
     {tip:'فترة [ )', node:()=>N.iv('[','(',false,false)},
     'sep',
+    {tip:'مصفوفة بأبعاد…', mdim:true},
     {tip:'مصفوفة ٢×٢', node:()=>N.par('[',true,R(N.mat(2,2)))},
     {tip:'مصفوفة ٣×٣', node:()=>N.par('[',true,R(N.mat(3,3)))},
     {tip:'مصفوفة ٢×١', node:()=>N.par('[',true,R(N.mat(2,1)))},
@@ -4142,6 +4153,7 @@ function renderPal(){
     if(it.logb) return `<button type="button" class="key wide" data-i="${i}" title="${it.tip}" aria-label="${it.tip}">${iconSVG(null,false,[N.fn(it.logb),N.sub(),box()])}</button>`;
     if(it.fx) return `<button type="button" class="key fcard" data-i="${i}" title="${it.name}"><span class="fprev">${iconSVG(null,false,parseFx(it.fx),0.4)}</span><span class="fname">${it.name}</span></button>`;
     if(it==='sep') return '<span class="sep" aria-hidden="true"></span>';
+    if(it.mdim) return `<button type="button" class="key wide" data-i="${i}" title="${it.tip}" aria-label="${it.tip}">▦ ${it.tip}</button>`;
     if(it.node) return `<button type="button" class="key" data-i="${i}" title="${it.tip}" aria-label="${it.tip}">${iconSVG(it.node,it.base)}</button>`;
     if(it.fn) return `<button type="button" class="key wide" data-i="${i}" title="${it.tip||it.fn}">${iconSVG(()=>N.fn(it.fn))}</button>`;
     if(it.sg) return `<button type="button" class="key" data-i="${i}" title="${esc(it.tip||'')}">${iconSVG(()=>Object.assign(C('ـ','var'),{sg:it.sg}))}</button>`;
@@ -4188,7 +4200,7 @@ async function addMyKeyFromEditor(t){
   if(addMyRow(t,JSON.parse(ser(row)))){ renderPal(); setStatus(L('أُضيف الزر إلى النافذة'),true); }
 }
 function qtNode(it){ const d=figDefault(it.qt[0]); return {t:'fig',kind:it.qt[0],p:Object.assign({},d.p||d,it.qt[1]||{})}; }
-function itemRow(it){ it=V(it); if(!it||it==='sep'||it.dlg||it.qt) return null;
+function itemRow(it){ it=V(it); if(!it||it==='sep'||it.dlg||it.qt||it.mdim) return null;
   let items;
   if(it.node) items=[it.node()]; else if(it.fx) items=parseFx(it.fx); else if(it.logb) items=[N.fn(it.logb),N.sub()]; else if(it.fn) items=[N.fn(it.fn)]; else if(it.sg) items=[Object.assign(C('ـ','var'),{sg:it.sg})]; else if(it.ch) items=[it.mg?Object.assign(C(it.ch,it.k),{mg:1}):C(it.ch,it.k)];
   return items?JSON.parse(ser(R(...items))):null; }
@@ -4219,6 +4231,7 @@ $('pal').addEventListener('click',e=>{
   if(b.dataset.m!=null){ const r=myRow(tab,+b.dataset.m); if(!r) return; act(()=>{ if(hasSel()) deleteSel(); cur.row.items.splice(cur.i,0,...r.items); cur={row:cur.row,i:cur.i+r.items.length}; }); focusEd(); return; }
   const it=V(TABS.find(t=>t.id===tab).items[+b.dataset.i]);
   if(it.qt){ const nd=qtNode(it); act(()=>{ if(hasSel()) deleteSel(); ins(nd); }); focusEd(); setStatus(L('أُدرج القالب. انقر عليه مرتين لتكتب الأسئلة أو تغيّر عدد الصفوف، ثم انسخه إلى Word ليصير جدولًا تكتب فيه.')); return; }
+  if(it.mdim){ askMatrix(); return; }
   if(it.dlg){ const tid=it.dlg[0]==='shape'?'sh-'+it.dlg[1]:it.dlg[0]==='freq'||it.dlg[0]==='bars'||it.dlg[0]==='lines'||it.dlg[0]==='pie'||it.dlg[0]==='box'||it.dlg[0]==='stem'||it.dlg[0]==='sdtab'||it.dlg[0]==='ctab'||it.dlg[0]==='corr'||it.dlg[0]==='reg'||it.dlg[0]==='ftab'?'st-'+it.dlg.join('-'):it.dlg[0]; const t=typeof toolById==='function'&&toolById(tid); if(t){ const r=recentIds().filter(x=>x!==tid); r.unshift(tid); store(RECENT_KEY,JSON.stringify(r.slice(0,8))); } openFigDialog(it.dlg[0],null,it.dlg[1]); return; }
   act(()=>{
     if(it.node) placeNode(it.node());
@@ -4774,6 +4787,7 @@ const TOOLS=(()=>{
   add('frac','كسر',ALG,()=>act(()=>placeNode(N.frac())),'كسور بسط مقام');
   add('ldiv','القسمة المطولة',ALG,()=>act(()=>placeNode(N.ldiv())),'قسمه طويله');
   add('sdiv','القسمة التركيبية',ALG,()=>act(()=>placeNode(N.sdiv())),'قسمه تركيبيه');
+  add('matn','مصفوفة بأبعاد…',ALG,()=>askMatrix(),'مصفوفه محدد ابعاد صفوف اعمدة جمله معادلات');
   add('mat','مصفوفة ٢×٢',ALG,()=>act(()=>placeNode(N.par('[',true,R(N.mat(2,2))))),'مصفوفات');
   add('sys','نظام معادلتين',ALG,()=>act(()=>placeNode(N.par('{',false,R(N.mat(2,1,'s'))))),'معادلتين انظمه');
   add('t-seq','المتتابعات والمجموعات',ALG,()=>showTab('seq'),'مجموعه متتابعه');
@@ -4870,7 +4884,8 @@ async function mlSaveEq(name,folder){ if(!hasContent()){ setStatus('اكتب م�
   const data={j:ser(doc),st:stNow()}; await mlPut({id:mlId(),kind:mlIsFig(data)?'fig':'eq',name,folder:folder||'',t:Date.now(),data}); return true; }
 async function mlSaveWs(name,folder){ await mlPut({id:mlId(),kind:'ws',name,folder:folder||'',t:Date.now(),data:JSON.parse(JSON.stringify(ws)),thumb:mlWsThumb()}); }
 function mlOpenEq(d){ act(()=>{ doc=JSON.parse(d.j); Object.assign(state,d.st||{}); link(); const l=doc.lines[doc.lines.length-1]; cur={row:l,i:l.items.length}; }); syncAll(); renderPal(); }
-function mlInsertEq(d){ const src=JSON.parse(d.j).lines; act(()=>{ const first=src[0]?src[0].items:[]; cur.row.items.splice(cur.i,0,...first); cur.i+=first.length;
+function mlInsertEq(d){ const src=JSON.parse(d.j).lines; { let r0=cur.row; while(r0._p) r0=r0._p._pr; if(r0.items.length&&cur.row===r0&&cur.i===r0.items.length) newline(); }   // a second saved equation starts on its own line
+  act(()=>{ const first=src[0]?src[0].items:[]; cur.row.items.splice(cur.i,0,...first); cur.i+=first.length;
   src.slice(1).forEach(r=>doc.lines.push(r)); sel=null; link(); }); }
 const ML_KIND={eq:'معادلة',fig:'رسم',ws:'ورقة عمل'};
 (function(){
@@ -4972,6 +4987,7 @@ const MENUS=[
     ['شكل هندسي…',()=>openFigDialog('shape',null,'tri')],
     '-',
     ['كسر',tpl(N.frac)],['جذر تربيعي',tpl(N.sqrt)],['قسمة مطولة',tpl(N.ldiv)],
+    ['مصفوفة بأبعاد…',()=>askMatrix()],
     ['مصفوفة ٢×٢',tpl(()=>N.par('[',true,R(N.mat(2,2))))],
     ['نظام معادلتين',tpl(()=>N.par('{',false,R(N.mat(2,1,'s'))))],
     '-',
@@ -6544,13 +6560,13 @@ $('wsForm').addEventListener('click',e=>{ if(e.target.closest('[data-paneclose]'
 $('wsPrev').addEventListener('mousedown',()=>{ if(wsPaneOpen) wsPaneSet(''); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&wsPaneOpen&&!$('ws').hidden) wsPaneSet(''); });
 const wsAddBar=document.createElement('div'); wsAddBar.className='ws-addbar'; wsAddBar.id='wsAddBar';
-wsAddBar.innerHTML=`<label class="ws-lines"><b>${L('نوع البند:')}</b> <select id="wsAddSel" aria-label="${L('أضف بندًا إلى الورقة')}"><option value="">+ ${L('اختر لتضيف…')}</option>${WS_ADD_BAR.map(([k,n])=>`<option value="${k}">${L(n)}</option>`).join('')}</select></label>`+`<button type="button" class="btn sm primary" data-wadd="__eq">✎ ${L('معادلة من المحرر')}</button><button type="button" class="btn sm" id="wsFbBtn" data-wadd="__fb" title="${L('ارسم مربع نص حر في أي مكان من الصفحة، واكتب فيه نصًا أو معادلة')}">▭ ${L('مربع نص حر')}</button><span class="fd-note ws-addhint">${L('انقر أي بند في الصفحة لتكتب فيه مباشرة.')}</span>`;
+wsAddBar.innerHTML=`<button type="button" class="btn sm primary" id="wsLibBtn">📚 ${L('معادلاتي')}</button><button type="button" class="btn sm" id="wsKindBtn">＋ ${L('إضافة بند…')}</button>`+`<button type="button" class="btn sm primary" data-wadd="__eq">✎ ${L('معادلة من المحرر')}</button><button type="button" class="btn sm" id="wsFbBtn" data-wadd="__fb" title="${L('ارسم مربع نص حر في أي مكان من الصفحة، واكتب فيه نصًا أو معادلة')}">▭ ${L('مربع نص حر')}</button><span class="fd-note ws-addhint">${L('انقر أي بند في الصفحة لتكتب فيه مباشرة.')}</span>`;
 function wsAddKind(k){ const at=wsPopI!=null?wsPopI+1:ws.items.length;
   if(k==='__eq'){ wsEqEdit(wsPopI); return; }
   if(k==='__fb'){ wsFbStartDraw(); return; }
   if(k==='img'){ wsImgTarget=-1; wsImgInsertAt=at; $('wsImgIn').click(); return; }
   ws.items.splice(at,0,WS_BLANK[k]()); wsPopI=null; wsBuildForm(); wsRefresh(true); if(k!=='break') wsPopOpen(at,true); else wsStatus(L('أُضيف فاصل صفحة.'),true); }
-wsAddBar.addEventListener('click',e=>{ const b=e.target.closest('[data-wadd]'); if(b) wsAddKind(b.dataset.wadd); });
+wsAddBar.addEventListener('click',e=>{ if(e.target.closest('#wsKindBtn')){ wsInsMenu(null,0,0,0); return; } if(e.target.closest('#wsLibBtn')){ if(document.documentElement.getAttribute('data-dev')==='phone'&&window.wsPickLib) window.wsPickLib(); else $('wsMyLib').click(); return; } const b=e.target.closest('[data-wadd]'); if(b) wsAddKind(b.dataset.wadd); });
 wsAddBar.addEventListener('change',e=>{ if(e.target.id==='wsAddSel'){ const k=e.target.value; e.target.value=''; if(k) wsAddKind(k); } });
 let wsImgInsertAt=null;
 // ---- a ruler over the page, as in Word: drag the grey edges for the page margins, and the triangle for the selected item's indent ----
@@ -7892,15 +7908,15 @@ function wsInsAt(cv,y){   // where in the list a new item goes, and how much emp
   const hd=(cv._hits||[]).filter(h=>h.i==null||h.i<0).reduce((m,h)=>Math.max(m,h.y1),cv._mt||0);
   return {at,gap:Math.max(0,y-Math.max(hd,0)-14)};
 }
-function wsInsMenu(cv,cx,cy,y){ wsInsClose(); const r=cv.getBoundingClientRect(), k=r.width/cv._pw, px=(cx-r.left)/k, py=y, pos=wsInsAt(cv,y);
+function wsInsMenu(cv,cx,cy,y){ wsInsClose(); const r=cv?cv.getBoundingClientRect():null, k=cv?r.width/cv._pw:1, px=cv?(cx-r.left)/k:0, py=y, pos=cv?wsInsAt(cv,y):{at:wsPopI!=null?wsPopI+1:ws.items.length,gap:0};
   wsIns={cv,px,py,...pos}; const m=document.createElement('div'); m.id='wsInsMenu'; m.className='panel ws-insmenu';
   const kinds=WS_ADD_BAR.filter(([k])=>k!=='box'&&k!=='break');
-  m.innerHTML=`<div class="ws-insmenu-h"><span>${L('أضف هنا:')}</span><button type="button" data-x="1" aria-label="×">✕</button></div>`+kinds.map(([k,n])=>`<button type="button" class="btn sm" data-ins="${k}">+ ${L(n)}</button>`).join('')+`<button type="button" class="btn sm primary" data-ins="__fb">▭ ${L('مربع نص حر هنا')}</button>`;
+  m.innerHTML=`<div class="ws-insmenu-h"><span>${L(cv?'أضف هنا:':'أضف بندًا:')}</span><button type="button" data-x="1" aria-label="×">✕</button></div>`+kinds.map(([k,n])=>`<button type="button" class="btn sm" data-ins="${k}">+ ${L(n)}</button>`).join('')+(cv?`<button type="button" class="btn sm primary" data-ins="__fb">▭ ${L('مربع نص حر هنا')}</button>`:'');
   document.body.appendChild(m);
-  const mk=$('wsInsMark')||(()=>{ const d=document.createElement('div'); d.id='wsInsMark'; d.className='ws-insmark'; $('wsPrev').appendChild(d); return d; })();
-  Object.assign(mk.style,{left:(cv.offsetLeft+cv._ml*k)+'px',width:((cv._pw-cv._ml-cv._mr)*k)+'px',top:(cv.offsetTop+py*k)+'px'}); mk.hidden=false;
+  if(cv){ const mk=$('wsInsMark')||(()=>{ const d=document.createElement('div'); d.id='wsInsMark'; d.className='ws-insmark'; $('wsPrev').appendChild(d); return d; })();
+    Object.assign(mk.style,{left:(cv.offsetLeft+cv._ml*k)+'px',width:((cv._pw-cv._ml-cv._mr)*k)+'px',top:(cv.offsetTop+py*k)+'px'}); mk.hidden=false; }
   m.addEventListener('click',e=>{ if(e.target.closest('[data-x]')){ wsInsClose(); return; } const b=e.target.closest('[data-ins]'); if(!b) return; const k2=b.dataset.ins, I=wsIns; wsInsClose(); if(!I) return;
-    if(k2==='__fb'){ const L0=wsFbList(), w=260, h=90, pw=I.cv._pw; L0.push({p:wsFbPageOf(I.cv),x:Math.round(Math.max(4,Math.min(pw-w-4,I.px-(uiLang==='en'?0:w)))),y:Math.round(Math.max(4,I.py)),w,h,text:'',fs:wsSz(ws.fsize)||18,fr:'single',al:''}); wsFbSel=L0.length-1; wsRefresh(true); setTimeout(()=>wsFbOpen(wsFbSel),120); return; }
+    if(k2==='__fb'&&I.cv){ const L0=wsFbList(), w=260, h=90, pw=I.cv._pw; L0.push({p:wsFbPageOf(I.cv),x:Math.round(Math.max(4,Math.min(pw-w-4,I.px-(uiLang==='en'?0:w)))),y:Math.round(Math.max(4,I.py)),w,h,text:'',fs:wsSz(ws.fsize)||18,fr:'single',al:''}); wsFbSel=L0.length-1; wsRefresh(true); setTimeout(()=>wsFbOpen(wsFbSel),120); return; }
     if(k2==='img'){ wsImgTarget=-1; wsImgInsertAt=I.at; $('wsImgIn').click(); return; }
     const it=WS_BLANK[k2](); if(I.gap>8) it.gap=String(Math.round(I.gap/37.795*2)/2); ws.items.splice(I.at,0,it); wsPopI=null; wsBuildForm(); wsRefresh(true); wsPopOpen(I.at,true); });
 }
