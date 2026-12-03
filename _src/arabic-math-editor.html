@@ -4817,6 +4817,7 @@ const TOOLS=(()=>{
   [['pb','العمود المنصّف لقطعة مستقيمة','عمود منصف قطعه فرجار انشاء'],['ab','تنصيف زاوية','منصف زاويه فرجار انشاء'],['pp','عمود من نقطة خارج مستقيم','عمودي نقطه فرجار انشاء'],['tri','رسم مثلث بمعلومية أضلاعه','انشاء مثلث ثلاثه اضلاع فرجار'],['prot','المنقلة','منقله قياس زاويه درجات']].forEach(c=>dlg('cons-'+c[0],'cons',c[0],c[1],GEO,c[2]));
   dlg('bar','bar',null,'المخطط الشريطي',ALG,'حل معادلات نموذج شريطي ابتدائي');
   dlg('nline','nline',null,'خط الأعداد',ALG,'خط اعداد');
+  add('latex','نسخ كنص LaTeX',TOOL,()=>doCopyLatex(false),'لاتكس latex نسخ صيغة نص');
   add('frac','كسر',ALG,()=>act(()=>placeNode(N.frac())),'كسور بسط مقام');
   add('ldiv','القسمة المطولة',ALG,()=>act(()=>placeNode(N.ldiv())),'قسمه طويله');
   add('sdiv','القسمة التركيبية',ALG,()=>act(()=>placeNode(N.sdiv())),'قسمه تركيبيه');
@@ -5007,6 +5008,7 @@ const MENUS=[
     ['مكتبتي…',()=>openMyLib()],
     '-',
     ['نسخ كصورة',()=>doCopy(false,'image')],['نسخ كجدول يُعبّأ في Word',()=>doCopy(false,'table')],
+    ['نسخ كنص LaTeX',()=>doCopyLatex(false)],['نسخ LaTeX بين $$',()=>doCopyLatex(true)],
     ['تنزيل PNG',()=>$('btnDl').click(),()=>!$('btnDl').hidden],
     ['مشاركة الصورة',()=>$('btnShare').click(),()=>!$('btnShare').hidden],
     ['نسخ رابط التعديل',()=>$('btnLink').click(),()=>!$('btnLink').hidden]]],
@@ -5211,6 +5213,103 @@ function speakNode(n){
   }
 }
 function speakLines(lines){ let t=(lines||[]).map(speakRow).filter(Boolean).join('. ').replace(/\s+/g,' ').trim(); if(/[٠-٩]|[۰-۹]/.test(t)) t=t.replace(/[٠-٩]/g,d=>AR_DIG.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); return t?('معادلة: '+t):'معادلة'; }
+
+/* ---------- LaTeX: the equation as plain LaTeX text (copy only; Arabic letters become \text{}) ---------- */
+const LX_SYM={'+':'+','−':'-','-':'-','×':'\\times ','÷':'\\div ','±':'\\pm ','∓':'\\mp ','=':'=','≠':'\\neq ','≈':'\\approx ','≡':'\\equiv ','<':'<','>':'>','≤':'\\le ','≥':'\\ge ','∝':'\\propto ','→':'\\to ','←':'\\leftarrow ','↔':'\\leftrightarrow ','⇒':'\\Rightarrow ','⇐':'\\Leftarrow ','⇔':'\\Leftrightarrow ','⟹':'\\Longrightarrow ','⟸':'\\Longleftarrow ','↦':'\\mapsto ','↑':'\\uparrow ','↓':'\\downarrow ','∈':'\\in ','∉':'\\notin ','∋':'\\ni ','⊂':'\\subset ','⊃':'\\supset ','⊆':'\\subseteq ','⊇':'\\supseteq ','⊄':'\\not\\subset ','⊅':'\\not\\supset ','∪':'\\cup ','∩':'\\cap ','∴':'\\therefore ','∵':'\\because ','∥':'\\parallel ','⊥':'\\perp ','≅':'\\cong ','∼':'\\sim ','≃':'\\simeq ','≪':'\\ll ','≫':'\\gg ','≢':'\\not\\equiv ','∧':'\\wedge ','∨':'\\vee ','∄':'\\nexists ','∞':'\\infty ','∂':'\\partial ','∇':'\\nabla ','°':'^{\\circ}','′':"'",'″':"''",'…':'\\ldots ','⋯':'\\cdots ','∅':'\\varnothing ','∀':'\\forall ','∃':'\\exists ','∠':'\\angle ','△':'\\triangle ','·':'\\cdot ','⋅':'\\cdot ','∘':'\\circ ','%':'\\%','#':'\\#','&':'\\&','$':'\\$','_':'\\_','{':'\\{','}':'\\}','،':',','؛':';','؟':'?','ℝ':'\\mathbb{R}','ℕ':'\\mathbb{N}','ℤ':'\\mathbb{Z}','ℚ':'\\mathbb{Q}','ℂ':'\\mathbb{C}','‖':'\\|'};
+const LX_GR={'α':'alpha','β':'beta','γ':'gamma','δ':'delta','ε':'epsilon','ζ':'zeta','η':'eta','θ':'theta','ι':'iota','κ':'kappa','λ':'lambda','μ':'mu','ν':'nu','ξ':'xi','π':'pi','ρ':'rho','σ':'sigma','τ':'tau','υ':'upsilon','φ':'phi','χ':'chi','ψ':'psi','ω':'omega','Γ':'Gamma','Δ':'Delta','Θ':'Theta','Λ':'Lambda','Ξ':'Xi','Π':'Pi','Σ':'Sigma','Υ':'Upsilon','Φ':'Phi','Ψ':'Psi','Ω':'Omega'};
+const LX_FN={'جا':'\\sin ','جتا':'\\cos ','ظا':'\\tan ','ظتا':'\\cot ','قا':'\\sec ','قتا':'\\csc ','لو':'\\log ','نها':'\\lim ','sin':'\\sin ','cos':'\\cos ','tan':'\\tan ','cot':'\\cot ','sec':'\\sec ','csc':'\\csc ','log':'\\log ','ln':'\\ln ','lim':'\\lim ','exp':'\\exp ','max':'\\max ','min':'\\min ','sinh':'\\sinh ','cosh':'\\cosh ','tanh':'\\tanh '};
+const LX_BIG={'∫':'\\int','∮':'\\oint','∬':'\\iint','∭':'\\iiint','∑':'\\sum','∏':'\\prod','⋃':'\\bigcup','⋂':'\\bigcap','⋁':'\\bigvee','⋀':'\\bigwedge'};
+const LX_OPEN={'(':'(','[':'[','{':'\\{','|':'|','‖':'\\|','⌊':'\\lfloor ','⌈':'\\lceil ','⟨':'\\langle '};
+const LX_CLOSE={'(':')','[':']','{':'\\}','|':'|','‖':'\\|','⌊':'\\rfloor ','⌈':'\\rceil ','⟨':'\\rangle '};
+let lxSkipped=0;
+function lxRow(r){
+  const out=[]; let ar=null;
+  const flush=()=>{ if(ar!==null){ out.push('\\text{'+ar+'}'); ar=null; } };
+  for(const n of ((r&&r.items)||[])){
+    if(n.t==='ch' && n.k!=='sg' && !n.sg && /^[\u0621-\u064A\u0640\u0671-\u06D3]+$/.test(n.v)){ ar=(ar||'')+n.v; continue; }
+    if(n.t==='ch' && n.k==='sp' && ar!==null){ ar+=' '; continue; }
+    flush();
+    const x=lxNode(n,out);
+    if(x!==null && x!=='') out.push(x);
+  }
+  flush();
+  return out.join('').replace(/\\text\{([^}]*?) \}/g,'\\text{$1}\\ ');
+}
+function lxNode(n,out){
+  if(!n) return '';
+  const R=i=>lxRow(n.c&&n.c[i]), G=i=>{ const t=R(i); return t===''?'{}':'{'+t+'}'; };
+  const opt=(cmd,i)=>{ const t=R(i); return t?(cmd+'{'+t+'}'):''; };
+  switch(n.t){
+    case 'ch': {
+      if(n.k==='sp'){ return out.length&&out[out.length-1]!=='\\ '?'\\ ':''; }
+      let v=n.v;
+      if(n.k==='num'||/^[٠-٩۰-۹٫]$/.test(v)){ const i=AR_DIG.indexOf(v), j='۰۱۲۳۴۵۶۷۸۹'.indexOf(v); return v==='٫'?'.':i>=0?String(i):j>=0?String(j):v; }
+      if(LX_SYM[v]!==undefined) return LX_SYM[v];
+      if(LX_GR[v]) return '\\'+LX_GR[v]+' ';
+      if(/^[\u0621-\u064A\u0640\u0671-\u06D3]+$/.test(v)) return '\\text{'+v+'}';
+      return v;
+    }
+    case 'fn': return LX_FN[n.v]||('\\operatorname{'+(/[\u0621-\u064A]/.test(n.v)?'':'')+n.v+'}');
+    case 'frac': return '\\frac'+G(0)+G(1);
+    case 'sqrt': return '\\sqrt'+G(0);
+    case 'root': { const i=R(0); return '\\sqrt'+(i?'['+i+']':'')+G(1); }
+    case 'sup': return (out.length?'':'{}')+'^'+G(0);
+    case 'sub': return (out.length?'':'{}')+'_'+G(0);
+    case 'ssup': return (out.length?'':'{}')+'^'+G(0)+'_'+G(1);
+    case 'par': {
+      const o=n.o||'(', oc=n.oc||o;
+      const L_=n.ro?(LX_CLOSE[o]||')'):(LX_OPEN[o]||o), R_=n.cl===false?'.':(n.rc?(LX_OPEN[oc]||oc):(LX_CLOSE[oc]||oc));
+      return '\\left'+L_+R(0)+'\\right'+R_;
+    }
+    case 'big': { const c=LX_BIG[n.v]||n.v; return c+(R(0)?'_'+G(0):'')+(R(1)?'^'+G(1):''); }
+    case 'mint': {
+      if(n.c.length===1) return (n.k===3?'\\iiint':'\\iint')+(R(0)?'_'+G(0):'');
+      let s=''; for(let i=0;i+1<n.c.length;i+=2) s+='\\int'+(R(i)?'_'+G(i):'')+(R(i+1)?'^'+G(i+1):'')+' '; return s;
+    }
+    case 'lim': return (LX_FN[n.v]||('\\operatorname{'+n.v+'}'))+(R(0)?'_'+G(0):'');
+    case 'mat': { const rows=[]; for(let i=0;i<n.r;i++){ const cs=[]; for(let j=0;j<n.cols;j++) cs.push(R(i*n.cols+j)); rows.push(cs.join(' & ')); } return '\\begin{matrix}'+rows.join(' \\\\ ')+'\\end{matrix}'; }
+    case 'acc': {
+      const v=n.v, t=R(0);
+      if(v==='bar') return '\\overline{'+t+'}';
+      if(v==='arrow') return '\\overrightarrow{'+t+'}';
+      if(v==='dot') return '\\dot{'+t+'}';
+      if(v==='ddot') return '\\ddot{'+t+'}';
+      if(v==='tdot') return '\\dddot{'+t+'}';
+      if(v==='tilde') return '\\tilde{'+t+'}';
+      if(v==='cancel') return '\\cancel{'+t+'}';
+      if(v==='bcancel') return '\\bcancel{'+t+'}';
+      if(v==='xcancel') return '\\xcancel{'+t+'}';
+      return '{'+t+'}';
+    }
+    case 'arr': {
+      const up=R(0), dn=R(1), a=n.v;
+      if(a==='⇌') return '\\rightleftharpoons'+(up||dn?'^{'+up+'}_{'+dn+'}':'');
+      const cmd=a==='←'?'\\xleftarrow':a==='↔'?'\\xleftrightarrow':a==='⇒'?'\\xRightarrow':'\\xrightarrow';
+      return cmd+(dn?'['+dn+']':'')+'{'+up+'}';
+    }
+    case 'brace': return n.pos==='u'?'\\underbrace{'+R(0)+'}'+(R(1)?'_{'+R(1)+'}':''):'\\overbrace{'+R(0)+'}'+(R(1)?'^{'+R(1)+'}':'');
+    case 'boxed': return '\\boxed{'+R(0)+'}';
+    case 'fact': return '{'+R(0)+'}!';
+    default: lxSkipped++; return '\\text{['+(n.t==='fig'?'شكل':n.t==='ldiv'?'قسمة مطولة':n.t==='varith'?'عملية رأسية':'عنصر')+']}';
+  }
+}
+function toLatex(lines){
+  lxSkipped=0;
+  const rows=(lines||[]).map(lxRow).filter(t=>t.trim());
+  if(!rows.length) return '';
+  return rows.length>1?'\\begin{aligned}\n'+rows.join(' \\\\\n')+'\n\\end{aligned}':rows[0];
+}
+async function copyText(t){
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ await navigator.clipboard.writeText(t); return true; } }catch(e){}
+  try{ const ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); const ok=document.execCommand('copy'); ta.remove(); return ok; }catch(e){ return false; }
+}
+async function doCopyLatex(wrap){
+  const lines=targetLines();
+  if(!linesHaveContent(lines)){ setStatus(hasSel()?'الجزء المحدد فارغ.':'اكتب معادلة أولًا.'); return; }
+  let t=toLatex(lines); if(wrap) t='$$ '+t+' $$';
+  const ok=await copyText(t);
+  setStatus(ok?('نُسخت المعادلة بصيغة LaTeX'+(lxSkipped?' (مع '+lxSkipped+' عنصر لا يُحوَّل: شكل أو قسمة).':'.')):'تعذّر النسخ.',ok);
+}
 const payload=lines=>JSON.stringify({j:ser({lines}),s:[state.dir,state.nums,state.align,state.lnum,state.fontAr||'',state.fontEn||'',state.mathAlef||'on']});
 async function encodeLines(lines){
   const u8=new TextEncoder().encode(payload(lines));
