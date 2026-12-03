@@ -514,6 +514,8 @@ html[data-dev="phone"] #ws{padding-bottom:var(--wsdock,104px)}
 html[data-dev="phone"] #ws .ws-top{flex:0 0 auto;min-height:50px;align-items:center;flex-wrap:nowrap;overflow:visible}
 html[data-dev="phone"] #ws .ws-top{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;gap:6px}
 html[data-dev="phone"] #ws .ws-top::-webkit-scrollbar{display:none}
+html[data-dev="phone"] #ws .ws-top .ws-imp-menu{position:fixed;top:66px;inset-inline:8px;max-height:64vh;overflow:auto;z-index:90;min-width:0;margin:0;box-shadow:0 8px 28px rgba(0,0,0,.3)}
+html[data-dev="phone"] #ws .ws-top #wsLibTop{display:none}
 html[data-dev="phone"] #ws .ws-top>.btn{flex:0 0 auto;white-space:nowrap}
 html[data-dev="phone"] #ws .ws-top #wsClose{order:-3!important;position:sticky;inset-inline-start:0;z-index:2;background:var(--accent,#0f6b57);color:#fff;border-color:var(--accent,#0f6b57);font-weight:700}
 html[data-dev="phone"] #ws.ws-sel .ws-pop{display:none}
@@ -8715,6 +8717,7 @@ document.addEventListener('click',e=>{ if(wsIp&&e.target.closest('#wsFmtBar butt
 [['الأسطر المحددة فقط','Selected lines only'],['السطر المحدد فقط','Selected line only'],['وزّع الأسطر بالترتيب','Spread the lines in order'],['يُدرج السطر الذي عليه المؤشر (أو الأسطر المعلَّمة) فقط، في هذه العبارة','Places only the cursor line (or the marked lines) here'],['كل سطر في المحرر يذهب إلى العبارة التي تليها بالترتيب، وبدائل أ ب جـ د تتوزع في أماكنها','Each editor line goes to the next statement in order; choices A B C D fill their places'],['تكتب معادلة تُدرج داخل النص في المكان الذي كان فيه المؤشر.','You are writing an equation that goes into the text at the cursor.'],['أدرجها في النص','Insert into the text'],['معادلة من المحرر','Equation from the editor'],['تم','Done'],['اكتب هنا','Type here'],['أُضيف صف جديد إلى الجدول.','A new row was added to the table.'],['حُذف الصف.','The row was deleted.']].forEach(([a,b])=>{ if(!EN[a]) EN[a]=b; });
 
 // ---- «📁 الملف» menu: saved sheets, save as, my library and import in one place ----
+(function(){ const top0=document.querySelector('#ws .ws-top'); if(top0&&!$('wsLibTop')){ const lb=document.createElement('button'); lb.type='button'; lb.className='btn primary'; lb.id='wsLibTop'; lb.textContent='📚 '+L('معادلاتي'); lb.addEventListener('click',()=>$('wsMyLib').click()); top0.insertBefore(lb,$('wsUndo')||top0.firstChild); } })();
 (function(){ const top=document.querySelector('#ws .ws-top'), lib=$('wsLib'), imp=$('wsImpMenu'); if(!top||!lib||!imp) return;
   const wrap=document.createElement('span'); wrap.className='ws-imp';
   wrap.innerHTML='<button type="button" class="btn" id="wsFileBtn" aria-haspopup="true" aria-expanded="false">'+L('📁 الملف')+' ▾</button><span class="panel ws-imp-menu ws-file-menu" id="wsFileMenu" hidden><label class="ws-file-lbl">'+L('أوراقي المحفوظة')+'</label><span class="ws-file-row" id="wsFileRow"></span></span>';
@@ -9223,6 +9226,7 @@ window.addEventListener('orientationchange',()=>setTimeout(()=>{ if((load(DEV_KE
     top.insertBefore(mb,$('wsClose')); $('wsTpl').textContent='▦ '+L('قالب');
     $('wsClose').textContent='🏠 '+L('المحرر'); $('wsClose').setAttribute('aria-label',L('رجوع إلى المحرر')); $('wsClose').classList.add('primary');
     const quick=(id,txt,tgt)=>{ const q=document.createElement('button'); q.type='button'; q.className='btn'; q.id=id; q.textContent=txt; q.addEventListener('click',()=>{ more.hidden=false; const t=$(tgt); if(t) setTimeout(()=>t.click(),30); }); top.insertBefore(q,mb); };
+    { const ql=document.createElement('button'); ql.type='button'; ql.className='btn primary'; ql.id='wsQLib'; ql.textContent='📚 '+L('معادلاتي'); ql.addEventListener('click',()=>{ if(window.wsPickLib) window.wsPickLib(); else $('wsMyLib').click(); }); top.insertBefore(ql,mb); }
     quick('wsQFile','📁 '+L('الملف'),'wsFileBtn'); quick('wsQSave','💾 '+L('حفظ'),'wsSaveBtn');
     const qp=document.createElement('button'); qp.type='button'; qp.className='btn'; qp.id='wsQPrint'; qp.textContent='🖨 '+L('طباعة'); qp.addEventListener('click',()=>$('wsPrint').click()); top.insertBefore(qp,mb);
     mb.addEventListener('click',()=>{ more.hidden=!more.hidden; });
@@ -9245,6 +9249,7 @@ window.addEventListener('orientationchange',()=>setTimeout(()=>{ if((load(DEV_KE
     });
   }
   $('btnWs').addEventListener('click',()=>{ if(!isPh()) return; build(); setTimeout(ask,350); });
+  { const _ow=openWs; openWs=function(){ const r=_ow.apply(this,arguments); try{ if(isPh()) build(); }catch(e){} return r; }; }   // the phone bar is also built when the sheet opens from «أدرج في ورقة العمل» (it only was after the plain button)
   // one tap on a cell or a question line opens the writing box (a double tap is hard on a phone)
   $('wsPrev').addEventListener('click',e=>{
     if(!isPh()) return; const cv=e.target.closest&&e.target.closest('canvas'); if(!cv||!cv._cells||!cv._pw) return;
