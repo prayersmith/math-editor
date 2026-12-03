@@ -5689,7 +5689,7 @@ function initPhone(){
     tray.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const f=G[+b.dataset.g][1][+b.dataset.i][1]; close(); f(); });
     document.addEventListener('click',e=>{ if(!tray.hidden&&!e.target.closest('#qtTray,#qtFab')) close(); });
   })();
-  $('phWsBtn').addEventListener('click',()=>$('phToWs').click()); $('phTxtBtn').addEventListener('click',()=>$('btnText').click());
+  $('phWsBtn').addEventListener('click',()=>{ try{ if(typeof wsPopClose==='function') wsPopClose(); }catch(e){} openWs(); try{ $('ws').classList.remove('ws-sel'); }catch(e){} }); $('phTxtBtn').addEventListener('click',()=>$('btnText').click());
   $('phToWs').addEventListener('click',()=>{ if(!linesHaveContent(targetLines())){ setStatus('اكتب معادلة أولًا.'); return; } $('btnToWs').click(); });
   $('phShare').addEventListener('click',()=>{ const b=$('btnShare'); if(b&&!b.hidden) b.click(); else $('btnCopy').click(); });
   $('phPal').addEventListener('click',()=>{ const on=!H.classList.contains('ph-pal'); H.classList.toggle('ph-pal',on); sysOff(); sysKb=false; $('phKb').setAttribute('aria-pressed','false'); $('phPalL').textContent=on?'أرقام':'رموز'; document.querySelector('#phPal b').textContent=on?'١٢٣':'∑'; if(!on) renderKeypad(); });
