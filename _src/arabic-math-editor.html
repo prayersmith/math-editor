@@ -32,6 +32,29 @@
   --ink:#e6eaf0; --muted:#9aa4b3; --bg:#141a21; --panel:#1d252e; --line:#2f3a46;
   --accent:#3fb39d; --accent-ink:#0b1915; --accent-soft:#1f3a35; color-scheme:dark;
 }
+/* themes: chosen from the phone settings; saved on this device. «تلقائي» follows the system (light/dark) */
+:root[data-theme="light"]{--ink:#1b2230;--muted:#5b6474;--bg:#edf0f3;--panel:#fff;--line:#d3d9e1;--accent:#0e6658;--accent-ink:#fff;--accent-soft:#dcefea;color-scheme:light}
+:root[data-theme="oled"]{--ink:#eef1f5;--muted:#8d97a6;--bg:#000;--panel:#0c0f12;--line:#252c34;--accent:#3fb39d;--accent-ink:#04120f;--accent-soft:#12302a;color-scheme:dark}
+:root[data-theme="sepia"]{--ink:#3a2e1f;--muted:#7a6a53;--bg:#f1e7d3;--panel:#fbf5e8;--line:#dccfb4;--accent:#8a5a2b;--accent-ink:#fff;--accent-soft:#efdfc3;color-scheme:light}
+:root[data-theme="sea"]{--ink:#14233a;--muted:#546781;--bg:#e6eef8;--panel:#fff;--line:#c9d7ea;--accent:#1f5fbf;--accent-ink:#fff;--accent-soft:#dbe8fb;color-scheme:light}
+:root[data-theme="plum"]{--ink:#271b3a;--muted:#6b5c82;--bg:#eeeaf6;--panel:#fff;--line:#d6cdea;--accent:#6a4bb0;--accent-ink:#fff;--accent-soft:#e6dff6;color-scheme:light}
+:root[data-theme="dark"]{--f-ui:"IBM Plex Sans Arabic","Tajawal","Segoe UI",sans-serif;--grad:linear-gradient(180deg,#46c2ab,#2f9c88)}
+:root[data-theme="oled"]{--grad:linear-gradient(180deg,#46c2ab,#2c9582)}
+:root[data-theme="sepia"]{--f-ui:"Amiri","Tajawal",serif;--f-display:"Aref Ruqaa","Amiri",serif;--grad:linear-gradient(180deg,#a26a34,#7a4d22)}
+:root[data-theme="sepia"] body{font-size:16.5px}
+:root[data-theme="sea"]{--f-ui:"IBM Plex Sans Arabic","Tajawal","Segoe UI",sans-serif;--grad:linear-gradient(180deg,#2f74da,#1a54a8)}
+:root[data-theme="plum"]{--f-ui:"Tajawal","IBM Plex Sans Arabic",sans-serif;--f-display:"Aref Ruqaa","Amiri",serif;--grad:linear-gradient(180deg,#7d5cc4,#5a3d9c)}
+:root[data-theme="light"]{--grad:linear-gradient(180deg,#16806f,#0c5a4d)}
+html[data-theme] .btn.primary,html[data-theme] .ph-btn.on{background-image:var(--grad,none)}
+html[data-theme="sepia"] .panel,html[data-theme="plum"] .panel,html[data-theme="sea"] .panel{box-shadow:0 2px 10px rgba(40,30,60,.07)}
+html[data-theme="oled"] .panel,html[data-theme="dark"] .panel{box-shadow:0 2px 14px rgba(0,0,0,.45)}
+#themeBar{display:none}
+html[data-dev="phone"].ph-set #themeBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;order:1;flex:0 0 auto}
+#themeBar b{font-size:15px}
+#themeChips{display:flex;flex-wrap:wrap;gap:8px}
+.th-chip{display:grid;justify-items:center;gap:4px;padding:6px 8px;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px;min-width:64px;cursor:pointer}
+.th-chip i{display:block;width:34px;height:22px;border-radius:7px;border:1px solid rgba(128,128,128,.5)}
+.th-chip[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
@@ -631,13 +654,13 @@ html[data-dev="phone"] .qt-tray:not([hidden]){display:block;position:fixed;left:
 html[data-dev="phone"]{--f-ui:"Tajawal","IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
 html[data-dev="phone"] .keypad button.fn{font-weight:500}
 html[data-dev="phone"] header .btn.phonly{min-height:42px;padding:4px 10px;font-size:14px;white-space:nowrap;justify-content:center}
-html[data-dev="phone"] #phTxtBtn{min-width:52px;font-weight:700;color:#1b5e20;border-color:#43a047;background:#e8f5e9}
-html[data-dev="phone"] #phTxtBtn[aria-pressed=true]{background:#1b5e20;color:#fff}
+html[data-dev="phone"] #phTxtBtn{min-width:52px;font-weight:700;color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+html[data-dev="phone"] #phTxtBtn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 html[data-dev="phone"] .ver{display:none}
 .kp-lp button.on{background:var(--accent,#0e6b52);color:var(--accent-ink,#fff);border-color:var(--accent,#0e6b52)}
 .keypad button.szb{font-size:21px!important;font-weight:700}
 .keypad .dpad,.keypad .sz{position:relative;padding:0}
-.keypad button.dpad{grid-column:span 2;grid-row:span 2;height:auto!important;background:linear-gradient(to top right,transparent calc(50% - 1px),var(--line) calc(50% - 1px),var(--line) calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(to bottom right,transparent calc(50% - 1px),var(--line) calc(50% - 1px),var(--line) calc(50% + 1px),transparent calc(50% + 1px)),#dcece9;border-radius:50%/50%}
+.keypad button.dpad{grid-column:span 2;grid-row:span 2;height:auto!important;background:linear-gradient(to top right,transparent calc(50% - 1px),var(--line) calc(50% - 1px),var(--line) calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(to bottom right,transparent calc(50% - 1px),var(--line) calc(50% - 1px),var(--line) calc(50% + 1px),transparent calc(50% + 1px)),var(--accent-soft,#dcece9);border-radius:50%/50%}
 .keypad .dpad i{font-size:20px!important}
 .keypad .dpad i.u{top:8px!important}.keypad .dpad i.d{bottom:8px!important}.keypad .dpad i.l{left:16px!important}.keypad .dpad i.r{right:16px!important}
 .keypad .dpad i{position:absolute;font-style:normal;font-size:11px;line-height:1;color:var(--ink);pointer-events:none}
@@ -676,6 +699,7 @@ html[data-dev="phone"].ph-set .phws,html[data-dev="phone"].ph-pal.ph-set .phws{d
 
   <nav class="panel menubar" id="menubar" aria-label="القوائم"></nav>
 
+  <div class="panel bar" id="themeBar" aria-label="المظهر"><b>المظهر</b><span id="themeChips"></span></div>
   <div class="panel bar fmtbar" id="settingsBar" role="toolbar" aria-label="إعدادات الكتابة">
     <div class="seg" id="segDir" title="الترميز">
       <button type="button" id="dirRtl" data-v="rtl">عربي ←</button>
@@ -8602,6 +8626,16 @@ wsFmtTbl.addEventListener('click',e=>{ const b=e.target.closest('[data-tblall]')
   $('wsListBtn').addEventListener('click',()=>{ on=!on; try{ localStorage.setItem('arabic-ws-list',on?'1':'0'); }catch(e){} apply(); });
   apply(); })();
 [['الجدول كله:','Whole table:'],['🗂 قائمة البنود','🗂 Items list'],['أظهر قائمة البنود أو أخفها، لتتسع الصفحة التي تكتب فيها','Show or hide the items list so the page you type on gets wider']].forEach(([a,b])=>{ if(!EN[a]) EN[a]=b; });
+
+// ---- themes (phone settings): saved on this device
+(function(){
+  const TH=[['','تلقائي','linear-gradient(90deg,#fff 50%,#141a21 50%)'],['light','فاتح','#edf0f3'],['dark','ليلي','#141a21'],['oled','أسود','#000'],['sepia','ورقي','#f1e7d3'],['sea','بحري','#bcd3f2'],['plum','بنفسجي','#d9cff0']];
+  const BG={light:'#edf0f3',dark:'#141a21',oled:'#000',sepia:'#f1e7d3',sea:'#e6eef8',plum:'#eeeaf6'};
+  const get=()=>{ try{ return localStorage.getItem('ame-theme')||''; }catch(e){ return ''; } };
+  const apply=t=>{ const de=document.documentElement; if(t&&BG[t]) de.setAttribute('data-theme',t); else de.removeAttribute('data-theme'); try{ const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content',t&&BG[t]?BG[t]:(matchMedia('(prefers-color-scheme: dark)').matches?'#141a21':'#edf0f3')); }catch(e){} const box=$('themeChips'); if(box) box.querySelectorAll('.th-chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.th===t))); };
+  const box=$('themeChips'); if(box){ box.innerHTML=TH.map(([k,n,c])=>'<button type="button" class="th-chip" data-th="'+k+'"><i style="background:'+c+'"></i>'+n+'</button>').join(''); box.addEventListener('click',e=>{ const b=e.target.closest('.th-chip'); if(!b) return; try{ if(b.dataset.th) localStorage.setItem('ame-theme',b.dataset.th); else localStorage.removeItem('ame-theme'); }catch(x){} apply(b.dataset.th); }); }
+  apply(get());
+})();
 
 // ---- ribbon tabs like Office: Format / Table / Insert. One shows at a time; click again to hide, so the page gets the screen ----
 let wsRb='';
