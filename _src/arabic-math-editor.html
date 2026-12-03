@@ -5344,6 +5344,7 @@ function lxTokenize(src){
 }
 function lxFromLatex(src){
   src=String(src||'').replace(/\$\$?/g,' ').replace(/\\[\[\]()]/g,' ').replace(/\\(?:begin|end)\{(?:equation|displaymath|math|document)\*?\}/g,' ').replace(/\\(?:label|tag)\{[^}]*\}/g,' ');
+  src=src.replace(/(^|[^\\A-Za-z])(frac|dfrac|tfrac|sqrt|overline|boxed|text|mathrm|operatorname)(?=\s*\{)/g,'$1\\$2').replace(/(^|[^\\A-Za-z])(int|iint|sum|prod|lim)(?=\s*[_^])/g,'$1\\$2');   // a lost leading backslash (some copy paths drop it)
   const T=lxTokenize(src); let p=0, unknown=0; const rtl=state.dir==='rtl';
   const chItem=v=>{ if(/^[0-9٠-٩۰-۹]$/.test(v)) return C(norm(v)); if(v==='-') return C('−'); if(v==='*') return C('×'); if(v==="'") return C('′'); if(v==='~') return C(' ','sp'); return C(v); };
   const skipWs=()=>{ while(T[p]&&T[p].k==='ws') p++; };
