@@ -5340,6 +5340,7 @@ function openSysKb(){
     setTimeout(()=>{ try{ kbd.setAttribute('inputmode','text'); kbd.focus({preventScroll:true}); }catch(e){} t.remove(); },80);
   }catch(e){ kbd.focus({preventScroll:true}); }
 }
+const KP_BASE={'أ':'@sg:63','س':'@sg:m1000'};   // the main alif and sin are the glyphs the teacher chose; the plain letters move to long press
 const KEYS=[
   ['@Backspace','⌫','fn'],['@szu','<span class="aa">A<i>+</i></span>','fn'],['@szd','<span class="aa sm">A<i>−</i></span>','fn'],['@col','','fn col'],['@fnt','خط','fn'],['@Tab','التالي','fn'],
   ['7'],['8'],['9'],['÷'],['('],[')'],
@@ -5371,9 +5372,9 @@ const KP_LP={
      '@sqrt':['@cbrt','@fx:\\n{4}{س}','@fx:\\n{ن}{س}'],
      '^':['@fx:^{2}','@fx:^{3}','@fx:^{−1}','@fx:^{ن}','@fx:^{\\f{1}{2}}'],'_':['@fx:_{1}','@fx:_{2}','@fx:_{0}','@fx:_{ن}','@fx:_{+}','@fx:_{−}'],
      '/':['@mixed','@ssup'],'.':['،','؛','…','!'],
-     'أ':['@sg:m2601','@sg:m1005','@sg:51','@sg:63','@sg:72'],
+     'أ':['أ','@sg:m2601','@sg:m1005','@sg:51','@sg:72'],
      '@fx:\\f{\\dd ص}{\\dd س}':['@fx:\\f{\\dd^{2} ص}{\\dd س^{2}}','@fx:\\f{\\dd^{3} ص}{\\dd س^{3}}','@fx:\\f{\\dd^{ن} ص}{\\dd س^{ن}}','@fx:\\f{\\dd}{\\dd س}','@fx:\\f{Δ ص}{Δ س}'],
-     'س':['س','@fx:\\tld{س}','@mgس','@fx:\\tld{ش}','@sg:m1000','@sg:m1003'],
+     'س':['س','@fx:\\tld{س}','@mgس','@fx:\\tld{ش}','@sg:m1003'],
      'ص':['ص','@fx:\\tld{ص}','@sg:m1001','@sg:m1004'],
      '@lim':['@fx:\\lim{س → أ}','@fx:\\lim{س → ∞}','@fx:\\lim{س → 0}','@fx:\\lim{س → أ^{+}}','@fx:\\lim{س → أ^{-}}','∞'],
      '@big:∫':['@fx:\\int{أ}{ب}','∬','@fx:\\int{أ}{ب} \\int{ج}{د}'],
@@ -5442,7 +5443,7 @@ function renderKeypad(){
   const ltr=state.dir==='ltr', lay=kpPage?'':kpMode, show=v=>{ let k=v; if(state.nums==='as'&&NA()&&/^[0-9]$/.test(k)) k=AR_DIG[k]; return disp(k,kindOf(k)); };
   el.className=(el.className||'').replace(/\bkp-(shift|alpha)\b/g,'').trim()+(lay==='shift'?' kp-shift':lay?' kp-alpha':'');
   el.innerHTML=([KEYS,KEYS2][kpPage]).map(([k0,label,cls])=>{
-    let k=ltr?({'س':'x','ص':'y','أ':'a','ب':'b','ج':'c','ع':'z','@sg:m2605':'e','ط':'ℕ','ن':'ℚ','ح':'ℝ','،':',','@fx:\\f{\\dd ص}{\\dd س}':'@fx:\\f{d y}{d x}'}[k0]||k0):k0, lg='';
+    let k=ltr?({'س':'x','ص':'y','أ':'a','ب':'b','ج':'c','ع':'z','@sg:m2605':'e','ط':'ℕ','ن':'ℚ','ح':'ℝ','،':',','@fx:\\f{\\dd ص}{\\dd س}':'@fx:\\f{d y}{d x}'}[k0]||k0):(KP_BASE[k0]||k0), lg='';
     if(ltr&&k0==='@fn:نق'){ k='r'; label='r'; } else if(ltr&&k0.startsWith('@fn:')){ k=ltrM(k0); label=LT_FN[label]||label; } if(ltr&&k0==='@lim') label='lim';
     let sh=KP_SH[k0], al=KP_AL[k0]; if(ltr){ const lat=t=>t&&String(t).replace(/^السابق$/,'Prev').replace(/[٠-٩]/g,d=>AR_DIG.indexOf(d)).replace(/س/g,'x').replace(/ص/g,'y').replace(/أ/g,'a').replace(/د/g,'b').replace(/،/g,','); if(sh) sh=[lat(sh[0]),lat(sh[1])].filter(x=>x!=null); if(al) al=[lat(al[0]),lat(al[1])].filter(x=>x!=null); if(sh&&sh[0].startsWith('@fx:')) sh=null; if(al&&al[0].startsWith('@fx:')) al=null; }
     const fxl=v=>{ try{ return iconSVG(null,false,parseFx(v.slice(4))); }catch(e){ return v; } };
