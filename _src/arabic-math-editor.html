@@ -1997,6 +1997,7 @@ kbd.addEventListener('paste',e=>{
   const dt=e.clipboardData; const html=dt?dt.getData('text/html'):'', txt=dt?dt.getData('text/plain'):'';
   const m=(html+' '+txt).match(/(?:#|ARABIC-EQ:)(e[qp][a-z2-7]+)/);
   if(m){ decodeCode(m[1]).then(x=>{ pasteLines(x.d.lines); setStatus('لُصقت المعادلة وهي قابلة للتعديل.',true); }).catch(()=>pasteText(txt)); return; }
+  if(!state.textMode&&looksLatex(txt)&&pasteLatex(txt)) return;
   pasteText(txt);
 });
 function pasteText(txt){ if(!txt) return; act(()=>{ if(hasSel()) deleteSel(); for(const ch of Array.from(txt)) typeChar(ch); }); }
@@ -4817,6 +4818,7 @@ const TOOLS=(()=>{
   [['pb','العمود المنصّف لقطعة مستقيمة','عمود منصف قطعه فرجار انشاء'],['ab','تنصيف زاوية','منصف زاويه فرجار انشاء'],['pp','عمود من نقطة خارج مستقيم','عمودي نقطه فرجار انشاء'],['tri','رسم مثلث بمعلومية أضلاعه','انشاء مثلث ثلاثه اضلاع فرجار'],['prot','المنقلة','منقله قياس زاويه درجات']].forEach(c=>dlg('cons-'+c[0],'cons',c[0],c[1],GEO,c[2]));
   dlg('bar','bar',null,'المخطط الشريطي',ALG,'حل معادلات نموذج شريطي ابتدائي');
   dlg('nline','nline',null,'خط الأعداد',ALG,'خط اعداد');
+  add('latexin','إدراج من LaTeX',TOOL,()=>openLatexDialog(),'لاتكس latex لصق ادراج تحويل');
   add('latex','نسخ كنص LaTeX',TOOL,()=>doCopyLatex(false),'لاتكس latex نسخ صيغة نص');
   add('frac','كسر',ALG,()=>act(()=>placeNode(N.frac())),'كسور بسط مقام');
   add('ldiv','القسمة المطولة',ALG,()=>act(()=>placeNode(N.ldiv())),'قسمه طويله');
@@ -5008,7 +5010,7 @@ const MENUS=[
     ['مكتبتي…',()=>openMyLib()],
     '-',
     ['نسخ كصورة',()=>doCopy(false,'image')],['نسخ كجدول يُعبّأ في Word',()=>doCopy(false,'table')],
-    ['نسخ كنص LaTeX',()=>doCopyLatex(false)],['نسخ LaTeX بأرقام عربية',()=>doCopyLatex(false,true)],['نسخ LaTeX بين $$',()=>doCopyLatex(true)],['تنزيل كملف SVG',()=>doDownloadSVG(),()=>!DESK],
+    ['نسخ كنص LaTeX',()=>doCopyLatex(false)],['نسخ LaTeX بأرقام عربية',()=>doCopyLatex(false,true)],['نسخ LaTeX بين $$',()=>doCopyLatex(true)],['إدراج من LaTeX…',()=>openLatexDialog()],['تنزيل كملف SVG',()=>doDownloadSVG(),()=>!DESK],
     ['تنزيل PNG',()=>$('btnDl').click(),()=>!$('btnDl').hidden],
     ['مشاركة الصورة',()=>$('btnShare').click(),()=>!$('btnShare').hidden],
     ['نسخ رابط التعديل',()=>$('btnLink').click(),()=>!$('btnLink').hidden]]],
@@ -5302,6 +5304,176 @@ function toLatex(lines){
 async function copyText(t){
   try{ if(navigator.clipboard&&navigator.clipboard.writeText){ await navigator.clipboard.writeText(t); return true; } }catch(e){}
   try{ const ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); const ok=document.execCommand('copy'); ta.remove(); return ok; }catch(e){ return false; }
+}
+
+/* ---------- LaTeX → equation: paste LaTeX text and get an editable equation ---------- */
+const LXI_SYM=(()=>{ const o={}; for(const g in LX_SYM){ const m=/^\\([A-Za-z]+) ?$/.exec(LX_SYM[g]); if(m) o[m[1]]=g; } Object.assign(o,{leq:'≤',geq:'≥',ne:'≠',rightarrow:'→',gets:'←',iff:'⇔',implies:'⇒',cdot:'·',dots:'…',ldots:'…',cdots:'…',emptyset:'∅',degree:'°',circ:'∘',prime:'′',lbrace:'{',rbrace:'}',to:'→',lt:'<',gt:'>',ll:'≪',gg:'≫',setminus:'∖',mid:'|',vert:'|',Vert:'‖',lnot:'¬',neg:'¬',aleph:'ℵ',hbar:'ℏ',ell:'ℓ',varnothing:'∅'}); return o; })();
+const LXI_GR=(()=>{ const o={}; for(const g in LX_GR) o[LX_GR[g]]=g; Object.assign(o,{varepsilon:'ε',vartheta:'θ',varphi:'φ',varpi:'π',varrho:'ρ',varsigma:'σ'}); return o; })();
+const LXI_BIG={int:'∫',oint:'∮',iint:'∬',iiint:'∭',sum:'∑',prod:'∏',bigcup:'⋃',bigcap:'⋂',bigvee:'⋁',bigwedge:'⋀'};
+const LXI_FN={sin:'جا',cos:'جتا',tan:'ظا',cot:'ظتا',sec:'قا',csc:'قتا',log:'لو'};
+const LXI_FNOTHER=['ln','exp','max','min','sup','inf','sinh','cosh','tanh','coth','arcsin','arccos','arctan','det','gcd','deg','dim','ker','arg','Pr','mod'];
+const LXI_CLOSER={')':'(',']':'[','}':'{','⌋':'⌊','⌉':'⌈','⟩':'⟨'};
+const LXI_IGNORE=new Set(['displaystyle','textstyle','scriptstyle','limits','nolimits','nonumber','big','Big','bigg','Bigg','bigl','bigr','Bigl','Bigr','biggl','biggr','Biggl','Biggr','hfill','noindent','centering','allowbreak','strut']);
+const LXI_STYLE=new Set(['mathcal','mathscr','mathfrak','textsf','textsc','mathsf','mathtt','texttt','underline','displaystyle','hat','widehat','check','breve','acute','grave','phantom','hspace','vspace','mathrel','mathbin','mathop','mathord','operatorname*']);
+const LXI_MATRIX={matrix:null,smallmatrix:null,pmatrix:'(',bmatrix:'[',Bmatrix:'{',vmatrix:'|',Vmatrix:'‖'};
+const LXI_LINES=new Set(['aligned','align','align*','gathered','split','alignat','eqnarray','multline','flalign','alignedat','array']);
+function lxTokenize(src){
+  const T=[]; let i=0; const n=src.length;
+  while(i<n){
+    const c=src[i];
+    if(c==='\\'){
+      const m=/^\\([A-Za-z]+\*?)/.exec(src.slice(i,i+40));
+      if(m){ T.push({k:'cmd',v:m[1]}); i+=m[0].length; continue; }
+      const d=src[i+1]; i+=2;
+      if(d===undefined) break;
+      if(d==='\\') T.push({k:'nl'});
+      else if(d===' '||d===';'||d===':') T.push({k:'sp'});
+      else if(d===','||d==='!'||d==='>') { }
+      else if(d==='|') T.push({k:'ch',v:'‖',e:1});
+      else T.push({k:'ch',v:d,e:1});
+      continue;
+    }
+    if(/\s/.test(c)){ while(i<n&&/\s/.test(src[i])) i++; T.push({k:'ws'}); continue; }
+    if(c==='{'||c==='}') T.push({k:c});
+    else if(c==='^'||c==='_'||c==='&') T.push({k:c});
+    else if(c==='%'){ while(i<n&&src[i]!=='\n') i++; continue; }
+    else T.push({k:'ch',v:c});
+    i++;
+  }
+  return T;
+}
+function lxFromLatex(src){
+  src=String(src||'').replace(/\$\$?/g,' ').replace(/\\[\[\]()]/g,' ').replace(/\\(?:begin|end)\{(?:equation|displaymath|math|document)\*?\}/g,' ').replace(/\\(?:label|tag)\{[^}]*\}/g,' ');
+  const T=lxTokenize(src); let p=0, unknown=0; const rtl=state.dir==='rtl';
+  const chItem=v=>{ if(/^[0-9٠-٩۰-۹]$/.test(v)) return C(norm(v)); if(v==='-') return C('−'); if(v==='*') return C('×'); if(v==="'") return C('′'); if(v==='~') return C(' ','sp'); return C(v); };
+  const skipWs=()=>{ while(T[p]&&T[p].k==='ws') p++; };
+  function arg(){
+    skipWs(); const t=T[p]; if(!t) return R();
+    if(t.k==='{'){ p++; const r=row(x=>x.k==='}'); if(T[p]&&T[p].k==='}') p++; return r; }
+    if(t.k==='^'||t.k==='_'||t.k==='&'||t.k==='nl') return R();
+    return R(...atom(false));
+  }
+  function textArg(){ skipWs(); const t=T[p]; if(t&&t.k==='{'){ p++; const r=row(x=>x.k==='}',true); if(T[p]&&T[p].k==='}') p++; return r; } return R(...atom(true)); }
+  function plain(r){ return r.items.map(n=>n.t==='ch'?n.v:'').join(''); }
+  function scripts(items){
+    let sup=null, sub=null;
+    for(let g=0;g<2;g++){ skipWs(); const t=T[p]; if(t&&t.k==='^'&&!sup){ p++; sup=arg(); } else if(t&&t.k==='_'&&!sub){ p++; sub=arg(); } else break; }
+    if(sup&&!sub){ if(sup.items.length===1&&sup.items[0].t==='ch'&&(sup.items[0].v==='∘'||sup.items[0].v==='°')){ items.push(C('°')); return; } const n=N.sup(); n.c[0]=sup; items.push(n); }
+    else if(sub&&!sup){ const n=N.sub(); n.c[0]=sub; items.push(n); }
+    else if(sup&&sub){ const n=N.ssup(); n.c[0]=sup; n.c[1]=sub; items.push(n); }
+  }
+  function limits(node,iUp,iLo){
+    for(let g=0;g<2;g++){ skipWs(); const t=T[p]; if(t&&t.k==='^'){ p++; node.c[iUp]=arg(); } else if(t&&t.k==='_'){ p++; node.c[iLo]=arg(); } else break; }
+    return node;
+  }
+  function findClose(o,cl){ let d=0; for(let q=p;q<T.length;q++){ const t=T[q]; if(t.k==='ch'&&!t.e){ if(t.v===o&&o!==cl) d++; else if(t.v===cl){ if(d===0) return q; d--; } } if(t.k==='nl') return -1; } return -1; }
+  function delimOf(){ skipWs(); const t=T[p]; if(!t) return '.'; p++; if(t.k==='ch') return t.v; if(t.k==='cmd'){ return ({langle:'⟨',rangle:'⟩',lfloor:'⌊',rfloor:'⌋',lceil:'⌈',rceil:'⌉',lbrace:'{',rbrace:'}',vert:'|',Vert:'‖'})[t.v]||'.'; } return '.'; }
+  function matrix(kind){
+    const rows=[]; let cells=[];
+    while(p<T.length){
+      const r=row(x=>x.k==='&'||x.k==='nl'||(x.k==='cmd'&&x.v==='end'));
+      cells.push(r); const t=T[p];
+      if(!t) break;
+      if(t.k==='&'){ p++; continue; }
+      if(t.k==='nl'){ p++; rows.push(cells); cells=[]; continue; }
+      if(t.k==='cmd'&&t.v==='end'){ p++; skipWs(); if(T[p]&&T[p].k==='{'){ while(p<T.length&&T[p].k!=='}') p++; p++; } break; }
+    }
+    if(cells.length&&!(cells.length===1&&!cells[0].items.length&&rows.length)) rows.push(cells);
+    return rows;
+  }
+  function envName(){ skipWs(); let s=''; if(T[p]&&T[p].k==='{'){ p++; while(p<T.length&&T[p].k!=='}'){ if(T[p].k==='ch') s+=T[p].v; p++; } p++; } return s; }
+  function atom(tx){
+    const t=T[p++]; if(!t) return [];
+    if(t.k==='ws') return tx?[C(' ','sp')]:[];
+    if(t.k==='sp') return [C(' ','sp')];
+    if(t.k==='{'){ const r=row(x=>x.k==='}',tx); if(T[p]&&T[p].k==='}') p++; return r.items; }
+    if(t.k==='}'||t.k==='&'||t.k==='nl'||t.k==='^'||t.k==='_') return [];
+    if(t.k==='ch'){
+      const v=t.v;
+      if(tx) return [chItem(v)];
+      if(!t.e){
+        if(v==='('||v==='['){ const cl=v==='('?')':']', q=findClose(v,cl); if(q>=0){ const r=row(()=>p===q); p=q+1; return [N.par(v,true,r)]; } }
+        if(v==='|'){ const q=findClose('|','|'); if(q>=0){ const r=row(()=>p===q); p=q+1; return [N.par('|',true,r)]; } }
+      } else if(v==='{'){ const q=(()=>{ let d=0; for(let k=p;k<T.length;k++){ const x=T[k]; if(x.k==='ch'&&x.e&&x.v==='{') d++; else if(x.k==='ch'&&x.e&&x.v==='}'){ if(d===0) return k; d--; } } return -1; })(); if(q>=0){ const r=row(()=>p===q); p=q+1; return [N.par('{',true,r)]; } return [C('{')]; }
+      return [chItem(v)];
+    }
+    const v=t.v;
+    if(LXI_IGNORE.has(v)) return [];
+    if(v==='frac'||v==='dfrac'||v==='tfrac'||v==='cfrac'){ const f=N.frac(); f.c[0]=arg(); f.c[1]=arg(); return [f]; }
+    if(v==='sqrt'){ skipWs(); let idx=null; if(T[p]&&T[p].k==='ch'&&T[p].v==='['){ p++; idx=row(x=>x.k==='ch'&&x.v===']'); p++; } const body=arg(); if(idx){ const n=N.root(); n.c[0]=idx; n.c[1]=body; return [n]; } const n=N.sqrt(); n.c[0]=body; return [n]; }
+    if(v==='text'||v==='textrm'||v==='textbf'||v==='textit'||v==='mathrm'||v==='mathbf'||v==='mathit'||v==='mbox'||v==='boldsymbol'||v==='bm'||v==='mathnormal'||v==='emph') return textArg().items;
+    if(v==='mathbb'){ const s=plain(textArg()); const m={R:'ℝ',N:'ℕ',Z:'ℤ',Q:'ℚ',C:'ℂ'}; return [C(m[s]||s)]; }
+    if(v==='operatorname'||v==='operatorname*'){ const s=plain(textArg()); return [N.fn(s)]; }
+    if(v==='left'){ const o=delimOf(); const r=row(x=>x.k==='cmd'&&x.v==='right'); let c='.'; if(T[p]){ p++; c=delimOf(); } const op=LXI_CLOSER[o]||o, ro=!!LXI_CLOSER[o]; const n=N.par(op==='.'?'(':op,c!=='.',r); if(op==='.') n.o='('; if(ro) n.ro=true; if(c!=='.'){ const cOp=LXI_CLOSER[c]; if(cOp){ if(cOp!==n.o) n.oc=cOp; } else { n.oc=c; n.rc=true; } } return [n]; }
+    if(v==='right') return [];
+    if(LXI_BIG[v]){ const n=limits(N.big(LXI_BIG[v]),1,0); return [n]; }
+    if(v==='lim'){ const n=N.lim(rtl?'نها':'lim'); limits(n,9,0); return [n]; }
+    if(LXI_FN[v]) return [N.fn(rtl?LXI_FN[v]:v)];
+    if(LXI_FNOTHER.includes(v)) return [N.fn(v)];
+    if(LXI_GR[v]) return [C(LXI_GR[v])];
+    if(LXI_SYM[v]!==undefined) return [C(LXI_SYM[v])];
+    if(v==='quad'||v==='qquad') return [C(' ','sp')];
+    if(v==='overline'||v==='bar'||v==='widebar'){ const n=N.acc('bar'); n.c[0]=arg(); return [n]; }
+    if(v==='vec'||v==='overrightarrow'){ const n=N.acc('arrow'); n.c[0]=arg(); return [n]; }
+    if(v==='dot'||v==='ddot'||v==='tilde'||v==='widetilde'||v==='cancel'||v==='bcancel'||v==='xcancel'){ const k=v==='widetilde'?'tilde':v; const n=N.acc(k); n.c[0]=arg(); return [n]; }
+    if(v==='dddot'){ const n=N.acc('tdot'); n.c[0]=arg(); return [n]; }
+    if(v==='boxed'){ const n=N.boxed(); n.c[0]=arg(); return [n]; }
+    if(v==='xrightarrow'||v==='xleftarrow'||v==='xRightarrow'||v==='xleftrightarrow'){ skipWs(); let dn=null; if(T[p]&&T[p].k==='ch'&&T[p].v==='['){ p++; dn=row(x=>x.k==='ch'&&x.v===']'); p++; } const up=arg(); const n=N.arr(v==='xleftarrow'?'←':v==='xRightarrow'?'⇒':v==='xleftrightarrow'?'↔':'→'); n.c[0]=up; if(dn) n.c[1]=dn; return [n]; }
+    if(v==='rightleftharpoons'){ const n=N.arr('⇌'); limits(n,0,1); return [n]; }
+    if(v==='overbrace'||v==='underbrace'){ const n=N.brace(v==='overbrace'?'o':'u'); n.c[0]=arg(); limits(n,1,1); return [n]; }
+    if(v==='begin'){
+      const name=envName();
+      if(name in LXI_MATRIX||name==='cases'){
+        if(name==='array'){} const rows=matrix(name); const cols=Math.max(1,...rows.map(r=>r.length)); const m=N.mat(rows.length||1,cols);
+        rows.forEach((r,i)=>r.forEach((c,j)=>{ m.c[i*cols+j]=c; }));
+        if(name==='matrix'||name==='smallmatrix') return [m];
+        if(name==='cases') return [N.par('{',false,R(m))];
+        return [N.par(LXI_MATRIX[name],true,R(m))];
+      }
+      if(LXI_LINES.has(name)){ if(name==='array'){ skipWs(); if(T[p]&&T[p].k==='{'){ while(p<T.length&&T[p].k!=='}') p++; p++; } } const rows=matrix(name); return [{t:'__lines',rows:rows.map(r=>R(...r.flatMap(c=>c.items)))}]; }
+      unknown++; const rows=matrix(name); return rows.flatMap(r=>r.flatMap(c=>c.items));
+    }
+    if(v==='end'){ envName(); return []; }
+    if(LXI_STYLE.has(v)){ return arg().items; }
+    unknown++; return [];
+  }
+  function row(stop,tx){
+    const items=[];
+    while(p<T.length&&!stop(T[p])){
+      const t=T[p];
+      if(t.k==='nl'||t.k==='&') break;
+      if(t.k==='cmd'&&t.v==='right'&&!tx) break;
+      if(t.k==='cmd'&&t.v==='end') break;
+      if(!tx&&(t.k==='^'||t.k==='_')){ scripts(items); continue; }
+      if(!tx&&t.k==='ch'&&t.v==='!'&&!t.e&&items.length){ p++; let k=items.length-1; if(items[k].t==='ch'&&items[k].k==='num') while(k>0&&items[k-1].t==='ch'&&items[k-1].k==='num') k--; const f=N.fact(); f.c[0]=R(...items.splice(k)); items.push(f); continue; }
+      const a=atom(!!tx); items.push(...a);
+    }
+    return R(...items);
+  }
+  const lines=[]; let cur_=[];
+  const flush=()=>{ const r=R(...cur_); cur_=[]; if(r.items.some(n=>n.t==='__lines')&&r.items.length===1) r.items[0].rows.forEach(x=>lines.push(x)); else if(r.items.length) lines.push(R(...r.items.flatMap(n=>n.t==='__lines'?n.rows.flatMap(x=>x.items):[n]))); };
+  while(p<T.length){
+    const r=row(()=>false); cur_.push(...r.items);
+    const t=T[p]; if(!t) break;
+    if(t.k==='nl'){ p++; flush(); }
+    else if(t.k==='&'){ p++; }
+    else p++;
+  }
+  flush();
+  return {lines:lines.filter(l=>l.items.length),unknown};
+}
+function looksLatex(t){ return /\\(?:frac|dfrac|sqrt|int|sum|prod|lim|left|right|begin|text|times|cdot|pm|le|ge|leq|geq|neq|alpha|beta|gamma|theta|pi|sin|cos|tan|log|overline|vec|infty|to|rightarrow)(?![A-Za-z])|\^\{|_\{|^\s*\$\$/.test(t||''); }
+function pasteLatex(txt){
+  const r=lxFromLatex(txt);
+  if(!r.lines.length){ setStatus('لم أجد معادلة في هذا النص.'); return false; }
+  pasteLines(r.lines);
+  setStatus('لُصقت المعادلة من LaTeX وهي قابلة للتعديل'+(r.unknown?' (تعذّر '+r.unknown+' أمر غير معروف).':'.'),true);
+  return true;
+}
+async function openLatexDialog(){
+  let t=null; try{ if(navigator.clipboard&&navigator.clipboard.readText){ const c=await navigator.clipboard.readText(); if(looksLatex(c)) t=c; } }catch(e){}
+  if(t==null) t=await uiPrompt('الصق نص LaTeX هنا ليتحول إلى معادلة قابلة للتعديل','');
+  if(t) pasteLatex(t);
 }
 async function doCopyLatex(wrap,arDigits){
   const lines=targetLines();
