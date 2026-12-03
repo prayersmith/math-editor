@@ -193,7 +193,7 @@ select,input[type=range]{font:inherit;font-size:14px;color:var(--ink);background
 .ws-tpl-rows{margin:0;padding-inline-start:22px;display:grid;gap:8px}.ws-tpl-rows li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:8px}.ws-tpl-rows input[type=number]{width:62px}.ws-tpl-m{width:58px}.ws-tpl-x{flex:1;min-width:200px}.ws-tpl-act{margin-inline-start:auto;display:flex;gap:4px}
 .ws-ghost{position:absolute;z-index:6;opacity:.75;pointer-events:none;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.3);border-radius:6px;outline:2px solid var(--accent)}.ws-hl-free{position:absolute;top:-14px;inset-inline-start:200px;pointer-events:auto;font:inherit;font-size:13px;padding:3px 9px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)}.ws-hl-free[hidden]{display:none}
 .ws-ans{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:#7a5200;background:#fff6dd;border:1px solid #f0d58a;border-radius:6px;padding:2px 6px;margin:4px 0}.ws-ans-w{display:flex}.ws-ans-w input{flex:1;min-width:120px}
-.ws-insmenu{position:fixed;z-index:70;display:flex;flex-wrap:wrap;gap:6px;max-width:360px;padding:10px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.ws-insmenu-h{width:100%;font-weight:700}
+.ws-insmenu{position:fixed;z-index:70;display:flex;flex-direction:column;flex-wrap:nowrap;gap:6px;width:176px;max-width:calc(100vw - 16px);max-height:80vh;overflow:auto;padding:10px;left:8px;top:50%;transform:translateY(-50%);box-shadow:0 6px 24px rgba(0,0,0,.25)}.ws-insmenu .btn{text-align:start;white-space:normal}.ws-insmenu-h{display:flex;justify-content:space-between;align-items:center;width:100%;font-weight:700}.ws-insmenu-h button{border:0;background:none;font-size:20px;line-height:1;cursor:pointer;padding:2px 6px}
 .ws-insmark{position:absolute;height:0;border-top:2px dashed var(--accent);z-index:2;pointer-events:none}
 .ws-gapc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 0}.ws-gapc input{width:70px}
 .ws-fb{position:absolute;border:1px dashed transparent;border-radius:4px;cursor:move;touch-action:none;z-index:3}.ws-fb:hover{border-color:var(--accent);background:rgba(31,95,191,.05)}.ws-fb.on{border:2px solid var(--accent);background:rgba(31,95,191,.06)}
@@ -649,6 +649,7 @@ html[data-dev="phone"].ph-set .phws,html[data-dev="phone"].ph-pal.ph-set .phws{d
 .edgrp{display:inline-flex;align-items:center;gap:6px;padding:3px 6px;border:1px solid var(--line,#cfd8e3);border-radius:10px;background:rgba(0,0,0,.025)}
 .edgrp .btn.danger{color:#b3261e;border-color:#e3a8a4;background:#fff5f4;font-weight:700}
 #btnNewLine{font-weight:700}
+.dsep{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.dsep b{font-size:14px;line-height:1}.dsep small{font-size:12px;font-weight:700;color:#444;margin-top:3px;line-height:1}
 </style>
 </head>
 <body>
@@ -5340,12 +5341,12 @@ function openSysKb(){
     setTimeout(()=>{ try{ kbd.setAttribute('inputmode','text'); kbd.focus({preventScroll:true}); }catch(e){} t.remove(); },80);
   }catch(e){ kbd.focus({preventScroll:true}); }
 }
-const KP_BASE={'أ':'@sg:63','س':'@sg:m1000'};   // the main alif and sin are the glyphs the teacher chose; the plain letters move to long press
+const KP_BASE={'أ':'@sg:63','س':'@sg:m1000','ن':'@sg:42'};   // the main alif and sin are the glyphs the teacher chose; the plain letters move to long press
 const KEYS=[
   ['@Backspace','⌫','fn'],['@szu','<span class="aa">A<i>+</i></span>','fn'],['@szd','<span class="aa sm">A<i>−</i></span>','fn'],['@col','','fn col'],['@fnt','خط','fn'],['@Tab','التالي','fn'],
   ['7'],['8'],['9'],['÷'],['('],[')'],
   ['4'],['5'],['6'],['×'],['س'],['ص'],
-  ['1'],['2'],['3'],['−'],['.'],['='],
+  ['1'],['2'],['3'],['−'],['.','<span class="dsep"><b>●</b><small>فاصلة</small></span>'],['='],
   ['0'],['+'],['/','كسر','fn'],['^','أُس','fn'],['_','دليل','fn'],[' ','مسافة','fn'],
   ['ن'],['أ'],['@dpad','','fn dpad'],['@Enter','↵','fn'],['@big:∫','∫','fn'],
   ['@more','رموز','fn'],['@lim','نها','fn'],['@fx:\\f{\\dd ص}{\\dd س}'],['@sqrt','√','fn']
@@ -5367,7 +5368,7 @@ const FAM=b=>['@fx:'+b+'^{2}','@fx:'+b+'^{3}','@fx:\\r{'+b+'}','@fx:'+b+'_{+}','
 const SGF=id=>'\\sg{'+id+'}';
 const KP_LP={
   // each long press = one family from the agreed groups; the key shows the most used symbol; no symbol in two places
-  n:{'+':['±','∓'],'×':['⋅'],'÷':[':','%'],'=':['≈','≤','≥','<','>','≠'],'ن':['@sg:m2614','@fx:'+SGF('m2614')+'_{+}','@fx:'+SGF('m2614')+'_{−}','@sg:42','@sg:43','@sg:54','@sg:m1014'],'≤':['≥','<','>','≠'],
+  n:{'+':['±','∓'],'×':['⋅'],'÷':[':','%'],'=':['≈','≤','≥','<','>','≠'],'ن':['@sg:m2614','@sg:43','@sg:54','@sg:m1014'],'≤':['≥','<','>','≠'],
      '(':['[','{','|','⟦','@iv:0','@iv:1','@iv:2'],')':[']','}','⟧','@iv:3','@iv:4','@iv:5'],
      '@sqrt':['@cbrt','@fx:\\n{4}{س}','@fx:\\n{ن}{س}'],
      '^':['@fx:^{2}','@fx:^{3}','@fx:^{−1}','@fx:^{ن}','@fx:^{\\f{1}{2}}'],'_':['@fx:_{1}','@fx:_{2}','@fx:_{0}','@fx:_{ن}','@fx:_{+}','@fx:_{−}'],
@@ -5386,7 +5387,7 @@ const KP_LP={
      'ع':['@sg:47','@sg:61','@sg:125','@sg:m1012','@fx:\\tld{ع}'],
      '∪':['∁','℘'],'⊂':['⊄','⊆','⊃'],
      'ط':['@sg:m2115','@fx:'+SGF('m2115')+'_{+}','@fx:'+SGF('m2115')+'^{*}'],
-     'ن':['@sg:m2614','@fx:'+SGF('m2614')+'_{+}','@fx:'+SGF('m2614')+'_{−}','@sg:42','@sg:43','@sg:54','@sg:m1014'],
+     'ن':['@sg:m2614','@sg:43','@sg:54','@sg:m1014'],
      'ح':['@sg:m211d','@fx:'+SGF('m211d')+'_{+}','@fx:'+SGF('m211d')+'_{−}','@fx:'+SGF('m211d')+'^{2}','@sg:69','@sg:80','@sg:90','@sg:m1028','@sg:67'],
      'θ':['α','β','γ','δ','λ','μ','σ','ω','φ','Δ'],
      '@fn:جا':['@fx:\\fn{جا}^{−1}','@fx:\\fn{جا}^{2}','@fn:قتا','@fx:\\fn{قتا}^{2}','@fx:\\fn{جاه}','@sg:m2011'],
@@ -6643,7 +6644,7 @@ document.addEventListener('keydown',e=>{ if((e.key==='Delete'||e.key==='Backspac
 $('wsPrev').addEventListener('click',e=>{ clearTimeout(wsClickT); const ee={target:e.target,clientX:e.clientX,clientY:e.clientY}; wsClickT=setTimeout(()=>wsPrevClick(ee),230); });
 function wsPrevClick(e){ const cv=e.target.closest('canvas'); if(!cv||!cv._hits) return; const r=cv.getBoundingClientRect(), y=(e.clientY-r.top)*cv._ph/r.height;
   const h=cv._hits.find(o=>y>=o.y0-3&&y<=o.y1+3&&!o.sp);
-  if(!h){ wsPopClose(); wsInsMenu(cv,e.clientX,e.clientY,y); return; }
+  if(!h){ wsPopClose(); wsInsClose(); return; }   // the insert window opens on a double click only (it used to pop up on every click on empty paper)
   if(h.i==null||h.i<0){ wsPopClose(); const hd=$('wsForm').querySelector('.ws-card'); if(h&&hd){ hd.scrollIntoView({block:'start',behavior:'smooth'}); wsStatus(L('الترويسة تُعدَّل من بطاقة «الترويسة والصفحة».')); } return; }
   wsPopOpen(h.i,true); }
 // the popup's buttons act when pressed: leaving a field (e.g. the number of rows) rebuilds the card, which used to swallow the click on «تم»
@@ -7894,11 +7895,11 @@ function wsInsAt(cv,y){   // where in the list a new item goes, and how much emp
 function wsInsMenu(cv,cx,cy,y){ wsInsClose(); const r=cv.getBoundingClientRect(), k=r.width/cv._pw, px=(cx-r.left)/k, py=y, pos=wsInsAt(cv,y);
   wsIns={cv,px,py,...pos}; const m=document.createElement('div'); m.id='wsInsMenu'; m.className='panel ws-insmenu';
   const kinds=WS_ADD_BAR.filter(([k])=>k!=='box'&&k!=='break');
-  m.innerHTML=`<div class="ws-insmenu-h">${L('أضف هنا:')}</div>`+kinds.map(([k,n])=>`<button type="button" class="btn sm" data-ins="${k}">+ ${L(n)}</button>`).join('')+`<button type="button" class="btn sm primary" data-ins="__fb">▭ ${L('مربع نص حر هنا')}</button>`;
-  document.body.appendChild(m); const mw=m.offsetWidth, mh=m.offsetHeight; m.style.left=Math.max(8,Math.min(innerWidth-mw-8,cx-mw/2))+'px'; m.style.top=Math.max(8,Math.min(innerHeight-mh-8,cy+12))+'px';
+  m.innerHTML=`<div class="ws-insmenu-h"><span>${L('أضف هنا:')}</span><button type="button" data-x="1" aria-label="×">✕</button></div>`+kinds.map(([k,n])=>`<button type="button" class="btn sm" data-ins="${k}">+ ${L(n)}</button>`).join('')+`<button type="button" class="btn sm primary" data-ins="__fb">▭ ${L('مربع نص حر هنا')}</button>`;
+  document.body.appendChild(m);
   const mk=$('wsInsMark')||(()=>{ const d=document.createElement('div'); d.id='wsInsMark'; d.className='ws-insmark'; $('wsPrev').appendChild(d); return d; })();
   Object.assign(mk.style,{left:(cv.offsetLeft+cv._ml*k)+'px',width:((cv._pw-cv._ml-cv._mr)*k)+'px',top:(cv.offsetTop+py*k)+'px'}); mk.hidden=false;
-  m.addEventListener('click',e=>{ const b=e.target.closest('[data-ins]'); if(!b) return; const k2=b.dataset.ins, I=wsIns; wsInsClose(); if(!I) return;
+  m.addEventListener('click',e=>{ if(e.target.closest('[data-x]')){ wsInsClose(); return; } const b=e.target.closest('[data-ins]'); if(!b) return; const k2=b.dataset.ins, I=wsIns; wsInsClose(); if(!I) return;
     if(k2==='__fb'){ const L0=wsFbList(), w=260, h=90, pw=I.cv._pw; L0.push({p:wsFbPageOf(I.cv),x:Math.round(Math.max(4,Math.min(pw-w-4,I.px-(uiLang==='en'?0:w)))),y:Math.round(Math.max(4,I.py)),w,h,text:'',fs:wsSz(ws.fsize)||18,fr:'single',al:''}); wsFbSel=L0.length-1; wsRefresh(true); setTimeout(()=>wsFbOpen(wsFbSel),120); return; }
     if(k2==='img'){ wsImgTarget=-1; wsImgInsertAt=I.at; $('wsImgIn').click(); return; }
     const it=WS_BLANK[k2](); if(I.gap>8) it.gap=String(Math.round(I.gap/37.795*2)/2); ws.items.splice(I.at,0,it); wsPopI=null; wsBuildForm(); wsRefresh(true); wsPopOpen(I.at,true); });
@@ -8638,7 +8639,8 @@ function wsIpOpen(c){ wsIpClose(); const key={i:c.i,k:c.k,r:c.r,c:c.c}, real=wsI
 }
 function wsIpAfter(){ if(wsIpPending){ const f=wsIpFind(wsIpPending); const p=wsIpPending; wsIpPending=null; if(f){ wsIpOpen(f.c); return; } }
   if(!wsIp) return; const r=wsIpReal(wsIp.key); if(!r){ wsIpClose(); return; } wsLastFld=r; if(wsIp.el.value!==r.value) wsIp.el.value=r.value; wsIpPlace(); }
-$('wsPrev').addEventListener('dblclick',e=>{ const cv=e.target.closest('canvas'); if(!cv||!cv._cells) return; clearTimeout(wsClickT); const r=cv.getBoundingClientRect(), x=(e.clientX-r.left)*cv._pw/r.width, y=(e.clientY-r.top)*cv._ph/r.height;
+$('wsPrev').addEventListener('dblclick',e=>{ if(!document.documentElement.getAttribute('data-dev')||document.documentElement.getAttribute('data-dev')!=='phone'){ const cv0=e.target.closest('canvas'); if(cv0&&cv0._hits&&cv0._pw){ const r0=cv0.getBoundingClientRect(), y0=(e.clientY-r0.top)*cv0._ph/r0.height; if(!cv0._hits.find(o=>y0>=o.y0-3&&y0<=o.y1+3&&!o.sp)){ clearTimeout(wsClickT); wsPopClose(); wsInsMenu(cv0,e.clientX,e.clientY,y0); return; } } }
+ const cv=e.target.closest('canvas'); if(!cv||!cv._cells) return; clearTimeout(wsClickT); const r=cv.getBoundingClientRect(), x=(e.clientX-r.left)*cv._pw/r.width, y=(e.clientY-r.top)*cv._ph/r.height;
   const hs=cv._cells.filter(c=>x>=c.x1&&x<=c.x2&&y>=c.y1&&y<=c.y2).sort((a,b)=>(a.x2-a.x1)*(a.y2-a.y1)-(b.x2-b.x1)*(b.y2-b.y1)); if(!hs.length) return; e.preventDefault(); if(wsPopI!=null) wsPopClose(); wsIpOpen(hs[0]); });
 document.addEventListener('pointerdown',e=>{ if(wsIp&&!e.target.closest('.ws-ip,.ws-ipbar,#wsAddRow,#wsTabs,.ws-pop,.ws-pane,.ui-mdl')) wsIpClose(); },true);
 (function(){ const wr=wsRender; wsRender=async function(){ const r=await wr.apply(this,arguments); try{ wsIpAfter(); }catch(e){} return r; };
