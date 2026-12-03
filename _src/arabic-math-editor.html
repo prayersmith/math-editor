@@ -1151,7 +1151,7 @@ function measure(str,s,it,rq){
   let m=mcache.get(key); if(m) return m;
   mctx.font=typeof rq==='string'?famFont(s,rq):rq?rqFont(s):fontOf(s,it); mctx.direction='ltr';
   const t=mctx.measureText(str);
-  m={w:t.width, a:(t.actualBoundingBoxAscent!=null?t.actualBoundingBoxAscent:0.7*s), d:(t.actualBoundingBoxDescent!=null?t.actualBoundingBoxDescent:0.2*s)};
+  m={w:t.width, a:(t.actualBoundingBoxAscent!=null?t.actualBoundingBoxAscent:0.7*s), d:(t.actualBoundingBoxDescent!=null?t.actualBoundingBoxDescent:0.2*s), r:(t.actualBoundingBoxRight!=null?t.actualBoundingBoxRight:t.width)};
   mcache.set(key,m); return m;
 }
 function disp(v,k){
@@ -1358,7 +1358,7 @@ function layItem0(n,cx,prev,prevItem){
       const hy=gt-0.1*s-hi.d, ly=gb+0.1*s+lo.a;
       b={w,a:-hy+hi.a,d:ly+lo.d,prims:[textPrim(n.v,gx,by,gs,false,rtl)],kids:[{b:lo,dx:(w-lo.w)/2,dy:ly},{b:hi,dx:(w-hi.w)/2,dy:hy}]};
     } else {
-      const gx=0.03*s, w1=measure('∫',gs,false).w; const hx=gx+m.w+0.02*s, lx=gx+m.w-w1*0.48;   // limits follow the last stroke, so ∬ and ∭ keep them clear
+      const gx=0.03*s, w1=measure('∫',gs,false).w; const inkR=gx+Math.min(m.w,m.r||m.w); const hx=inkR+0.05*s, lx=inkR-w1*0.30;   // limits follow the last stroke, so ∬ and ∭ keep them clear
       const hy=gt+hi.a*0.9, ly=gb-0.02*s;
       const w=Math.max(gx+m.w,hx+hi.w,lx+lo.w)+0.14*s;
       b={w,a:Math.max(-gt,-hy+hi.a),d:Math.max(gb,ly+lo.d),prims:[textPrim(n.v,gx,by,gs,false,rtl)],kids:[{b:lo,dx:lx,dy:ly},{b:hi,dx:hx,dy:hy}]};
@@ -1377,7 +1377,7 @@ function layItem0(n,cx,prev,prevItem){
     const m=measure('∫',gs,false), by=-ax+(m.a-m.d)/2, gt=by-m.a, gb=by+m.d, prims=[], kids=[]; let x=0.03*s, A=-gt, D=gb;
     for(let j=0;j<n.k;j++){
       const lo=layRow(n.c[2*j],c2), hi=layRow(n.c[2*j+1],c2);
-      const hx=x+w1+0.02*s, lx=x+w1*0.52, hy=gt+hi.a*0.9, ly=gb-0.02*s;
+      const hx=x+w1+0.02*s, lx=x+w1*0.70, hy=gt+hi.a*0.9, ly=gb-0.02*s;
       prims.push(textPrim('∫',x,by,gs,false,rtl)); kids.push({b:lo,dx:lx,dy:ly},{b:hi,dx:hx,dy:hy});
       A=Math.max(A,-hy+hi.a); D=Math.max(D,ly+lo.d); x=Math.max(x+w1,hx+hi.w,lx+lo.w)+0.06*s;
     }
