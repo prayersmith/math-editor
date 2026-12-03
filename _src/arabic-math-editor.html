@@ -527,6 +527,9 @@ html[data-dev="phone"] #wsDock{position:static;flex:0 0 auto;background:var(--pa
 html[data-dev="phone"] #ws #wsAddRow{border:0;box-shadow:none;padding:2px 6px 4px;background:none;margin:0;width:100%;flex:0 0 auto}
 html[data-dev="phone"] #ws .ws-top #wsTabs{display:contents}
 html[data-dev="phone"] #ws .ws-top #wsTabs .btn{flex:0 0 auto;white-space:nowrap}
+html[data-dev="phone"] #ws .ws-top #wsTabs .btn{padding-inline:8px}
+html[data-dev="phone"] #ws .ws-top #wsClose,html[data-dev="phone"] #ws .ws-top #wsQLib{padding-inline:11px}
+html[data-dev="phone"] #ws .ws-top #wsUndo,html[data-dev="phone"] #ws .ws-top #wsRedo{padding-inline:8px;min-width:0}
 html[data-dev="phone"] #ws .ws-top #wsListBtn{display:none}
 #wsViewBar{display:flex;gap:6px;align-items:center}
 html[data-dev="phone"] #wsDock #wsAddRow[hidden]{display:none}
@@ -9237,12 +9240,11 @@ window.addEventListener('orientationchange',()=>setTimeout(()=>{ if((load(DEV_KE
     zb.addEventListener('click',()=>{ zi=(zi+1)%ZS.length; const v=ZS[zi]; $('wsPrev').style.setProperty('--wsz',v+'%'); $('wsPrev').classList.toggle('wsz',v>100); zb.textContent='🔍 '+numTxt(v)+'%'; setTimeout(()=>{ try{ wsPhOverlay(); wsIpPlace(); wsPopHighlight(); }catch(e){} },60); });
     const lb=document.createElement('button'); lb.type='button'; lb.className='btn primary'; lb.id='wsPickBtn'; lb.textContent='📚 '+L('محفوظاتي'); lb.addEventListener('click',()=>pick());
     const pngB=document.createElement('button'); pngB.type='button'; pngB.className='btn'; pngB.id='wsPng'; pngB.textContent='🖼 '+L('صور الصفحات'); pngB.addEventListener('click',()=>exportPng()); more.appendChild(pngB);
-    { const tabsEl=$('wsTabs'), ar=$('wsAddRow'); const vb=document.createElement('div'); vb.id='wsViewBar'; vb.hidden=true; vb.appendChild(lb); vb.appendChild(zb); ar.appendChild(vb);
-      const vt=document.createElement('button'); vt.type='button'; vt.className='btn ws-tabbtn'; vt.dataset.rb='view'; vt.textContent='🔍 '+L('عرض'); const ib=tabsEl.querySelector('[data-rb="ins"]'); if(ib) ib.after(vt); else tabsEl.appendChild(vt);
+    { const tabsEl=$('wsTabs'), ar=$('wsAddRow'); more.appendChild(zb);
       top.insertBefore(tabsEl,$('wsQFile')); wsEl.style.setProperty('--wsdock','0px');
       more.appendChild($('wsTpl')); $('wsUndo').textContent='↶'; $('wsRedo').textContent='↷'; $('wsUndo').setAttribute('aria-label',L('تراجع')); $('wsRedo').setAttribute('aria-label',L('إعادة'));
       ['wsClose','wsQLib','wsUndo','wsRedo','wsTabs','wsQFile','wsQSave','wsQPrint','wsMoreBtn'].forEach(id=>{ const e=$(id); if(e) top.appendChild(e); });
-      [...top.children].forEach(e=>{ e.style.order=0; }); tabsEl.querySelectorAll('.btn').forEach(b=>{ b.style.order=0; }); if(wsRb) wsRbSet(wsRb); else wsRbApply(); }
+      [...top.children].forEach(e=>{ e.style.order=0; }); tabsEl.querySelectorAll('[data-rb]').forEach(b=>{ b.textContent=b.textContent.replace(/^[^\u0600-\u06FF]+/,'').trim(); }); $('wsClose').textContent=L('المحرر'); $('wsQLib').textContent=L('معادلاتي'); tabsEl.querySelectorAll('.btn').forEach(b=>{ b.style.order=0; }); if(wsRb) wsRbSet(wsRb); else wsRbApply(); }
     const vv=window.visualViewport; if(vv){ const kb=()=>{ const off=Math.max(0,Math.round(window.innerHeight-(vv.height+vv.offsetTop))); wsEl.style.setProperty('--wskb',off+'px'); }; vv.addEventListener('resize',kb); vv.addEventListener('scroll',kb); kb(); }
   }
   function ask(){
