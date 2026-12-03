@@ -524,7 +524,11 @@ html:not([data-dev="phone"]) .ws-hl-edit{display:none}
 html[data-dev="phone"] #ws .ws-top .ws-title{display:none}
 html[data-dev="phone"] #ws .ws-ruler{display:none!important}
 html[data-dev="phone"] #wsDock{position:static;flex:0 0 auto;background:var(--panel,#fff);padding:0 6px 4px;display:flex;flex-direction:column;gap:4px}
-html[data-dev="phone"] #wsDock #wsAddRow{border:0;box-shadow:none;padding:0;background:none;margin:0;width:100%}
+html[data-dev="phone"] #ws #wsAddRow{border:0;box-shadow:none;padding:2px 6px 4px;background:none;margin:0;width:100%;flex:0 0 auto}
+html[data-dev="phone"] #ws .ws-top #wsTabs{display:contents}
+html[data-dev="phone"] #ws .ws-top #wsTabs .btn{flex:0 0 auto;white-space:nowrap}
+html[data-dev="phone"] #ws .ws-top #wsListBtn{display:none}
+#wsViewBar{display:flex;gap:6px;align-items:center}
 html[data-dev="phone"] #wsDock #wsAddRow[hidden]{display:none}
 html[data-dev="phone"] #wsDock #wsTabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
 html[data-dev="phone"] #wsDock #wsTabs .btn{flex:0 0 auto;white-space:nowrap}
@@ -8598,7 +8602,7 @@ wsFmtTbl.addEventListener('click',e=>{ const b=e.target.closest('[data-tblall]')
 
 // ---- ribbon tabs like Office: Format / Table / Insert. One shows at a time; click again to hide, so the page gets the screen ----
 let wsRb='';
-function wsRbApply(){ const ar=$('wsAddRow'); ar.hidden=!wsRb; wsAddBar.hidden=wsRb!=='ins'; wsFmtBar.hidden=wsRb!=='fmt'; wsFmtTbl.hidden=wsRb!=='tbl';
+function wsRbApply(){ const ar=$('wsAddRow'); ar.hidden=!wsRb; wsAddBar.hidden=wsRb!=='ins'; wsFmtBar.hidden=wsRb!=='fmt'; wsFmtTbl.hidden=wsRb!=='tbl'; { const vb=$('wsViewBar'); if(vb) vb.hidden=wsRb!=='view'; }
   document.querySelectorAll('#wsTabs [data-rb]').forEach(b=>b.classList.toggle('primary',b.dataset.rb===wsRb)); try{ wsFmtSync(); }catch(e){} setTimeout(()=>{ try{ wsTopSet(); wsRulerDraw(); }catch(e){} },30); }
 function wsRbSet(k){ if(k&&wsRb!==k&&wsPaneOpen) wsPaneSet(''); wsRb=(!k||wsRb===k)?'':k; wsRbApply(); }
 $('wsTabs').addEventListener('click',e=>{ const b=e.target.closest('[data-rb]'); if(!b) return; if(b.dataset.rb==='ins'&&document.documentElement.dataset.dev==='phone'){ wsInsMenu(null,0,0,0); return; } wsRbSet(b.dataset.rb); });
@@ -9000,8 +9004,6 @@ function wsEqDigApply(val){ const to=val.slice(-2)==='ar'?'ar':'en', all=val.ind
     const rf=wsRefresh; wsRefresh=function(){ const r=rf.apply(this,arguments); try{ $('wsForm').querySelectorAll('input[data-k="rt"]').forEach(inp=>{ const d=inp.__rtx; if(d&&d.__last!==inp.value&&document.activeElement!==d) render(d,inp); }); }catch(e){} return r; };
   })();
   // the format bar is always visible in its own line: no tab to open, nothing to click first
-  const ra=wsRbApply; wsRbApply=function(){ if(!wsRb) wsRb='fmt'; ra(); $('wsAddRow').hidden=false; wsFmtBar.hidden=false; try{ wsTopSet(); }catch(e){} };
-  const fb2=tabs.querySelector('[data-rb="fmt"]'); if(fb2) fb2.style.display='none';
   const st2=document.createElement('style'); st2.textContent='#wsFmtBar{gap:5px 6px}#wsFmtBar .btn.sm,#wsFmtBar select,#wsFmtBar input{padding-inline:7px}'; document.head.appendChild(st2);
   wsRbApply();
 })();
@@ -9235,9 +9237,12 @@ window.addEventListener('orientationchange',()=>setTimeout(()=>{ if((load(DEV_KE
     zb.addEventListener('click',()=>{ zi=(zi+1)%ZS.length; const v=ZS[zi]; $('wsPrev').style.setProperty('--wsz',v+'%'); $('wsPrev').classList.toggle('wsz',v>100); zb.textContent='🔍 '+numTxt(v)+'%'; setTimeout(()=>{ try{ wsPhOverlay(); wsIpPlace(); wsPopHighlight(); }catch(e){} },60); });
     const lb=document.createElement('button'); lb.type='button'; lb.className='btn primary'; lb.id='wsPickBtn'; lb.textContent='📚 '+L('محفوظاتي'); lb.addEventListener('click',()=>pick());
     const pngB=document.createElement('button'); pngB.type='button'; pngB.className='btn'; pngB.id='wsPng'; pngB.textContent='🖼 '+L('صور الصفحات'); pngB.addEventListener('click',()=>exportPng()); more.appendChild(pngB);
-    const dock=document.createElement('div'); dock.id='wsDock'; const tabsEl=$('wsTabs'); dock.appendChild(tabsEl); dock.appendChild($('wsAddRow')); tabsEl.insertBefore(zb,tabsEl.firstChild); tabsEl.insertBefore(lb,tabsEl.firstChild); wsEl.insertBefore(dock,top.nextSibling);
-    const sync=()=>{ wsEl.style.setProperty('--wsdock','0px'); };
-    try{ new ResizeObserver(sync).observe(dock); }catch(e){} sync();
+    { const tabsEl=$('wsTabs'), ar=$('wsAddRow'); const vb=document.createElement('div'); vb.id='wsViewBar'; vb.hidden=true; vb.appendChild(lb); vb.appendChild(zb); ar.appendChild(vb);
+      const vt=document.createElement('button'); vt.type='button'; vt.className='btn ws-tabbtn'; vt.dataset.rb='view'; vt.textContent='🔍 '+L('عرض'); const ib=tabsEl.querySelector('[data-rb="ins"]'); if(ib) ib.after(vt); else tabsEl.appendChild(vt);
+      top.insertBefore(tabsEl,$('wsQFile')); wsEl.style.setProperty('--wsdock','0px');
+      more.appendChild($('wsTpl')); $('wsUndo').textContent='↶'; $('wsRedo').textContent='↷'; $('wsUndo').setAttribute('aria-label',L('تراجع')); $('wsRedo').setAttribute('aria-label',L('إعادة'));
+      ['wsClose','wsQLib','wsUndo','wsRedo','wsTabs','wsQFile','wsQSave','wsQPrint','wsMoreBtn'].forEach(id=>{ const e=$(id); if(e) top.appendChild(e); });
+      [...top.children].forEach(e=>{ e.style.order=0; }); tabsEl.querySelectorAll('.btn').forEach(b=>{ b.style.order=0; }); if(wsRb) wsRbSet(wsRb); else wsRbApply(); }
     const vv=window.visualViewport; if(vv){ const kb=()=>{ const off=Math.max(0,Math.round(window.innerHeight-(vv.height+vv.offsetTop))); wsEl.style.setProperty('--wskb',off+'px'); }; vv.addEventListener('resize',kb); vv.addEventListener('scroll',kb); kb(); }
   }
   function ask(){
