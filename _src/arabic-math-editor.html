@@ -5399,6 +5399,7 @@ function lxFromLatex(src){
         if(v==='('||v==='['){ const cl=v==='('?')':']', q=findClose(v,cl); if(q>=0){ const r=row(()=>p===q); p=q+1; return [N.par(v,true,r)]; } }
         if(v==='|'){ const q=findClose('|','|'); if(q>=0){ const r=row(()=>p===q); p=q+1; return [N.par('|',true,r)]; } }
       } else if(v==='{'){ const q=(()=>{ let d=0; for(let k=p;k<T.length;k++){ const x=T[k]; if(x.k==='ch'&&x.e&&x.v==='{') d++; else if(x.k==='ch'&&x.e&&x.v==='}'){ if(d===0) return k; d--; } } return -1; })(); if(q>=0){ const r=row(()=>p===q); p=q+1; return [N.par('{',true,r)]; } return [C('{')]; }
+      if(v==='.'&&rtl&&state.nums==='as'){ const a=T[p-2], b=T[p]; if(a&&b&&a.k==='ch'&&b.k==='ch'&&/^[0-9٠-٩۰-۹]$/.test(a.v)&&/^[0-9٠-٩۰-۹]$/.test(b.v)) return [C('٫')]; }   // decimal mark between digits: Arabic ٫ like the editor's own key
       return [chItem(v)];
     }
     const v=t.v;
