@@ -510,7 +510,7 @@ html[data-dev="phone"] .ws-prev canvas{width:100%}
 html[data-dev="phone"] .ws-fmtbar select,html[data-dev="phone"] .ws-fmtbar input,html[data-dev="phone"] .fm-tbl select{max-width:130px}
 
 /* worksheet on the phone: short top bar, tools dock at the bottom, one tap to write */
-html[data-dev="phone"] #ws{padding-bottom:var(--wsdock,104px)}
+html[data-dev="phone"] #ws{padding-bottom:0}
 html[data-dev="phone"] #ws .ws-top{flex:0 0 auto;min-height:50px;align-items:center;flex-wrap:nowrap;overflow:visible}
 html[data-dev="phone"] #ws .ws-top{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;gap:6px}
 html[data-dev="phone"] #ws .ws-top::-webkit-scrollbar{display:none}
@@ -523,7 +523,7 @@ html[data-dev="phone"] .ws-hl-edit{position:absolute;top:-14px;inset-inline-end:
 html:not([data-dev="phone"]) .ws-hl-edit{display:none}
 html[data-dev="phone"] #ws .ws-top .ws-title{display:none}
 html[data-dev="phone"] #ws .ws-ruler{display:none!important}
-html[data-dev="phone"] #wsDock{position:fixed;left:0;right:0;bottom:var(--wskb,0px);z-index:60;background:var(--panel,#fff);border-top:1px solid var(--line,#d5dbe6);box-shadow:0 -4px 14px rgba(0,0,0,.12);padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+html[data-dev="phone"] #wsDock{position:static;flex:0 0 auto;background:var(--panel,#fff);padding:0 6px 4px;display:flex;flex-direction:column;gap:4px}
 html[data-dev="phone"] #wsDock #wsAddRow{border:0;box-shadow:none;padding:0;background:none;margin:0;width:100%}
 html[data-dev="phone"] #wsDock #wsAddRow[hidden]{display:none}
 html[data-dev="phone"] #wsDock #wsTabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
@@ -536,7 +536,7 @@ html[data-dev="phone"] #wsFmtBar #wsFmtCol{order:3}
 html[data-dev="phone"] #wsFmtBar #wsFmtFont{order:4}
 html[data-dev="phone"] #wsFmtBar [data-rv]{display:none}
 html[data-dev="phone"] .ws-form .ws-pane.open{position:fixed;z-index:90;inset-inline:0;top:auto;bottom:0;width:auto;max-height:72vh;overflow:auto;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.3);grid-template-columns:1fr;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
-html[data-dev="phone"] .ws-pop{z-index:70;bottom:calc(var(--wsdock,104px) + var(--wskb,0px));max-height:48vh}
+html[data-dev="phone"] .ws-pop{z-index:70;bottom:var(--wskb,0px);max-height:48vh}
 html[data-dev="phone"] #wsMore{position:fixed;left:0;right:0;bottom:0;z-index:80;border-radius:18px 18px 0 0;padding:14px 12px calc(16px + env(safe-area-inset-bottom));max-height:78vh;overflow:auto;display:flex;flex-wrap:wrap;gap:8px;box-shadow:0 -6px 24px rgba(0,0,0,.25);animation:phUp .2s ease-out}
 html[data-dev="phone"] #wsMore[hidden]{display:none}
 html[data-dev="phone"] #wsMore .ws-more-h{order:-3} html[data-dev="phone"] #wsMore #wsPrint,html[data-dev="phone"] #wsMore #wsSaveBtn,html[data-dev="phone"] #wsMore #wsPng{order:-2}   /* print / save PDF·Word / page images first */
@@ -8601,7 +8601,7 @@ let wsRb='';
 function wsRbApply(){ const ar=$('wsAddRow'); ar.hidden=!wsRb; wsAddBar.hidden=wsRb!=='ins'; wsFmtBar.hidden=wsRb!=='fmt'; wsFmtTbl.hidden=wsRb!=='tbl';
   document.querySelectorAll('#wsTabs [data-rb]').forEach(b=>b.classList.toggle('primary',b.dataset.rb===wsRb)); try{ wsFmtSync(); }catch(e){} setTimeout(()=>{ try{ wsTopSet(); wsRulerDraw(); }catch(e){} },30); }
 function wsRbSet(k){ if(k&&wsRb!==k&&wsPaneOpen) wsPaneSet(''); wsRb=(!k||wsRb===k)?'':k; wsRbApply(); }
-$('wsTabs').addEventListener('click',e=>{ const b=e.target.closest('[data-rb]'); if(b) wsRbSet(b.dataset.rb); });
+$('wsTabs').addEventListener('click',e=>{ const b=e.target.closest('[data-rb]'); if(!b) return; if(b.dataset.rb==='ins'&&document.documentElement.dataset.dev==='phone'){ wsInsMenu(null,0,0,0); return; } wsRbSet(b.dataset.rb); });
 (function(){ const ps=wsPaneSet; wsPaneSet=function(k){ if(k&&wsPaneOpen!==k&&wsRb){ wsRb=''; wsRbApply(); } return ps.apply(this,arguments); }; })();
 wsRbApply();
 [['🎨 تنسيق','🎨 Format'],['▦ جدول','▦ Table'],['＋ إدراج','＋ Insert'],['انقر داخل جدول (صح وخطأ أو أسئلة موضوعية) لتنسّقه','Click inside a table (true/false or objective questions) to format it']].forEach(([a,b])=>{ if(!EN[a]) EN[a]=b; });
@@ -9235,8 +9235,8 @@ window.addEventListener('orientationchange',()=>setTimeout(()=>{ if((load(DEV_KE
     zb.addEventListener('click',()=>{ zi=(zi+1)%ZS.length; const v=ZS[zi]; $('wsPrev').style.setProperty('--wsz',v+'%'); $('wsPrev').classList.toggle('wsz',v>100); zb.textContent='🔍 '+numTxt(v)+'%'; setTimeout(()=>{ try{ wsPhOverlay(); wsIpPlace(); wsPopHighlight(); }catch(e){} },60); });
     const lb=document.createElement('button'); lb.type='button'; lb.className='btn primary'; lb.id='wsPickBtn'; lb.textContent='📚 '+L('محفوظاتي'); lb.addEventListener('click',()=>pick());
     const pngB=document.createElement('button'); pngB.type='button'; pngB.className='btn'; pngB.id='wsPng'; pngB.textContent='🖼 '+L('صور الصفحات'); pngB.addEventListener('click',()=>exportPng()); more.appendChild(pngB);
-    const dock=document.createElement('div'); dock.id='wsDock'; const tabsEl=$('wsTabs'); dock.appendChild($('wsAddRow')); dock.appendChild(tabsEl); tabsEl.insertBefore(zb,tabsEl.firstChild); tabsEl.insertBefore(lb,tabsEl.firstChild); wsEl.appendChild(dock);
-    const sync=()=>{ const h=Math.round(dock.getBoundingClientRect().height); wsEl.style.setProperty('--wsdock',(h+8)+'px'); };
+    const dock=document.createElement('div'); dock.id='wsDock'; const tabsEl=$('wsTabs'); dock.appendChild(tabsEl); dock.appendChild($('wsAddRow')); tabsEl.insertBefore(zb,tabsEl.firstChild); tabsEl.insertBefore(lb,tabsEl.firstChild); wsEl.insertBefore(dock,top.nextSibling);
+    const sync=()=>{ wsEl.style.setProperty('--wsdock','0px'); };
     try{ new ResizeObserver(sync).observe(dock); }catch(e){} sync();
     const vv=window.visualViewport; if(vv){ const kb=()=>{ const off=Math.max(0,Math.round(window.innerHeight-(vv.height+vv.offsetTop))); wsEl.style.setProperty('--wskb',off+'px'); }; vv.addEventListener('resize',kb); vv.addEventListener('scroll',kb); kb(); }
   }
