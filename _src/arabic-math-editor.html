@@ -923,6 +923,7 @@ html[data-dev="phone"].ph-set .phws,html[data-dev="phone"].ph-pal.ph-set .phws{d
 (function(){
 'use strict';
 const APP_VER = '1.6.0';
+const WEB_BUILD = 'v85';   // = VERSION in sw.js; shown in «عن المحرر» so we can tell which web/phone build a device has
 let uiLang=(()=>{ try{ return localStorage.getItem('arabic-eq-ui')==='en'?'en':'ar'; }catch(e){ return 'ar'; } })();
 let MFK=''; let MF = '"MF Two", Amiri, "Noto Sans Math", "Cambria Math", "Times New Roman", serif';
 let MF_SVG = "'MF Two', Amiri, 'Noto Sans Math', 'Cambria Math', 'Times New Roman', serif";
@@ -4991,7 +4992,7 @@ const MENUS=[
     ['وضع الواجهة: حاسوب / تابلت / جوال',()=>devPick()],
     ['ربط المحرر بـ Word',()=>{ doLinkWord(); },()=>!!(DESK&&DESK.linkWord)],
     ['البحث عن تحديث',()=>DESK.checkUpdate(),()=>!!(DESK&&DESK.checkUpdate)],
-    ['عن المحرر',()=>{ const say=v=>setStatus('محرر المعادلات العربي — الإصدار '+(v||APP_VER)+' — إعداد: أ. محمد حسن المتولي',true); if(DESK&&DESK.about) DESK.about(); else if(DESK&&DESK.version) DESK.version().then(say,()=>say('')); else say(''); }]]]
+    ['عن المحرر',()=>{ const say=v=>setStatus('محرر المعادلات العربي — الإصدار '+(v||APP_VER)+((DESK&&DESK.version)?'':' — البناء: '+WEB_BUILD)+' — إعداد: أ. محمد حسن المتولي',true); if(DESK&&DESK.about) DESK.about(); else if(DESK&&DESK.version) DESK.version().then(say,()=>say('')); else say(''); }]]]
 ];
 let openMenu=-1, openItems=[];
 const menuItems=i=>typeof MENUS[i][1]==='function'?MENUS[i][1]():MENUS[i][1];
@@ -9155,7 +9156,8 @@ function devAuto(){
   const coarse=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches;
   const vw=window.innerWidth||1200;
   const vh=window.innerHeight||1200;
-  if(vw<=700||(coarse&&Math.min(vw,vh)<=500)) return 'phone';   // a phone held sideways is still a phone
+  const sc=Math.min(screen.width||9999,screen.height||9999);   // the real screen: Chrome's «desktop site» mode inflates the page width but not this
+  if(vw<=700||(coarse&&(Math.min(vw,vh)<=500||sc<=500))) return 'phone';   // a phone held sideways is still a phone
   if(coarse&&vw<=1400) return 'tablet';
   return 'desk';
 }
