@@ -4882,6 +4882,14 @@ function mlWsThumb(){ try{ const c=document.querySelector('#wsPrev > canvas'); i
 const mlIsFig=d=>{ try{ const ls=JSON.parse(d.j).lines; return ls.length===1&&ls[0].items.length===1&&ls[0].items[0].t==='fig'; }catch(e){ return false; } };
 async function mlSaveEq(name,folder){ if(!hasContent()){ setStatus('اكتب معادلة أولًا.'); return false; }
   const data={j:ser(doc),st:stNow()}; await mlPut({id:mlId(),kind:mlIsFig(data)?'fig':'eq',name,folder:folder||'',t:Date.now(),data}); return true; }
+async function mlSaveEqAsk(name,folder){   // several lines: save each line on its own («السطر ١» …) or all together as one full equation
+  const o=JSON.parse(ser(doc)), ls=(o.lines||[]).filter(l=>l&&l.items&&l.items.length);
+  if(ls.length<2||mlIsFig({j:ser(doc)})){ return (await mlSaveEq(name,folder))?1:0; }
+  const c=await uiChoice(L('في المحرر')+' '+numTxt(ls.length)+' '+L('أسطر. كيف تحفظها؟'),[['lines',L('كل سطر على حدة'),true],['one',L('معادلة كاملة واحدة')],['x',L('إلغاء')]]);
+  if(c==='one') return (await mlSaveEq(name,folder))?1:0;
+  if(c!=='lines') return 0;
+  const st=stNow(); let t=Date.now(); for(let i=0;i<ls.length;i++){ await mlPut({id:mlId(),kind:'eq',name:name+' — '+L('السطر')+' '+numTxt(i+1),folder:folder||'',t:t-i,data:{j:JSON.stringify({...o,lines:[ls[i]]}),st}}); }
+  return ls.length; }
 async function mlSaveWs(name,folder){ await mlPut({id:mlId(),kind:'ws',name,folder:folder||'',t:Date.now(),data:JSON.parse(JSON.stringify(ws)),thumb:mlWsThumb()}); }
 function mlOpenEq(d){ act(()=>{ doc=JSON.parse(d.j); Object.assign(state,d.st||{}); link(); const l=doc.lines[doc.lines.length-1]; cur={row:l,i:l.items.length}; }); syncAll(); renderPal(); }
 function mlInsertEq(d){ const src=JSON.parse(d.j).lines; { let r0=cur.row; while(r0._p) r0=r0._p._pr; if(r0.items.length&&cur.row===r0&&cur.i===r0.items.length) newline(); }   // a second saved equation starts on its own line
@@ -4927,7 +4935,7 @@ const ML_KIND={eq:'معادلة',fig:'رسم',ws:'ورقة عمل'};
   ov.addEventListener('click',async e=>{ const b=e.target.closest('button'); if(!b) return;
     if(b.dataset.f!=null){ mlFolder=b.dataset.f; draw(); return; }
     if(b.id==='mlNewF'){ const f=await askFolder(''); if(f){ mlFolder=f; draw(); } return; }
-    if(b.id==='mlSaveEq'){ if(!hasContent()){ note(L('المحرر فارغ.')); return; } const nm=((await uiPrompt(L('اسم الملف:'),mlIsFig({j:ser(doc)})?L('رسم'):L('معادلة')))||'').trim(); if(!nm) return; await mlSaveEq(nm,mlFolder); note(L('حُفظ في المكتبة.')); draw(); return; }
+    if(b.id==='mlSaveEq'){ if(!hasContent()){ note(L('المحرر فارغ.')); return; } const nm=((await uiPrompt(L('اسم الملف:'),mlIsFig({j:ser(doc)})?L('رسم'):L('معادلة')))||'').trim(); if(!nm) return; const k0=await mlSaveEqAsk(nm,mlFolder); if(!k0) return; note(k0>1?L('حُفظت الأسطر في المكتبة.'):L('حُفظ في المكتبة.')); draw(); return; }
     if(b.id==='mlSaveWs'){ const nm=((await uiPrompt(L('اسم الورقة:'),ws.title||L('ورقة عمل')))||'').trim(); if(!nm) return; await mlSaveWs(nm,mlFolder); note(L('حُفظت الورقة في المكتبة.')); draw(); return; }
     if(b.id==='mlBackup'){ const all=await mlAll(); if(!all.length){ note(L('المكتبة فارغة.')); return; }
       const d=new Date(), fn='مكتبتي-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
@@ -9309,7 +9317,7 @@ window.addEventListener('orientationchange',()=>setTimeout(()=>{ if((load(DEV_KE
     const sv=document.createElement('button'); sv.type='button'; sv.className='btn phonly'; sv.id='phSave'; sv.textContent='💾'; sv.setAttribute('aria-label',L('حفظ')); sv.title=L('حفظ'); const hb=$('phWsBtn'); (hb&&hb.parentNode?hb.parentNode:bw.parentNode).insertBefore(sv,hb||bw);
     sv.addEventListener('click',async()=>{ if(!hasContent()){ setStatus(L('اكتب معادلة أولًا.')); return; } let n=0; try{ n=(await mlAll()).filter(x=>x.kind==='eq'||x.kind==='fig').length; }catch(e){}
       const nm=((await uiPrompt(L('اسم المعادلة:'),L('معادلة')+' '+numTxt(n+1)))||'').trim(); if(!nm){ focusEd(); return; }
-      try{ await mlSaveEq(nm,mlFolder||''); setStatus(L('حُفظت')+' «'+nm+'» '+L('في مكتبتي.'),true); }catch(e){ setStatus(L('تعذّر الحفظ.')); } focusEd(); }); })();
+      try{ const k0=await mlSaveEqAsk(nm,mlFolder||''); if(k0) setStatus(k0>1?L('حُفظت الأسطر كل سطر على حدة في مكتبتي.'):L('حُفظت')+' «'+nm+'» '+L('في مكتبتي.'),true); }catch(e){ setStatus(L('تعذّر الحفظ.')); } focusEd(); }); })();
   // the placeholder says what to do on a phone
   const ph=wsPhOverlay; wsPhOverlay=function(){ ph.apply(this,arguments); if(!isPh()) return; $('wsPrev').querySelectorAll('.ws-ph').forEach(d=>{ d.textContent=L('اضغط للكتابة'); }); };
 })();
