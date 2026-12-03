@@ -5008,7 +5008,7 @@ const MENUS=[
     ['مكتبتي…',()=>openMyLib()],
     '-',
     ['نسخ كصورة',()=>doCopy(false,'image')],['نسخ كجدول يُعبّأ في Word',()=>doCopy(false,'table')],
-    ['نسخ كنص LaTeX',()=>doCopyLatex(false)],['نسخ LaTeX بين $$',()=>doCopyLatex(true)],
+    ['نسخ كنص LaTeX',()=>doCopyLatex(false)],['نسخ LaTeX بأرقام عربية',()=>doCopyLatex(false,true)],['نسخ LaTeX بين $$',()=>doCopyLatex(true)],['تنزيل كملف SVG',()=>doDownloadSVG(),()=>!DESK],
     ['تنزيل PNG',()=>$('btnDl').click(),()=>!$('btnDl').hidden],
     ['مشاركة الصورة',()=>$('btnShare').click(),()=>!$('btnShare').hidden],
     ['نسخ رابط التعديل',()=>$('btnLink').click(),()=>!$('btnLink').hidden]]],
@@ -5221,12 +5221,12 @@ const LX_FN={'جا':'\\sin ','جتا':'\\cos ','ظا':'\\tan ','ظتا':'\\cot '
 const LX_BIG={'∫':'\\int','∮':'\\oint','∬':'\\iint','∭':'\\iiint','∑':'\\sum','∏':'\\prod','⋃':'\\bigcup','⋂':'\\bigcap','⋁':'\\bigvee','⋀':'\\bigwedge'};
 const LX_OPEN={'(':'(','[':'[','{':'\\{','|':'|','‖':'\\|','⌊':'\\lfloor ','⌈':'\\lceil ','⟨':'\\langle '};
 const LX_CLOSE={'(':')','[':']','{':'\\}','|':'|','‖':'\\|','⌊':'\\rfloor ','⌈':'\\rceil ','⟨':'\\rangle '};
-let lxSkipped=0;
+let lxSkipped=0, lxAr=false;
 function lxRow(r){
   const out=[]; let ar=null;
   const flush=()=>{ if(ar!==null){ out.push('\\text{'+ar+'}'); ar=null; } };
   for(const n of ((r&&r.items)||[])){
-    if(n.t==='ch' && n.k!=='sg' && !n.sg && /^[\u0621-\u064A\u0640\u0671-\u06D3]+$/.test(n.v)){ ar=(ar||'')+n.v; continue; }
+    if(n.t==='ch' && n.k!=='sg' && !n.sg && (/^[\u0621-\u064A\u0640\u0671-\u06D3]+$/.test(n.v) || (lxAr && /^[٠-٩۰-۹٫]$/.test(n.v)))){ ar=(ar||'')+n.v; continue; }
     if(n.t==='ch' && n.k==='sp' && ar!==null){ ar+=' '; continue; }
     flush();
     const x=lxNode(n,out);
@@ -5303,12 +5303,36 @@ async function copyText(t){
   try{ if(navigator.clipboard&&navigator.clipboard.writeText){ await navigator.clipboard.writeText(t); return true; } }catch(e){}
   try{ const ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); const ok=document.execCommand('copy'); ta.remove(); return ok; }catch(e){ return false; }
 }
-async function doCopyLatex(wrap){
+async function doCopyLatex(wrap,arDigits){
   const lines=targetLines();
   if(!linesHaveContent(lines)){ setStatus(hasSel()?'الجزء المحدد فارغ.':'اكتب معادلة أولًا.'); return; }
-  let t=toLatex(lines); if(wrap) t='$$ '+t+' $$';
+  lxAr=!!arDigits; let t; try{ t=toLatex(lines); }finally{ lxAr=false; } if(wrap) t='$$ '+t+' $$';
   const ok=await copyText(t);
-  setStatus(ok?('نُسخت المعادلة بصيغة LaTeX'+(lxSkipped?' (مع '+lxSkipped+' عنصر لا يُحوَّل: شكل أو قسمة).':'.')):'تعذّر النسخ.',ok);
+  setStatus(ok?('نُسخت المعادلة بصيغة LaTeX'+(arDigits?' بأرقام عربية':'')+(lxSkipped?' (مع '+lxSkipped+' عنصر لا يُحوَّل: شكل أو قسمة).':'.')):'تعذّر النسخ.',ok);
+}
+/* ---------- SVG: the editor's own drawing as vector; only the small MF Two font is embedded, Arabic fonts come from the viewer's machine ---------- */
+function equationSVG(lines){
+  const L=layLines(lines||doc.lines), m=0.18*S0;
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+  L.lines.forEach(l=>{ if(l.w<=0) return; x0=Math.min(x0,l.x); x1=Math.max(x1,l.x+l.w); y0=Math.min(y0,l.y-l.a); y1=Math.max(y1,l.y+l.d); });
+  (L.labs||[]).forEach(q=>{ x0=Math.min(x0,q.x); x1=Math.max(x1,q.x+q.w); });
+  if(!isFinite(x0)) return '';
+  const body=primsSVG(L.prims.filter(p=>p.t!=='ph'),false);
+  const used=new Set(['MF Two']); (body.match(/font-family="[^"]*"/g)||[]).forEach(a=>a.slice(13,-1).split(',').forEach(n=>used.add(n.replace(/['"]/g,'').trim())));
+  let css=''; for(const ss of Array.from(document.styleSheets)){ try{ for(const r of Array.from(ss.cssRules)){ if(r.type===5){ const fam=(r.style.getPropertyValue('font-family')||'').replace(/["']/g,'').trim(); if(used.has(fam)) css+=r.cssText+'\n'; } } }catch(e){} }
+  const k=(+$('pt').value*96/72)/S0, W=x1-x0+2*m, H=y1-y0+2*m;
+  const bg=state.bg==='white'?`<rect x="${f2(x0-m)}" y="${f2(y0-m)}" width="${f2(W)}" height="${f2(H)}" fill="#fff"/>`:'';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${f2(W*k)}" height="${f2(H*k)}" viewBox="${f2(x0-m)} ${f2(y0-m)} ${f2(W)} ${f2(H)}" color="#000" font-family="${MF_SVG}" role="img" aria-label="${esc(speakLines(lines||doc.lines))}"><style>${css}</style>${bg}${body}</svg>`;
+}
+async function doDownloadSVG(){
+  const lines=targetLines();
+  if(!linesHaveContent(lines)){ setStatus('اكتب معادلة أولًا.'); return; }
+  try{
+    const svg=equationSVG(lines); if(!svg){ setStatus('تعذّر إنشاء الملف.'); return; }
+    const d=new Date(), name='معادلة-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'.svg';
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    setStatus('نُزّل ملف SVG بنفس رسم المحرر. الخط العربي (مثل Amiri) يُؤخذ من جهاز من يفتحه، وللمطابقة التامة استعمل الصورة PNG.',true);
+  }catch(e){ setStatus('تعذّر تنزيل SVG.'); }
 }
 const payload=lines=>JSON.stringify({j:ser({lines}),s:[state.dir,state.nums,state.align,state.lnum,state.fontAr||'',state.fontEn||'',state.mathAlef||'on']});
 async function encodeLines(lines){
