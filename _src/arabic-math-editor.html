@@ -5685,7 +5685,7 @@ function initPhone(){
     tray.innerHTML=G.map(([h,a],gi)=>`<div class="qt-h">${h}</div><div class="qt-g">${a.map(([l],i)=>`<button type="button" role="menuitem" data-g="${gi}" data-i="${i}">${l}</button>`).join('')}</div>`).join('');
     document.body.appendChild(tray); document.body.appendChild(fab);
     const close=()=>{ tray.hidden=true; fab.setAttribute('aria-expanded','false'); };
-    fab.addEventListener('click',e=>{ e.stopPropagation(); tray.hidden=!tray.hidden; fab.setAttribute('aria-expanded',String(!tray.hidden)); });
+    fab.addEventListener('click',e=>{ e.stopPropagation(); tray.querySelectorAll('[data-g="0"]').forEach(b=>{ const o=G[0][1][+b.dataset.i][0]; b.textContent=(state.dir==='rtl'&&SWAP[o])||o; }); tray.hidden=!tray.hidden; fab.setAttribute('aria-expanded',String(!tray.hidden)); });
     tray.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const f=G[+b.dataset.g][1][+b.dataset.i][1]; close(); f(); });
     document.addEventListener('click',e=>{ if(!tray.hidden&&!e.target.closest('#qtTray,#qtFab')) close(); });
   })();
