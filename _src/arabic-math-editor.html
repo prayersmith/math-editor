@@ -1273,7 +1273,7 @@ const AR_DIG = '٠١٢٣٤٥٦٧٨٩';
 const DSYM = '\uE000';   // Arabic derivative sign (as in دص/دس of the textbooks), drawn in layItem
 
 const NA=()=>state.nums==='ar'||(state.nums==='as'&&state.dir!=='ltr');   // Arabic digits for generated numbers: «as I type» follows the writing direction
-const state = {dir:'rtl', nums:'as', typeNums:(document.documentElement.getAttribute('data-dev')==='phone'?'ar':'as'), align:'right', lnum:'none', textMode:false, zoom:1, bg:'white', fontAr:'', fontEn:'', mathAlef:'on', mz:(()=>{ try{ return localStorage.getItem('arabic-eq-mz')||'on'; }catch(e){ return 'on'; } })()};
+const state = {dir:'rtl', nums:'as', typeNums:'ar', align:'right', lnum:'none', textMode:false, zoom:1, bg:'white', fontAr:'', fontEn:'', mathAlef:'on', mz:(()=>{ try{ return localStorage.getItem('arabic-eq-mz')||'on'; }catch(e){ return 'on'; } })()};
 const stNow=()=>({dir:state.dir,nums:state.nums,align:state.align,lnum:state.lnum,fontAr:state.fontAr||'',fontEn:state.fontEn||'',mathAlef:state.mathAlef||'on'});
 let doc, cur, undoS=[], redoS=[], lastL=null, focused=false, sel=null;
 
@@ -2094,6 +2094,9 @@ function typeChar(ch){
     case ' ': if(hasSel()) deleteSel(); ins(C(' ','sp')); return;
     case 'ـ': { const pv=cur.i>0?cur.row.items[cur.i-1]:null; if(pv&&pv.t==='ch'&&pv.k==='var'&&/^[ء-ي]$/.test(pv.v)) pv.v+='ـ'; return; }
   }
+  if(ch==='ا'&&!hasSel()){   // «نها» typed as three letters (not in text mode) becomes the limit sign, with its limit box and body place
+    const it=cur.row.items, i=cur.i, isV=(x,v)=>x&&x.t==='ch'&&x.k==='var'&&x.v===v, b4=i>=3?it[i-3]:null;
+    if(isV(it[i-1],'ه')&&isV(it[i-2],'ن')&&!(b4&&b4.t==='ch'&&/[\u0621-\u064A]/.test(b4.v))){ it.splice(i-2,2); cur.i=i-2; placeNode(N.lim('نها')); return; } }
   if(hasSel()) deleteSel();
   ins(C(ch));
 }
