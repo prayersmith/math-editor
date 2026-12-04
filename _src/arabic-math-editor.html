@@ -520,6 +520,10 @@ html[data-dev="phone"] .dlg-back>.dlg,html[data-dev="phone"] .dlg-back>.panel{wi
 html[data-dev="phone"] .dlg-back>.dlg::before,html[data-dev="phone"] .ui-mdl-b::before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:44px;height:5px;border-radius:3px;background:var(--line)}
 html[data-dev="phone"] .dlg-body{grid-template-columns:1fr}
 html[data-dev="phone"] .ui-mdl{place-items:end center}
+html[data-dev="phone"] #phMic{display:none!important}
+html[data-dev="phone"] #phPen{position:relative}
+html[data-dev="phone"] #phPen::after{content:"";position:absolute;top:5px;inset-inline-start:5px;width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.55}
+html[data-dev="phone"] #phPen.rec{background:#b3261e;color:#fff;border-color:#b3261e}
 .cpm{display:flex;flex-direction:column;gap:5px;max-height:72vh;overflow:auto}.cpm h4{margin:6px 0 0;font-size:13px;color:var(--muted,#666)}.cpm .btn{width:100%;text-align:start;min-height:0;padding:8px 12px;font-size:15px}#phCopyMore{min-width:36px;padding-inline:8px}
 html[data-dev="phone"] .ui-mdl-b{width:100%;border-radius:18px 18px 0 0;position:relative;padding-top:26px;padding-bottom:calc(16px + env(safe-area-inset-bottom));animation:phUp .2s ease-out}
 html[data-dev="phone"] .ws-fbpop,html[data-dev="phone"] .ws-insmenu{max-width:calc(100vw - 16px)}
@@ -824,8 +828,8 @@ html[data-dev="phone"].ph-set .phws,html[data-dev="phone"].ph-pal.ph-set .phws{d
         <button type="button" class="btn" id="phRedo" aria-label="إعادة"><b>↷</b>إعادة</button>
         <button type="button" class="btn" id="phPal" aria-label="تبديل اللوحة"><b>∑</b><span id="phPalL">رموز</span></button>
         <button type="button" class="btn" id="phKb" aria-pressed="false" aria-label="لوحة مفاتيح الهاتف"><b>⌨</b>مفاتيح</button>
-        <button type="button" class="btn" id="phPen" aria-label="القلم"><b>✎</b>قلم</button>
-        <button type="button" class="btn" id="phMic" aria-pressed="false" aria-label="الإملاء الصوتي"><b>🎤</b>إملاء</button>
+        <button type="button" class="btn" id="phPen" aria-label="القلم. اضغط مطولًا للإملاء الصوتي" title="القلم. اضغط مطولًا للإملاء الصوتي"><b>✎</b>قلم</button>
+        <button type="button" class="btn" id="phMic" aria-pressed="false" aria-label="الإملاء الصوتي" hidden><b>🎤</b>إملاء</button>
         <button type="button" class="btn primary" id="phCopy" aria-label="نسخ المعادلة"><b>⧉</b>نسخ</button>
         <button type="button" class="btn" id="phCopyMore" aria-label="خيارات النسخ واللصق">▾</button>
         <button type="button" class="btn" id="phSet" aria-pressed="false" aria-label="الإعدادات"><b>⚙</b><span id="phSetL">إعدادات</span></button>
@@ -8006,9 +8010,13 @@ if(!SR){ $('btnMic').title=L('الأوامر الصوتية غير متاحة ف
     const left=more&&(rtl?!atEnd:!atStart), right=more&&(rtl?!atStart:!atEnd); el.style.setProperty('--fl',left?'18px':'0px'); el.style.setProperty('--fr',right?'18px':'0px'); };
   el.addEventListener('scroll',fade,{passive:true}); window.addEventListener('resize',fade); if(window.ResizeObserver) new ResizeObserver(fade).observe(el); setTimeout(fade,300); })();
 $('btnPen').addEventListener('click',()=>{ if($('penPad').hidden) openPen(); else closePen(); });
-$('phPen').addEventListener('click',()=>$('btnPen').click());
+(function(){ const pb=$('phPen'); let t=0, fired=false;   // tap = pen, long press = voice dictation (the mic button is no longer a separate key)
+  pb.addEventListener('pointerdown',()=>{ fired=false; clearTimeout(t); if(typeof SR==='undefined'||!SR) return; t=setTimeout(()=>{ fired=true; try{ navigator.vibrate&&navigator.vibrate(20); }catch(e){} $('btnMic').click(); },450); });
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>pb.addEventListener(ev,()=>clearTimeout(t)));
+  pb.addEventListener('contextmenu',e=>e.preventDefault());
+  pb.addEventListener('click',()=>{ if(fired){ fired=false; return; } $('btnPen').click(); }); })();
 $('phMic').addEventListener('click',()=>$('btnMic').click()); if(!SR) $('phMic').hidden=true;
-new MutationObserver(()=>$('phMic').setAttribute('aria-pressed',$('btnMic').getAttribute('aria-pressed')||'false')).observe($('btnMic'),{attributes:true,attributeFilter:['aria-pressed']});
+new MutationObserver(()=>{ const on=$('btnMic').getAttribute('aria-pressed')||'false'; $('phMic').setAttribute('aria-pressed',on); $('phPen').classList.toggle('rec',on==='true'); }).observe($('btnMic'),{attributes:true,attributeFilter:['aria-pressed']});
 $('penIns').addEventListener('click',()=>{ if(!penStrokes.length) return; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; penStrokes.forEach(st=>st.forEach(([x,y])=>{ x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y); }));
   const k=Math.max(x1-x0,y1-y0,1)/1000, pad=penCv.clientHeight||240;
   const p={k:1,h:(y1-y0)/pad,ww:(x1-x0)/pad,st:penStrokes.map(st=>({w:+(st.w||2.4).toFixed(2),poly:st.poly?1:0,pts:st.map(q=>[Math.round((q[0]-x0)/k),Math.round((q[1]-y0)/k)])}))};
