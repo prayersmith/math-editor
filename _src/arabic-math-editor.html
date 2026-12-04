@@ -4825,6 +4825,7 @@ const TOOLS=(()=>{
   dlg('nline','nline',null,'خط الأعداد',ALG,'خط اعداد');
   add('latexin','إدراج من LaTeX',TOOL,()=>openLatexDialog(),'لاتكس latex لصق ادراج تحويل');
   add('latex','نسخ كنص LaTeX',TOOL,()=>doCopyLatex(false),'لاتكس latex نسخ صيغة نص');
+  add('latexres','نسخ LaTeX للأبحاث (حروف لاتينية)',TOOL,()=>doCopyLatex(false,false,true),'لاتكس latex بحث أبحاث مجلة لاتينية حروف');
   add('latexar','نسخ LaTeX عربي (يطابق المحرر)',TOOL,()=>doCopyLatexAr(false),'لاتكس latex عربي katibmath نسخ');
   add('latexdoc','نسخ مستند LaTeX كاملًا (XeLaTeX)',TOOL,()=>doCopyLatexAr(true),'لاتكس latex مستند كامل xelatex katibmath');
   add('frac','كسر',ALG,()=>act(()=>placeNode(N.frac())),'كسور بسط مقام');
@@ -5017,7 +5018,7 @@ const MENUS=[
     ['مكتبتي…',()=>openMyLib()],
     '-',
     ['نسخ كصورة',()=>doCopy(false,'image')],['نسخ كجدول يُعبّأ في Word',()=>doCopy(false,'table')],
-    ['نسخ كنص LaTeX',()=>doCopyLatex(false)],['نسخ LaTeX بأرقام عربية',()=>doCopyLatex(false,true)],['نسخ LaTeX بين $$',()=>doCopyLatex(true)],['نسخ LaTeX عربي (يطابق المحرر)',()=>doCopyLatexAr(false)],['نسخ مستند LaTeX كاملًا (XeLaTeX)',()=>doCopyLatexAr(true)],['إدراج من LaTeX…',()=>openLatexDialog()],['تنزيل كملف SVG',()=>doDownloadSVG(),()=>!DESK],
+    ['نسخ كنص LaTeX',()=>doCopyLatex(false)],['نسخ LaTeX بأرقام عربية',()=>doCopyLatex(false,true)],['نسخ LaTeX بين $$',()=>doCopyLatex(true)],['نسخ LaTeX للأبحاث (حروف لاتينية)',()=>doCopyLatex(false,false,true)],['نسخ LaTeX عربي (يطابق المحرر)',()=>doCopyLatexAr(false)],['نسخ مستند LaTeX كاملًا (XeLaTeX)',()=>doCopyLatexAr(true)],['إدراج من LaTeX…',()=>openLatexDialog()],['تنزيل كملف SVG',()=>doDownloadSVG(),()=>!DESK],
     ['تنزيل PNG',()=>$('btnDl').click(),()=>!$('btnDl').hidden],
     ['مشاركة الصورة',()=>$('btnShare').click(),()=>!$('btnShare').hidden],
     ['نسخ رابط التعديل',()=>$('btnLink').click(),()=>!$('btnLink').hidden]]],
@@ -5230,11 +5231,14 @@ const LX_FN={'جا':'\\sin ','جتا':'\\cos ','ظا':'\\tan ','ظتا':'\\cot '
 const LX_BIG={'∫':'\\int','∮':'\\oint','∬':'\\iint','∭':'\\iiint','∑':'\\sum','∏':'\\prod','⋃':'\\bigcup','⋂':'\\bigcap','⋁':'\\bigvee','⋀':'\\bigwedge'};
 const LX_OPEN={'(':'(','[':'[','{':'\\{','|':'|','‖':'\\|','⌊':'\\lfloor ','⌈':'\\lceil ','⟨':'\\langle '};
 const LX_CLOSE={'(':')','[':']','{':'\\}','|':'|','‖':'\\|','⌊':'\\rfloor ','⌈':'\\rceil ','⟨':'\\rangle '};
-let lxSkipped=0, lxAr=false;
+let lxSkipped=0, lxAr=false, lxLat=false;
+const LXLAT={'س':'x','ص':'y','ع':'z','أ':'a','ب':'b','ج':'c','د':'d','ن':'n','م':'m','ل':'l','ك':'k'};
 function lxRow(r){
-  const out=[]; let ar=null;
+  const out=[]; let ar=null; const runLen=new Map();
+  if(lxLat){ const it=(r&&r.items)||[], isA=n=>n&&n.t==='ch'&&n.k!=='txt'&&/^[\u0621-\u064A\u0640\u0671-\u06D3]+$/.test(n.v); for(let i=0;i<it.length;){ if(!isA(it[i])){ i++; continue; } let j=i; while(j<it.length&&isA(it[j])) j++; for(let k=i;k<j;k++) runLen.set(it[k],j-i); i=j; } }
   const flush=()=>{ if(ar!==null){ out.push('\\text{'+ar+'}'); ar=null; } };
   for(const n of ((r&&r.items)||[])){
+    if(lxLat && runLen.get(n)<=2 && LXLAT[n.v.replace(/\u0640/g,'')]){ flush(); out.push(LXLAT[n.v.replace(/\u0640/g,'')]); continue; }
     if(n.t==='ch' && n.k!=='sg' && !n.sg && (/^[\u0621-\u064A\u0640\u0671-\u06D3]+$/.test(n.v) || (lxAr && /^[٠-٩۰-۹٫]$/.test(n.v)))){ ar=(ar||'')+n.v; continue; }
     if(n.t==='ch' && n.k==='sp' && ar!==null){ ar+=' '; continue; }
     flush();
@@ -5258,7 +5262,7 @@ function lxNode(n,out){
       if(/^[\u0621-\u064A\u0640\u0671-\u06D3]+$/.test(v)) return '\\text{'+v+'}';
       return v;
     }
-    case 'fn': return LX_FN[n.v]||('\\operatorname{'+(/[\u0621-\u064A]/.test(n.v)?'':'')+n.v+'}');
+    case 'fn': if(lxLat&&n.v==='نق') return 'r'; return LX_FN[n.v]||('\\operatorname{'+(/[\u0621-\u064A]/.test(n.v)?'':'')+n.v+'}');
     case 'frac': return '\\frac'+G(0)+G(1);
     case 'sqrt': return '\\sqrt'+G(0);
     case 'root': { const i=R(0); return '\\sqrt'+(i?'['+i+']':'')+G(1); }
@@ -5618,12 +5622,12 @@ async function openLatexDialog(){
   if(t==null) t=await uiPrompt('الصق نص LaTeX هنا ليتحول إلى معادلة قابلة للتعديل','');
   if(t) pasteLatex(t);
 }
-async function doCopyLatex(wrap,arDigits){
+async function doCopyLatex(wrap,arDigits,latin){
   const lines=targetLines();
   if(!linesHaveContent(lines)){ setStatus(hasSel()?'الجزء المحدد فارغ.':'اكتب معادلة أولًا.'); return; }
-  lxAr=!!arDigits; let t; try{ t=toLatex(lines); }finally{ lxAr=false; } if(wrap) t='$$ '+t+' $$';
+  lxAr=!!arDigits; lxLat=!!latin; let t; try{ t=toLatex(lines); }finally{ lxAr=false; lxLat=false; } if(wrap) t='$$ '+t+' $$';
   const ok=await copyText(t);
-  setStatus(ok?('نُسخت المعادلة بصيغة LaTeX'+(arDigits?' بأرقام عربية':'')+(lxSkipped?' (مع '+lxSkipped+' عنصر لا يُحوَّل: شكل أو قسمة).':'.')):'تعذّر النسخ.',ok);
+  setStatus(ok?('نُسخت المعادلة بصيغة LaTeX'+(arDigits?' بأرقام عربية':'')+(latin?' للأبحاث بحروف لاتينية':'')+(lxSkipped?' (مع '+lxSkipped+' عنصر لا يُحوَّل: شكل أو قسمة).':'.')):'تعذّر النسخ.',ok);
 }
 /* ---------- SVG: the editor's own drawing as vector; only the small MF Two font is embedded, Arabic fonts come from the viewer's machine ---------- */
 function equationSVG(lines){
