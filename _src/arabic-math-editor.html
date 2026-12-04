@@ -7910,11 +7910,11 @@ $('penTrain').addEventListener('click',()=>{ penTrainI=penTrainI>=0?-1:0; penStr
 $('penClose').addEventListener('click',closePen);
 /* ---------------- voice: dictate equations, and build worksheets by speaking ---------------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const vNorm=t=>String(t||'').replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة(?=\s|$)/g,'ه').replace(/[٠-٩]/g,d=>AR_DIG.indexOf(d)).replace(/\s+/g,' ').trim();
+const vNorm=t=>String(t||'').replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة(?=\s|$)/g,'ه').replace(/[٠-٩]/g,d=>AR_DIG.indexOf(d)).replace(/٫/g,'.').replace(/\s+/g,' ').trim();
 const V_NUM={'صفر':0,'واحد':1,'واحده':1,'اثنان':2,'اثنين':2,'اتنين':2,'ثلاث':3,'ثلاثه':3,'اربع':4,'اربعه':4,'خمس':5,'خمسه':5,'ست':6,'سته':6,'سبع':7,'سبعه':7,'ثمان':8,'ثماني':8,'ثمانيه':8,'تسع':9,'تسعه':9,'عشر':10,'عشره':10,'عشرين':20,'عشرون':20,'ثلاثين':30,'اربعين':40,'خمسين':50,'مئه':100,'ميه':100,
   'zero':0,'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,'eight':8,'nine':9,'ten':10};
 function vNumAt(words,i){ const w=words[i]; if(w==null) return null; if(/^\d+([.,]\d+)?$/.test(w)) return {v:+w.replace(',','.'),n:1};
-  const c=w.replace(/^و/,''), c2=c.replace(/^ب/,''); if(c in V_NUM) return {v:V_NUM[c],n:1}; if(c2 in V_NUM) return {v:V_NUM[c2],n:1}; if(c==='احدى'||c==='احد'){ return {v:11,n:2}; } return null; }
+  const c=(w in V_NUM)?w:w.replace(/^و/,''), c2=c.replace(/^ب/,''); if(c in V_NUM) return {v:V_NUM[c],n:1}; if(c2 in V_NUM) return {v:V_NUM[c2],n:1}; if(c==='احدى'||c==='احد'){ return {v:11,n:2}; } return null; }
 function vFirstNum(t){ const w=vNorm(t).split(' '); for(let i=0;i<w.length;i++){ const m=vNumAt(w,i); if(m) return m.v; } return null; }
 // spoken mathematics: س تربيع زائد ٣ س يساوي صفر · ١ على ٢ · جذر ٢٥ · x squared plus 3x equals 0
 const V_VAR={'س':'س','سين':'س','ص':'ص','صاد':'ص','ع':'ع','عين':'ع','ل':'ل','لام':'ل','م':'م','ميم':'م','ن':'ن','نون':'ن','ك':'ك','كاف':'ك','ا':'أ','الف':'أ','ب':'ب','باء':'ب','بي':'ب','ج':'ج','جيم':'ج','د':'د','دال':'د','ه':'ه','هاء':'ه','ط':'π','باي':'π','pi':'π','x':'x','ex':'x','y':'y','why':'y','z':'z','a':'a','b':'b','c':'c','n':'n'};
