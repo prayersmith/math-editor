@@ -568,6 +568,7 @@ html[data-dev="phone"] #wsMore[data-mode="more"]>[data-sec]{display:none!importa
 html[data-dev="phone"] #wsSaveMenu[hidden]{display:flex!important;flex-direction:column;gap:6px;position:static;box-shadow:none;border:0;padding:0}
 html[data-dev="phone"] #wsSaveMenu .btn{width:100%;text-align:start}
 html[data-dev="phone"] #wsSaveMenu #wsPng{order:9}
+html[data-dev="phone"] #wsSaveMenu #wsEqPng{order:10}
 html[data-dev="phone"] #wsFileMenu #wsImpMenu[hidden]{display:grid!important}
 html[data-dev="phone"] #ws .ws-top #wsUndo,html[data-dev="phone"] #ws .ws-top #wsRedo{padding-inline:8px;min-width:0}
 html[data-dev="phone"] #ws .ws-top #wsListBtn{display:none}
@@ -4962,7 +4963,7 @@ const ML_KIND={eq:'معادلة',fig:'رسم',ws:'ورقة عمل'};
     <div class="ml-folders" id="mlFolders"></div>
     <div class="ml-save" id="mlSave"></div>
     <div class="ml-list" id="mlList"></div>
-    <div class="ml-foot"><button type="button" class="btn" id="mlBackup">${L('نسخة احتياطية')}</button><button type="button" class="btn" id="mlRestore">${L('استعادة من نسخة')}</button><input type="file" id="mlRestoreIn" accept=".json,application/json" hidden><span class="fd-note" id="mlNote"></span></div>
+    <div class="ml-foot"><button type="button" class="btn" id="mlPngAll">🖼 ${L('كل معادلاتي صور PNG')}</button><button type="button" class="btn" id="mlBackup">${L('نسخة احتياطية')}</button><button type="button" class="btn" id="mlRestore">${L('استعادة من نسخة')}</button><input type="file" id="mlRestoreIn" accept=".json,application/json" hidden><span class="fd-note" id="mlNote"></span></div>
     <p class="fd-note">${L('المكتبة محفوظة في هذا المتصفح على هذا الجهاز. احفظ «نسخة احتياطية» من وقت لآخر في جهازك أو في Google Drive، وافتحها بـ «استعادة» على أي جهاز آخر.')}</p></div>`;
   document.body.appendChild(ov);
   const inWs=()=>!$('ws').hidden;
@@ -4981,6 +4982,19 @@ const ML_KIND={eq:'معادلة',fig:'رسم',ws:'ورقة عمل'};
       return `<div class="card ml-card" data-id="${x.id}"><div class="th">${th}</div><div class="ml-meta"><strong>${esc(x.name)}</strong><span class="fd-note">${L(ML_KIND[x.kind]||'')}${x.folder?' · 📁 '+esc(x.folder):''} · ${new Date(x.t).toLocaleDateString(uiLang==='en'?'en-GB':'ar-KW')}</span></div>
         <div class="row"><button type="button" class="btn sm" data-a="open">${L('فتح')}</button>${ins?`<button type="button" class="btn sm" data-a="ins">${ins}</button>`:''}<button type="button" class="btn sm" data-a="ren">${L('تسمية')}</button><button type="button" class="btn sm" data-a="mv">${L('نقل')}</button><button type="button" class="btn sm" data-a="del">${L('حذف')}</button></div></div>`; }).join('');
   }
+window.mlExportAllPng=async function(note,folder){
+  const all=(await mlAll()).filter(x=>(x.kind==='eq'||x.kind==='fig')&&(!folder||x.folder===folder||x.folder.startsWith(folder+' / '))); if(!all.length){ note(L('لا توجد معادلات لتحفظها.')); return; } if(!downloads){ note(L('التنزيل غير متاح في هذا العرض.')); return; }
+      const keep=stNow(), ob=state.bg, files=[], used={}; 
+      try{ for(let i=0;i<all.length;i++){ const x=all[i]; note(numTxt(i+1)+' / '+numTxt(all.length)+' …'); await new Promise(r=>setTimeout(r,0));
+          try{ Object.assign(state,{lnum:'none'},x.data.st||{}); state.bg='white'; const lines=JSON.parse(x.data.j).lines; const code=await encodeLines(lines);
+            let cv=exportCanvas(6,lines); if(cv.width>9000||cv.height>9000) cv=exportCanvas(3,lines); const dpi=Math.round(96*cv.width/(cv._g.wPt*96/72));
+            const bytes=await pngBytes(cv,dpi,code); let nm=String(x.name||'معادلة').replace(/[\\/:*?"<>|]/g,'-').trim()||'معادلة'; used[nm]=(used[nm]||0)+1; if(used[nm]>1) nm+='-'+used[nm];
+            files.push({name:numTxt(i+1).replace(/[^0-9]/g,'')||String(i+1),data:bytes,_n:nm}); }catch(e){ console.error('mlpng',e&&e.message); } finally{ Object.assign(state,keep); state.bg=ob; } }
+        files.forEach((f,i)=>{ f.name=String(i+1).padStart(3,'0')+'-'+f._n+'.png'; });
+        if(!files.length){ note(L('تعذّر إنشاء الصور.')); return; }
+        const d=new Date(); await downloads.save({filename:'معادلاتي-صور-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.zip',data:zipStore(files)}); note(numTxt(files.length)+' '+L('صورة PNG في ملف مضغوط واحد.'));
+      }catch(e){ note(e&&e.code==='declined'?L('أُلغي التنزيل.'):L('تعذّر التنزيل.')); }
+};
   window.mlRefresh=()=>{ if(!ov.hidden) draw(); };
   window.openMyLib=async()=>{ closeMenu(); await mlMigrate(); try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(e){} note(''); ov.hidden=false; draw(); };
   const close=()=>{ ov.hidden=true; if(!inWs()) focusEd(); };
@@ -4998,6 +5012,7 @@ const ML_KIND={eq:'معادلة',fig:'رسم',ws:'ورقة عمل'};
     if(b.id==='mlBackup'){ const all=await mlAll(); if(!all.length){ note(L('المكتبة فارغة.')); return; }
       const d=new Date(), fn='مكتبتي-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
       try{ await downloads.save({filename:fn,data:new Blob([JSON.stringify({app:'arabic-math-editor-library',v:1,t:Date.now(),folders:mlFolders(),items:all,bank:(()=>{try{return JSON.parse(load('arabic-ws-bank')||'[]')}catch(e){return []}})(),wslib:(()=>{try{return JSON.parse(load('arabic-ws-lib')||'{}')}catch(e){return {}}})()})],{type:'application/json'})}); note(L('حُفظت النسخة الاحتياطية. عدد العناصر:')+' '+numTxt(all.length)); }catch(er){ if(!(er&&er.code==='declined')) note(L('تعذّر حفظ النسخة.')); } return; }
+    if(b.id==='mlPngAll'){ b.disabled=true; try{ await mlExportAllPng(note,mlFolder); } finally{ b.disabled=false; } return; }
     if(b.id==='mlRestore'){ $('mlRestoreIn').click(); return; }
     const card=b.closest('.ml-card'); if(!card) return; const all=await mlAll(), x=all.find(y=>y.id===card.dataset.id); if(!x) return; const a=b.dataset.a;
     if(a==='open'){ if(x.kind==='ws'){ ov.hidden=true; if(!inWs()) openWs(); ws=JSON.parse(JSON.stringify(x.data)); wsBuildForm(); wsRefresh(true); wsStatus(L('فُتحت الورقة')+' «'+x.name+'». '+L('احفظها من «مكتبتي» إن عدّلتها.'),true); }
@@ -9299,7 +9314,7 @@ document.addEventListener('click',e=>{ if(wsIp&&e.target.closest('#wsFmtBar butt
   menu.addEventListener('click',e=>{ if(e.target.closest('button.btn')&&e.target.id!=='wsLibDel') setTimeout(()=>setO(false),0); });
   lib.addEventListener('change',()=>setTimeout(()=>setO(false),0));
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!menu.hidden) setO(false); }); })();
-[['📁 الملف','📁 File'],['استيراد','Import'],['استيراد ملف جاهز للتعديل','Import a ready file to edit'],['إعادة الهامش','Reset margins'],['كل الصفحات في صورة واحدة','All pages in one image'],['كل صفحة بصورة مستقلة','Each page as a separate image'],['يعيد الجدول إلى عرضه ومكانه الافتراضيين','Restores the default width and position']].forEach(([a,b])=>{ if(!EN[a]) EN[a]=b; });
+[['📁 الملف','📁 File'],['استيراد','Import'],['استيراد ملف جاهز للتعديل','Import a ready file to edit'],['إعادة الهامش','Reset margins'],['كل معادلاتي صور PNG','All my equations as PNG images'],['لا توجد معادلات لتحفظها.','No equations to save.'],['صورة PNG في ملف مضغوط واحد.','PNG images in one ZIP file.'],['تعذّر إنشاء الصور.','Could not create the images.'],['كل الصفحات في صورة واحدة','All pages in one image'],['كل صفحة بصورة مستقلة','Each page as a separate image'],['يعيد الجدول إلى عرضه ومكانه الافتراضيين','Restores the default width and position']].forEach(([a,b])=>{ if(!EN[a]) EN[a]=b; });
 
 // digits of the equations: switch between Arabic ١٢٣ and English 123 for one item, or the whole sheet, without rewriting them
 function wsEqDig(eq,to){ if(!eq||!eq.j) return eq; let o; try{ o=JSON.parse(eq.j); }catch(e){ return eq; }
@@ -9804,6 +9819,7 @@ window.addEventListener('orientationchange',()=>setTimeout(()=>{ if((load(DEV_KE
     zb.addEventListener('click',()=>{ zi=(zi+1)%ZS.length; const v=ZS[zi]; $('wsPrev').style.setProperty('--wsz',v+'%'); $('wsPrev').classList.toggle('wsz',v>100); zb.textContent='🔍 '+numTxt(v)+'%'; setTimeout(()=>{ try{ wsPhOverlay(); wsIpPlace(); wsPopHighlight(); }catch(e){} },60); });
     const lb=document.createElement('button'); lb.type='button'; lb.className='btn primary'; lb.id='wsPickBtn'; lb.textContent='📚 '+L('محفوظاتي'); lb.addEventListener('click',()=>pick());
     const pngB=document.createElement('button'); pngB.type='button'; pngB.className='btn'; pngB.id='wsPng'; pngB.textContent='🖼 '+L('كل صفحة بصورة مستقلة'); pngB.addEventListener('click',()=>exportPng()); $('wsSaveMenu').appendChild(pngB);
+    const eqB=document.createElement('button'); eqB.type='button'; eqB.className='btn'; eqB.id='wsEqPng'; eqB.textContent='🖼 '+L('كل معادلاتي صور PNG'); eqB.addEventListener('click',async()=>{ eqB.disabled=true; try{ await mlMigrate(); await mlExportAllPng(m=>wsStatus(m,true),''); } finally{ eqB.disabled=false; } }); $('wsSaveMenu').appendChild(eqB);
     { const tabsEl=$('wsTabs'), ar=$('wsAddRow'); more.appendChild(zb);
       top.insertBefore(tabsEl,$('wsQFile')); wsEl.style.setProperty('--wsdock','0px');
       more.appendChild($('wsTpl')); $('wsUndo').textContent='↶'; $('wsRedo').textContent='↷'; $('wsUndo').setAttribute('aria-label',L('تراجع')); $('wsRedo').setAttribute('aria-label',L('إعادة'));
