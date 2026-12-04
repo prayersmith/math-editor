@@ -4825,6 +4825,8 @@ const TOOLS=(()=>{
   dlg('nline','nline',null,'خط الأعداد',ALG,'خط اعداد');
   add('latexin','إدراج من LaTeX',TOOL,()=>openLatexDialog(),'لاتكس latex لصق ادراج تحويل');
   add('latex','نسخ كنص LaTeX',TOOL,()=>doCopyLatex(false),'لاتكس latex نسخ صيغة نص');
+  add('latexar','نسخ LaTeX عربي (يطابق المحرر)',TOOL,()=>doCopyLatexAr(false),'لاتكس latex عربي katibmath نسخ');
+  add('latexdoc','نسخ مستند LaTeX كاملًا (XeLaTeX)',TOOL,()=>doCopyLatexAr(true),'لاتكس latex مستند كامل xelatex katibmath');
   add('frac','كسر',ALG,()=>act(()=>placeNode(N.frac())),'كسور بسط مقام');
   add('ldiv','القسمة المطولة',ALG,()=>act(()=>placeNode(N.ldiv())),'قسمه طويله');
   add('sdiv','القسمة التركيبية',ALG,()=>act(()=>placeNode(N.sdiv())),'قسمه تركيبيه');
@@ -5015,7 +5017,7 @@ const MENUS=[
     ['مكتبتي…',()=>openMyLib()],
     '-',
     ['نسخ كصورة',()=>doCopy(false,'image')],['نسخ كجدول يُعبّأ في Word',()=>doCopy(false,'table')],
-    ['نسخ كنص LaTeX',()=>doCopyLatex(false)],['نسخ LaTeX بأرقام عربية',()=>doCopyLatex(false,true)],['نسخ LaTeX بين $$',()=>doCopyLatex(true)],['إدراج من LaTeX…',()=>openLatexDialog()],['تنزيل كملف SVG',()=>doDownloadSVG(),()=>!DESK],
+    ['نسخ كنص LaTeX',()=>doCopyLatex(false)],['نسخ LaTeX بأرقام عربية',()=>doCopyLatex(false,true)],['نسخ LaTeX بين $$',()=>doCopyLatex(true)],['نسخ LaTeX عربي (يطابق المحرر)',()=>doCopyLatexAr(false)],['نسخ مستند LaTeX كاملًا (XeLaTeX)',()=>doCopyLatexAr(true)],['إدراج من LaTeX…',()=>openLatexDialog()],['تنزيل كملف SVG',()=>doDownloadSVG(),()=>!DESK],
     ['تنزيل PNG',()=>$('btnDl').click(),()=>!$('btnDl').hidden],
     ['مشاركة الصورة',()=>$('btnShare').click(),()=>!$('btnShare').hidden],
     ['نسخ رابط التعديل',()=>$('btnLink').click(),()=>!$('btnLink').hidden]]],
@@ -5306,6 +5308,102 @@ function toLatex(lines){
   if(!rows.length) return '';
   return rows.length>1?'\\begin{aligned}\n'+rows.join(' \\\\\n')+'\n\\end{aligned}':rows[0];
 }
+/* ---------- Arabic LaTeX (katibmath): the equation in VISUAL left-to-right order, so XeLaTeX/LuaLaTeX draws it as this editor does ---------- */
+const LXA_L={'ا':'Alef','ب':'Beh','ج':'Jeem','د':'Dal','و':'Waw','ز':'Zain','ح':'Hah','ط':'Tah','ي':'Yeh','ك':'Kaf','ل':'Lam','م':'Meem','ن':'Noon','س':'Seen','ع':'Ain','ف':'Feh','ص':'Sad','ق':'Qaf','ر':'Reh','ش':'Sheen','ت':'Teh','ث':'Theh','خ':'Khah','ذ':'Thal','ض':'Dad','ظ':'Zah','غ':'Ghain'};
+const LXA_FN={'جا':'\\jaa ','جتا':'\\jataa ','ظا':'\\dhaa ','ظتا':'\\dhataa ','قا':'\\qaa ','قتا':'\\qataa ','لو':'\\lugh ','لط':'\\lugt '};
+const LXA_BIG={'∑':'\\rsum','∫':'\\rint','∬':'\\riint','∭':'\\riiint','∮':'\\roint'};
+const LXA_MIR={'(':')',')':'(','[':']',']':'[','\\{':'\\}','\\}':'\\{','\\lfloor ':'\\rfloor ','\\rfloor ':'\\lfloor ','\\lceil ':'\\rceil ','\\rceil ':'\\lceil ','\\langle ':'\\rangle ','\\rangle ':'\\langle '};
+const lxaMir=g=>LXA_MIR[g]||g;
+const lxaEsc=s=>s.replace(/[\\{}$&#%_^~]/g,c=>c==='\\'?'\\textbackslash{}':c==='~'?'\\textasciitilde{}':c==='^'?'\\textasciicircum{}':'\\'+c);
+function lxvChar(n){
+  const v=n.v;
+  if(n.k==='sp'||v===' ') return '\\ ';
+  if(n.k==='num'){ if(/[0-9]/.test(v)) return AR_DIG[+v]; const j='۰۱۲۳۴۵۶۷۸۹'.indexOf(v); if(j>=0) return AR_DIG[j]; return (v==='٫'||v==='.')?'.':v; }
+  const s=(SWAP[v]||v).replace(/\u0640/g,'');
+  if(s==='،'||s==='؛'||s==='؟') return '\\text{\\textarabic{'+s+'}}';
+  if(LXA_L[s]) return '\\ar'+LXA_L[s]+' ';
+  if(/^[\u0621-\u064A\u0671-\u06D3]$/.test(s)) return '\\text{\\textarabic{'+s+'}}';
+  if(LX_SYM[s]!==undefined) return LX_SYM[s];
+  if(LX_GR[s]) return '\\'+LX_GR[s]+' ';
+  if(s==='∠') return '\\ranglesign ';
+  if(s==='∂') return '\\rpartial ';
+  if(/^[{}]$/.test(s)) return '\\'+s;
+  return /^[%#&$_]$/.test(s)?'\\'+s:s;
+}
+function lxvRow(r){
+  const it=(r&&r.items)||[], B=[];
+  const put=(s,g)=>{ const l=B[B.length-1]; if(g==='n'&&l&&l.g==='n') l.s+=s; else B.push({s,g}); };
+  for(let i=0;i<it.length;i++){
+    const n=it[i];
+    if(n.t==='ch'&&n.k==='txt'){
+      let s='', j=i; while(j<it.length&&it[j].t==='ch'&&it[j].k==='txt'){ s+=SWAP[it[j].v]||it[j].v; j++; } i=j-1;
+      put(/[\u0600-\u06FF]/.test(s)?'\\text{\\textarabic{'+lxaEsc(s)+'}}':'\\text{'+lxaEsc(s)+'}','t'); continue;
+    }
+    put(n.t==='ch'?lxvChar(n):lxvNode(n),n.t==='ch'&&n.k==='num'?'n':'o');
+  }
+  let out=''; for(const b of B.reverse()){ out+=b.s; if(/\\[A-Za-z]+$/.test(b.s)) out+=' '; }
+  return out.trim();
+}
+function lxvNode(n){
+  const V=i=>lxvRow(n.c&&n.c[i]), G=i=>{ const t=V(i); return t===''?'{}':'{'+t+'}'; };
+  const lim=(a,b)=>(V(a)?'_{'+V(a)+'}':'')+(V(b)?'^{'+V(b)+'}':'');
+  switch(n.t){
+    case 'frac': return '\\frac'+G(0)+G(1);
+    case 'sqrt': return '\\rsqrt'+G(0);
+    case 'root': return V(0)?'\\rroot'+G(0)+G(1):'\\rsqrt'+G(1);
+    case 'sup': return '{}^'+G(0);
+    case 'sub': return '{}_'+G(0);
+    case 'ssup': return '{}^'+G(0)+'_'+G(1);
+    case 'par': {
+      const o=n.o||'(', oc=n.oc||o;
+      const Lg=n.ro?(LX_CLOSE[o]||')'):(LX_OPEN[o]||o), Rg=n.cl===false?'.':(n.rc?(LX_OPEN[oc]||oc):(LX_CLOSE[oc]||oc));
+      return '\\left'+lxaMir(Rg)+V(0)+'\\right'+lxaMir(Lg);
+    }
+    case 'big': return (LXA_BIG[n.v]||LX_BIG[n.v]||n.v)+lim(0,1);
+    case 'mint': {
+      if(n.c.length===1) return (n.k===3?'\\riiint':'\\riint')+(V(0)?'_{'+V(0)+'}':'');
+      const P=[]; for(let i=0;i+1<n.c.length;i+=2) P.push('\\rint'+lim(i,i+1)+' '); return P.reverse().join('');
+    }
+    case 'lim': return (n.v==='نها'?'\\nihaya ':(LX_FN[n.v]||('\\operatorname{'+n.v+'}')))+(V(0)?'_{'+V(0)+'}':'');
+    case 'fn': return LXA_FN[n.v]||LX_FN[n.v]||('\\operatorname{'+(/[\u0600-\u06FF]/.test(n.v)?'\\text{\\textarabic{'+n.v+'}}':n.v)+'}');
+    case 'mat': { const rows=[]; for(let i=0;i<n.r;i++){ const cs=[]; for(let j=0;j<n.cols;j++) cs.push(V(i*n.cols+j)); rows.push(cs.reverse().join(' & ')); } return '\\begin{matrix}'+rows.join(' \\\\ ')+'\\end{matrix}'; }
+    case 'acc': {
+      const m={bar:'\\overline',arrow:'\\overleftarrow',both:'\\overleftrightarrow',dot:'\\dot',ddot:'\\ddot',tdot:'\\dddot',tilde:'\\tilde',cancel:'\\cancel',bcancel:'\\bcancel',xcancel:'\\xcancel',ubar:'\\underline',uarrow:'\\underleftarrow'};
+      return (m[n.v]||'')+'{'+V(0)+'}';
+    }
+    case 'arr': {
+      const up=V(0), dn=V(1), a=n.v;
+      if(a==='⇌') return '\\leftrightharpoons'+(up||dn?'^{'+up+'}_{'+dn+'}':'');
+      if(a==='⇄') return '\\rightleftarrows'+(up||dn?'^{'+up+'}_{'+dn+'}':'');
+      const cmd=a==='←'?'\\xrightarrow':a==='↔'?'\\xleftrightarrow':a==='⇒'?'\\xLeftarrow':'\\xleftarrow';
+      return cmd+(dn?'['+dn+']':'')+'{'+up+'}';
+    }
+    case 'brace': return n.pos==='u'?'\\underbrace{'+V(0)+'}'+(V(1)?'_{'+V(1)+'}':''):'\\overbrace{'+V(0)+'}'+(V(1)?'^{'+V(1)+'}':'');
+    case 'boxed': return '\\boxed{'+V(0)+'}';
+    case 'fact': return '\\arFact{'+V(0)+'}';
+    default: lxSkipped++; return '\\text{\\textarabic{'+(n.t==='fig'?'شكل':n.t==='ldiv'?'قسمة مطولة':n.t==='varith'?'عملية رأسية':'عنصر')+'}}';
+  }
+}
+const LXA_MARK='% ame:rtl  (Arabic Math Editor: written in visual order; needs XeLaTeX/LuaLaTeX and katibmath)';
+function lxvBody(lines){
+  lxSkipped=0;
+  const rows=(lines||[]).map(lxvRow).filter(t=>t.trim());
+  if(!rows.length) return '';
+  return rows.length>1?'\\begin{aligned}\n'+rows.map(r=>r+' &').join(' \\\\\n')+'\n\\end{aligned}':rows[0];
+}
+function toLatexVisual(lines){ const b=lxvBody(lines); return b?LXA_MARK+'\n\\[\n'+b+'\n\\]':''; }
+function latexDocument(lines){
+  const b=lxvBody(lines); if(!b) return '';
+  return LXA_MARK+'\n\\documentclass[a4paper,12pt]{article}\n\\usepackage[margin=2.5cm]{geometry}\n\\usepackage{amsmath,mathtools,cancel}\n\\usepackage{katibmath}\n\\pagestyle{empty}\n\\begin{document}\n\\noindent\n\\[\n'+b+'\n\\]\n\\end{document}\n';
+}
+async function doCopyLatexAr(full){
+  const lines=targetLines();
+  if(!linesHaveContent(lines)){ setStatus(hasSel()?'الجزء المحدد فارغ.':'اكتب معادلة أولًا.'); return; }
+  if(state.dir!=='rtl'){ setStatus('هذا التصدير للكتابة من اليمين إلى اليسار. بدّل الاتجاه أو استعمل «نسخ كنص LaTeX».'); return; }
+  const t=full?latexDocument(lines):toLatexVisual(lines);
+  const ok=await copyText(t);
+  setStatus(ok?((full?'نُسخ مستند LaTeX كامل. يُصدَر بـ XeLaTeX أو LuaLaTeX ويحتاج حزمة katibmath.':'نُسخت المعادلة بصيغة LaTeX العربي (katibmath) وتطابق شكلها في المحرر.')+(lxSkipped?' (مع '+lxSkipped+' عنصر لا يُحوَّل: شكل أو قسمة).':'')):'تعذّر النسخ.',ok);
+}
 async function copyText(t){
   try{ if(navigator.clipboard&&navigator.clipboard.writeText){ await navigator.clipboard.writeText(t); return true; } }catch(e){}
   try{ const ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); const ok=document.execCommand('copy'); ta.remove(); return ok; }catch(e){ return false; }
@@ -5347,14 +5445,36 @@ function lxTokenize(src){
   }
   return T;
 }
+const KAR={Alef:'ا',Beh:'ب',Jeem:'جـ',Dal:'د',Waw:'و',Zain:'ز',Hah:'ح',Tah:'ط',Yeh:'ي',Kaf:'ك',Lam:'ل',Meem:'م',Noon:'ن',Seen:'س',Ain:'ع',Feh:'ف',Sad:'ص',Qaf:'ق',Reh:'ر',Sheen:'ش',Teh:'ت',Theh:'ث',Khah:'خ',Thal:'ذ',Dad:'ض',Zah:'ظ',Ghain:'غ'};
+const KSYM={arReals:'ℝ',arNaturals:'ℕ',arIntegers:'ℤ',arRationals:'ℚ',arComplex:'ℂ',rpartial:'∂',rexists:'∃',rnexists:'∄',rpropto:'∝',ranglesign:'∠',rmeasuredangle:'∡'};
+const KBIG={rsum:'∑',rint:'∫',riint:'∬',riiint:'∭',roint:'∮',roiint:'∯',majmu:'∑'};
+const KFN={jaa:'جا',jataa:'جتا',dhaa:'ظا',dhataa:'ظتا',qaa:'قا',qataa:'قتا',lugh:'لو',lugt:'لط'};
+const LXI_SWAPINV=(()=>{ const o={}; for(const k in SWAP) o[SWAP[k]]=k; o['،']=','; o['؛']=';'; o['؟']='?'; return o; })();
+const LXI_MIRCH={'(':')',')':'(','[':']',']':'[','{':'}','}':'{','⟨':'⟩','⟩':'⟨','⌊':'⌋','⌋':'⌊','⌈':'⌉','⌉':'⌈'};
+function lxUnvisual(r){
+  const items=(r.items||[]).map(n=>{
+    if(n.t==='ch'){ if(n.k!=='num'&&LXI_SWAPINV[n.v]) n.v=LXI_SWAPINV[n.v]; return n; }
+    if(n.c){
+      n.c.forEach((c,i)=>{ if(c&&c.items) n.c[i]=lxUnvisual(c); });
+      if(n.t==='mat'){ for(let i=0;i<n.r;i++){ const row=n.c.slice(i*n.cols,(i+1)*n.cols).reverse(); row.forEach((c,j)=>{ n.c[i*n.cols+j]=c; }); } }
+    }
+    return n;
+  });
+  const B=[];
+  for(const n of items){ const g=n.t==='ch'&&(n.k==='num'||n.k==='txt')?n.k:null, l=B[B.length-1]; if(g&&l&&l.g===g) l.a.push(n); else B.push({g,a:[n]}); }
+  return R(...B.reverse().flatMap(b=>b.a));
+}
 function lxFromLatex(src){
-  src=String(src||'').replace(/\$\$?/g,' ').replace(/\\[\[\]()]/g,' ').replace(/\\(?:begin|end)\{(?:equation|displaymath|math|document)\*?\}/g,' ').replace(/\\(?:label|tag)\{[^}]*\}/g,' ');
+  src=String(src||''); const vis=/%\s*ame:rtl/.test(src)&&state.dir==='rtl';
+  const dm=/\\begin\{document\}([\s\S]*?)(?:\\end\{document\}|$)/.exec(src); if(dm) src=dm[1];
+  src=src.replace(/\$\$?/g,' ').replace(/\\[\[\]()]/g,' ').replace(/\\(?:begin|end)\{(?:equation|displaymath|math|document)\*?\}/g,' ').replace(/\\(?:label|tag)\{[^}]*\}/g,' ');
   src=src.replace(/(^|[^\\A-Za-z])(frac|dfrac|tfrac|sqrt|overline|boxed|text|mathrm|operatorname)(?=\s*\{)/g,'$1\\$2').replace(/(^|[^\\A-Za-z])(int|iint|sum|prod|lim)(?=\s*[_^])/g,'$1\\$2');   // a lost leading backslash (some copy paths drop it)
   const T=lxTokenize(src); let p=0, unknown=0; const rtl=state.dir==='rtl';
   const LXI_AR={x:'س',y:'ص',z:'ع',a:'أ',b:'ب',c:'جـ',d:'د',n:'ن',m:'م',l:'ل',k:'ك',A:'أ',B:'ب',C:'جـ',D:'د',M:'م',N:'ن'};
   const chItem=(v,tx)=>{
     if(/^[0-9٠-٩۰-۹]$/.test(v)){ const d=/[0-9]/.test(v)?+v:v>='۰'&&v<='۹'?'۰۱۲۳۴۵۶۷۸۹'.indexOf(v):AR_DIG.indexOf(v); if(rtl&&state.nums==='as') return C(AR_DIG[d]); return C(norm(v)); }
-    if(rtl&&!tx){ if(v==='r') return N.fn('نق'); if(LXI_AR[v]) return C(LXI_AR[v]); } if(v==='-') return C('−'); if(v==='*') return C('×'); if(v==="'") return C('′'); if(v==='~') return C(' ','sp'); return C(v); };
+    if(v==='٫') return C('.');
+    if(rtl&&!tx&&!vis){ if(v==='r') return N.fn('نق'); if(LXI_AR[v]) return C(LXI_AR[v]); } if(v==='-') return C('−'); if(v==='*') return C('×'); if(v==="'") return C('′'); if(v==='~') return C(' ','sp'); return C(v); };
   const skipWs=()=>{ while(T[p]&&T[p].k==='ws') p++; };
   function arg(){
     skipWs(); const t=T[p]; if(!t) return R();
@@ -5408,12 +5528,21 @@ function lxFromLatex(src){
     }
     const v=t.v;
     if(LXI_IGNORE.has(v)) return [];
+    if(/^ar[A-Z]/.test(v)&&KAR[v.slice(2)]) return [C(KAR[v.slice(2)])];
+    if(KSYM[v]) return [C(KSYM[v])];
+    if(v==='katibmirror') return arg().items;
+    if(v==='rsqrt'){ const n=N.sqrt(); n.c[0]=arg(); return [n]; }
+    if(v==='rroot'){ const n=N.root(); n.c[0]=arg(); n.c[1]=arg(); return [n]; }
+    if(KBIG[v]) return [limits(N.big(KBIG[v]),1,0)];
+    if(v==='nihaya'){ const n=N.lim('نها'); limits(n,9,0); return [n]; }
+    if(KFN[v]) return [N.fn(KFN[v])];
+    if(v==='arFact'){ const f=N.fact(); f.c[0]=arg(); return [f]; }
     if(v==='frac'||v==='dfrac'||v==='tfrac'||v==='cfrac'){ const f=N.frac(); f.c[0]=arg(); f.c[1]=arg(); return [f]; }
     if(v==='sqrt'){ skipWs(); let idx=null; if(T[p]&&T[p].k==='ch'&&T[p].v==='['){ p++; idx=row(x=>x.k==='ch'&&x.v===']'); p++; } const body=arg(); if(idx){ const n=N.root(); n.c[0]=idx; n.c[1]=body; return [n]; } const n=N.sqrt(); n.c[0]=body; return [n]; }
-    if(v==='text'||v==='textrm'||v==='textbf'||v==='textit'||v==='mathrm'||v==='mathbf'||v==='mathit'||v==='mbox'||v==='boldsymbol'||v==='bm'||v==='mathnormal'||v==='emph') return textArg().items;
+    if(v==='text'||v==='textarabic'||v==='textrm'||v==='textbf'||v==='textit'||v==='mathrm'||v==='mathbf'||v==='mathit'||v==='mbox'||v==='boldsymbol'||v==='bm'||v==='mathnormal'||v==='emph'){ const it=textArg().items; if(vis&&it.length>1&&it.every(x=>x.t==='ch')) it.forEach(x=>{ x.k='txt'; }); return it; }
     if(v==='mathbb'){ const s=plain(textArg()); const m={R:'ℝ',N:'ℕ',Z:'ℤ',Q:'ℚ',C:'ℂ'}; return [C(m[s]||s)]; }
     if(v==='operatorname'||v==='operatorname*'){ const s=plain(textArg()); return [N.fn(s)]; }
-    if(v==='left'){ const o=delimOf(); const r=row(x=>x.k==='cmd'&&x.v==='right'); let c='.'; if(T[p]){ p++; c=delimOf(); } const op=LXI_CLOSER[o]||o, ro=!!LXI_CLOSER[o]; const n=N.par(op==='.'?'(':op,c!=='.',r); if(op==='.') n.o='('; if(ro) n.ro=true; if(c!=='.'){ const cOp=LXI_CLOSER[c]; if(cOp){ if(cOp!==n.o) n.oc=cOp; } else { n.oc=c; n.rc=true; } } return [n]; }
+    if(v==='left'){ let o=delimOf(); const r=row(x=>x.k==='cmd'&&x.v==='right'); let c='.'; if(T[p]){ p++; c=delimOf(); } if(vis){ const o2=LXI_MIRCH[c]||c, c2=LXI_MIRCH[o]||o; o=o2; c=c2; } const op=LXI_CLOSER[o]||o, ro=!!LXI_CLOSER[o]; const n=N.par(op==='.'?'(':op,c!=='.',r); if(op==='.') n.o='('; if(ro) n.ro=true; if(c!=='.'){ const cOp=LXI_CLOSER[c]; if(cOp){ if(cOp!==n.o) n.oc=cOp; } else { n.oc=c; n.rc=true; } } return [n]; }
     if(v==='right') return [];
     if(LXI_BIG[v]){ const n=limits(N.big(LXI_BIG[v]),1,0); return [n]; }
     if(v==='lim'){ const n=N.lim(rtl?'نها':'lim'); limits(n,9,0); return [n]; }
@@ -5423,12 +5552,17 @@ function lxFromLatex(src){
     if(LXI_SYM[v]!==undefined) return [C(LXI_SYM[v])];
     if(v==='quad'||v==='qquad') return [C(' ','sp')];
     if(v==='overline'||v==='bar'||v==='widebar'){ const n=N.acc('bar'); n.c[0]=arg(); return [n]; }
-    if(v==='vec'||v==='overrightarrow'){ const n=N.acc('arrow'); n.c[0]=arg(); return [n]; }
+    if(v==='overleftrightarrow'){ const n=N.acc('both'); n.c[0]=arg(); return [n]; }
+    if(v==='ubar'){ return arg().items; }
+    if(v==='underline'&&vis){ const n=N.acc('ubar'); n.c[0]=arg(); return [n]; }
+    if(v==='underleftarrow'||v==='underrightarrow'){ const n=N.acc('uarrow'); n.c[0]=arg(); return [n]; }
+    if(v==='vec'||v==='overrightarrow'||v==='overleftarrow'){ const n=N.acc('arrow'); n.c[0]=arg(); return [n]; }
     if(v==='dot'||v==='ddot'||v==='tilde'||v==='widetilde'||v==='cancel'||v==='bcancel'||v==='xcancel'){ const k=v==='widetilde'?'tilde':v; const n=N.acc(k); n.c[0]=arg(); return [n]; }
     if(v==='dddot'){ const n=N.acc('tdot'); n.c[0]=arg(); return [n]; }
     if(v==='boxed'){ const n=N.boxed(); n.c[0]=arg(); return [n]; }
-    if(v==='xrightarrow'||v==='xleftarrow'||v==='xRightarrow'||v==='xleftrightarrow'){ skipWs(); let dn=null; if(T[p]&&T[p].k==='ch'&&T[p].v==='['){ p++; dn=row(x=>x.k==='ch'&&x.v===']'); p++; } const up=arg(); const n=N.arr(v==='xleftarrow'?'←':v==='xRightarrow'?'⇒':v==='xleftrightarrow'?'↔':'→'); n.c[0]=up; if(dn) n.c[1]=dn; return [n]; }
-    if(v==='rightleftharpoons'){ const n=N.arr('⇌'); limits(n,0,1); return [n]; }
+    if(v==='xrightarrow'||v==='xleftarrow'||v==='xRightarrow'||v==='xLeftarrow'||v==='xleftrightarrow'){ skipWs(); let dn=null; if(T[p]&&T[p].k==='ch'&&T[p].v==='['){ p++; dn=row(x=>x.k==='ch'&&x.v===']'); p++; } const up=arg(); const n=N.arr(v==='xleftarrow'?(vis?'→':'←'):v==='xrightarrow'?(vis?'←':'→'):(v==='xRightarrow'||v==='xLeftarrow')?'⇒':'↔'); n.c[0]=up; if(dn) n.c[1]=dn; return [n]; }
+    if(v==='rightleftarrows'){ const n=N.arr('⇄'); limits(n,0,1); return [n]; }
+    if(v==='rightleftharpoons'||v==='leftrightharpoons'){ const n=N.arr('⇌'); limits(n,0,1); return [n]; }
     if(v==='overbrace'||v==='underbrace'){ const n=N.brace(v==='overbrace'?'o':'u'); n.c[0]=arg(); limits(n,1,1); return [n]; }
     if(v==='begin'){
       const name=envName();
@@ -5469,9 +5603,9 @@ function lxFromLatex(src){
     else p++;
   }
   flush();
-  return {lines:lines.filter(l=>l.items.length),unknown};
+  return {lines:lines.filter(l=>l.items.length).map(l=>vis?lxUnvisual(l):l),unknown};
 }
-function looksLatex(t){ return /\\(?:frac|dfrac|sqrt|int|sum|prod|lim|left|right|begin|text|times|cdot|pm|le|ge|leq|geq|neq|alpha|beta|gamma|theta|pi|sin|cos|tan|log|overline|vec|infty|to|rightarrow)(?![A-Za-z])|\^\{|_\{|^\s*\$\$/.test(t||''); }
+function looksLatex(t){ return /\\(?:frac|dfrac|sqrt|int|sum|prod|lim|left|right|begin|text|times|cdot|pm|le|ge|leq|geq|neq|alpha|beta|gamma|theta|pi|sin|cos|tan|log|overline|vec|infty|to|rightarrow)(?![A-Za-z])|\\(?:rsqrt|rroot|rsum|rint|riint|katibmirror|jaa|jataa|dhaa|nihaya|textarabic|ar[A-Z][a-z]+)(?![A-Za-z])|ame:rtl|\\documentclass|\^\{|_\{|^\s*\$\$/.test(t||''); }
 function pasteLatex(txt){
   const r=lxFromLatex(txt);
   if(!r.lines.length){ setStatus('لم أجد معادلة في هذا النص.'); return false; }
