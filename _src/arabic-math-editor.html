@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* early interface mode: same rule as devAuto() below, so the phone layout is there from the first paint */
+(function(){ try{ var d=document.documentElement, p=null; try{ p=localStorage.getItem('ame_dev_mode'); }catch(e){} var m=p&&p!=='auto'?p:null;
+  if(!m){ var c=window.matchMedia&&window.matchMedia('(pointer:coarse)').matches, w=window.innerWidth||1200, h=window.innerHeight||1200, sc=Math.min(screen.width||9999,screen.height||9999);
+    m=(w<=700||(c&&(Math.min(w,h)<=500||sc<=500)))?'phone':(c&&w<=1400)?'tablet':'desk'; }
+  d.setAttribute('data-dev',m); }catch(e){} })();</script>
 <title>محرر المعادلات العربي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
