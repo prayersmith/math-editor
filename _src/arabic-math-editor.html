@@ -1422,6 +1422,8 @@ function mirror(b){
   return b;
 }
 
+/* a sum or integral sign grows, gently, with the height of what it acts on (never smaller than its normal size, never beyond 2.6 times) */
+function opGs(cx,ch,gs){ if(!cx.bodyH) return gs; const m=measure(ch,gs,false), f=Math.min(2.6,1+0.55*Math.max(0,cx.bodyH/(m.a+m.d)-1)); return f>1.02?gs*f:gs; }
 function layRow(row,cx){
   { const o=row._p&&row._p.off&&row._p.off[row._ci]; if(o&&o[2]&&o[2]!==1&&movOk(row._p,row._ci)) cx=Object.assign({},cx,{s:cx.s*o[2]}); }
   const s=cx.s, rtl=cx.dir==='rtl', it=row.items;
@@ -1429,7 +1431,7 @@ function layRow(row,cx){
     const w=0.56*s;
     return {w,a:0.62*s,d:0.14*s,prims:[{t:'ph',x:0.07*s,y:-0.6*s,w:0.42*s,h:0.7*s}],kids:[],row,carets:[w/2],s};
   }
-  const segs=[]; let k=0;
+  const segs=[], pre=new Map(); let k=0;
   while(k<it.length){
     const n=it[k];
     if(n.t==='ch' && n.k==='txt'){
@@ -1441,7 +1443,8 @@ function layRow(row,cx){
       if(e>k){ segs.push(numSeg(it,k,e,cx)); k=e+1; continue; }
     }
     const prevB = segs.length ? segs[segs.length-1].last : null;
-    const b=layItem(n,cx,prevB,k>0?it[k-1]:null);
+    let cxi=cx; if((n.t==='big'||n.t==='mint')&&it[k+1]&&it[k+1].t==='grp'){ const nb=layItem(it[k+1],cx,null,n); pre.set(it[k+1],nb); cxi=Object.assign({},cx,{bodyH:nb.a+nb.d}); }
+    const b=pre.get(n)||layItem(n,cxi,prevB,k>0?it[k-1]:null);
     segs.push({s:k,e:k,b,offs:rtl?[b.w,0]:[0,b.w],last:b}); k++;
   }
   let W=0, A=0.55*s, D=0.15*s;
@@ -1587,7 +1590,7 @@ function layItem0(n,cx,prev,prevItem){
     return rtl?mirror(b):b;
   }
   case 'big': {
-    const isInt='∫∮∬∭∯'.includes(n.v); const gs=isInt?1.7*s:1.4*s; const m=measure(n.v,gs,false);
+    const isInt='∫∮∬∭∯'.includes(n.v); const gs=opGs(cx,n.v,isInt?1.7*s:1.4*s); const m=measure(n.v,gs,false);
     const ax=0.28*s; const by=-ax+(m.a-m.d)/2; const gt=by-m.a, gb=by+m.d;
     const c2={s:Math.max(s*0.62,10),dir:cx.dir,depth:cx.depth+1};
     const lo=layRow(n.c[0],c2), hi=layRow(n.c[1],c2);
@@ -1605,7 +1608,7 @@ function layItem0(n,cx,prev,prevItem){
     return rtl?mirror(b):b;
   }
   case 'mint': {
-    const c2={s:Math.max(s*0.62,10),dir:cx.dir,depth:cx.depth+1}, gs=1.7*s, ax=0.28*s, w1=measure('∫',gs,false).w;
+    const c2={s:Math.max(s*0.62,10),dir:cx.dir,depth:cx.depth+1}, gs=opGs(cx,'∫',1.7*s), ax=0.28*s, w1=measure('∫',gs,false).w;
     if(n.c.length===1){   // over a region: one joined sign, the region written under it
       const g=n.k===3?'∭':'∬', m=measure(g,gs,false), by=-ax+(m.a-m.d)/2, gt=by-m.a, gb=by+m.d, gx=0.03*s;
       const lo=layRow(n.c[0],c2), lx=Math.max(gx,gx+m.w/2-lo.w/2), ly=gb+0.06*s+lo.a;
