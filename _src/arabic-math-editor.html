@@ -1443,17 +1443,13 @@ function layRow(row,cx){
     const b=layItem(n,cx,prevB,k>0?it[k-1]:null);
     segs.push({s:k,e:k,b,offs:rtl?[b.w,0]:[0,b.w],last:b}); k++;
   }
-  // a limit, sum, product or integral sits in the middle of what follows it, so a tall fraction or bracket after it does not leave it on the first line
-  const OPC={lim:-0.3,big:-0.28,mint:-0.28}, NOBODY=new Set(['ch','sup','sub','ssup','fact']);
-  const dys=segs.map((g,i)=>{ const nx=segs[i+1], c=g.s===g.e?OPC[it[g.s].t]:0; if(!c||!nx||nx.s!==nx.e||NOBODY.has(it[nx.s].t)) return 0;
-    const dy=(nx.b.d-nx.b.a)/2-c*s; return Math.abs(dy)>0.15*s?dy:0; });
   let W=0, A=0.55*s, D=0.15*s;
-  segs.forEach((g,i)=>{ W+=g.b.w; A=Math.max(A,g.b.a-dys[i]); D=Math.max(D,g.b.d+dys[i]); });
+  segs.forEach(g=>{ W+=g.b.w; A=Math.max(A,g.b.a); D=Math.max(D,g.b.d); });
   const box={w:W,a:A,d:D,prims:[],kids:[],row,carets:new Array(it.length+1).fill(0),s};
   let pos=0;
-  segs.forEach((g,i)=>{
+  segs.forEach(g=>{
     const x=rtl?W-pos-g.b.w:pos;
-    box.kids.push({b:g.b,dx:x,dy:dys[i]});
+    box.kids.push({b:g.b,dx:x,dy:0});
     for(let j=0;j<=g.e-g.s+1;j++) box.carets[g.s+j]=x+g.offs[j];
     pos+=g.b.w;
   });
