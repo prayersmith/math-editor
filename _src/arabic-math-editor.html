@@ -1285,6 +1285,7 @@ const N = {
   big:(v)=>({t:'big',v,c:[R(),R()]}),
   mint:(k)=>({t:'mint',k,c:Array.from({length:2*k},()=>R())}),   // k integrals, each with its own limits; one child only = over a region (∬ / ∭ with the region below)
   lim:(v)=>({t:'lim',v,c:[R()]}),
+  grp:()=>({t:'grp',c:[R()]}),                          // invisible group: the place that follows a limit, sum or integral, so whatever grows in it stays level with the sign
   fn:(v)=>({t:'fn',v}),
   acc:(v)=>({t:'acc',v,c:[R()]}),
   ldiv:()=>({t:'ldiv',c:[R(),R(),R()]}),
@@ -1572,6 +1573,7 @@ function layItem0(n,cx,prev,prevItem){
     const b={w:Math.max(w+(n.t==='sub'?0.03*s:SUPX)+0.06*s,0.1*s),a,d,prims:[],kids};
     return rtl?mirror(b):b;
   }
+  case 'grp': { const body=layRow(n.c[0],cx), g=0.03*s; const b={w:body.w+2*g,a:body.a,d:body.d,prims:[],kids:[{b:body,dx:g,dy:0}]}; return rtl?mirror(b):b; }
   case 'par': {
     const body=layRow(n.c[0],cx); const ax=0.28*s;
     const up=Math.max(body.a,0.62*s)+0.07*s, dn=Math.max(body.d,0.2*s)+0.07*s;
@@ -1993,7 +1995,9 @@ function moveNext(){
   if(i<row.items.length){ const n=row.items[i]; cur=n.c?{row:n.c[0],i:0}:{row,i:i+1}; return; }
   const p=row._p;
   if(!p){ const li=row._line; if(li<doc.lines.length-1) cur={row:doc.lines[li+1],i:0}; return; }
-  cur = row._ci<p.c.length-1 ? {row:p.c[row._ci+1],i:0} : {row:p._pr,i:idxOf(p)+1};
+  if(row._ci<p.c.length-1){ cur={row:p.c[row._ci+1],i:0}; return; }
+  const nx=(p.t==='lim'||p.t==='big'||p.t==='mint')&&p._pr.items[idxOf(p)+1];   // leaving the limits goes straight into the place after the sign
+  cur = nx&&nx.t==='grp' ? {row:nx.c[0],i:0} : {row:p._pr,i:idxOf(p)+1};
 }
 function movePrev(){
   const {row,i}=cur;
@@ -2038,6 +2042,9 @@ function ins(n,enter){
   if(state.pend) fmPos={row:cur.row,i:cur.i};
 }
 function placeNode(n){
+  if((n.t==='lim'&&n.c.length===1)||(n.t==='big'&&n.c.length===2)||n.t==='mint'){   // the sign comes with a place for what it acts on; a selection goes into that place
+    const g=N.grp(); if(hasSel()) g.c[0].items.push(...deleteSel());
+    cur.row.items.splice(cur.i,0,n,g); link(); cur={row:n.c[0],i:0}; return; }
   const slot=hasSel()?wrapSlot(n):null;
   if(!slot){ if(hasSel()) deleteSel(); ins(n,true); return; }
   const gone=deleteSel(); n.c[slot.fill].items.push(...gone);
@@ -5589,6 +5596,7 @@ function speakNode(n){
     case 'mat': { const rows=[]; for(let i=0;i<n.r;i++){ const cs=[]; for(let j=0;j<n.cols;j++) cs.push(R(i*n.cols+j)||'فارغ'); rows.push('صف '+(i+1)+': '+cs.join('، ')); } return 'مصفوفة '+n.r+' في '+n.cols+' '+rows.join('؛ ')+' نهاية المصفوفة'; }
     case 'acc': return (n.v==='bar'?'خط فوق ':'سهم فوق ')+R(0);
     case 'boxed': return 'داخل إطار '+R(0);
+    case 'grp': return R(0);
     case 'fact': return R(0)+' مضروب';
     case 'brace': return 'قوس مجموعة '+R(0)+' '+R(1);
     case 'arr': return 'سهم '+R(0)+' '+R(1);
@@ -5678,6 +5686,7 @@ function lxNode(n,out){
     }
     case 'brace': return n.pos==='u'?'\\underbrace{'+R(0)+'}'+(R(1)?'_{'+R(1)+'}':''):'\\overbrace{'+R(0)+'}'+(R(1)?'^{'+R(1)+'}':'');
     case 'boxed': return '\\boxed{'+R(0)+'}';
+    case 'grp': return '{'+R(0)+'}';
     case 'fact': return '{'+R(0)+'}!';
     default: lxSkipped++; return '\\text{['+(n.t==='fig'?'شكل':n.t==='ldiv'?'قسمة مطولة':n.t==='varith'?'عملية رأسية':'عنصر')+']}';
   }
@@ -5760,6 +5769,7 @@ function lxvNode(n){
     }
     case 'brace': return n.pos==='u'?'\\underbrace{'+V(0)+'}'+(V(1)?'_{'+V(1)+'}':''):'\\overbrace{'+V(0)+'}'+(V(1)?'^{'+V(1)+'}':'');
     case 'boxed': return '\\boxed{'+V(0)+'}';
+    case 'grp': return '{'+V(0)+'}';
     case 'fact': return '\\arFact{'+V(0)+'}';
     default: lxSkipped++; return '\\text{\\textarabic{'+(n.t==='fig'?'شكل':n.t==='ldiv'?'قسمة مطولة':n.t==='varith'?'عملية رأسية':'عنصر')+'}}';
   }
