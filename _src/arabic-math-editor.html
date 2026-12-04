@@ -159,6 +159,18 @@ select,input[type=range]{font:inherit;font-size:14px;color:var(--ink);background
 .selchip{display:inline-flex;align-items:center;gap:6px;margin:6px 10px 0;padding:5px 10px;border:1px dashed var(--accent);border-radius:16px;color:var(--accent);font-size:13px;cursor:grab;user-select:none;background:var(--panel)}
 .selchip[hidden]{display:none}
 .pal{display:flex;flex-wrap:wrap;gap:6px;padding:10px}
+.mt-bar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;padding:8px 10px 2px}
+.mt-g{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:3px 2px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer;font:inherit;position:relative}
+.mt-g:hover,.mt-g[aria-expanded="true"]{background:var(--accent-soft,#e4f1ec);border-color:var(--accent,#0e6b52)}
+.mt-g .mt-f{display:flex;align-items:center;justify-content:center;height:30px;font-family:"MF Two",Amiri,"Noto Sans Math",serif;font-size:21px;line-height:1}.mt-g .mt-f .key{border:0;background:none;min-width:0;height:auto;padding:0;pointer-events:none}
+.mt-g .mt-f svg{display:block;height:28px;width:auto;max-width:60px}
+.mt-g .mt-n{font-size:11px;line-height:1.15;text-align:center;opacity:.85}.mt-g .mt-a{position:absolute;bottom:1px;inset-inline-start:4px;font-size:9px;opacity:.55}
+.mt-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px}.mt-row:empty{display:none}
+.mt-row .mt-l{font-size:12px;opacity:.7;margin-inline-end:4px}
+.mt-row .key{min-width:40px;height:40px}.mt-row .key.addk{border-style:dashed}
+.mt-drop{position:fixed;z-index:99998;max-width:min(560px,94vw);padding:8px;background:var(--panel,#fff);border:1px solid var(--line,#ccc);border-radius:12px;box-shadow:0 10px 32px rgba(0,0,0,.3);direction:rtl}
+.mt-drop .mt-dh{font-size:12px;opacity:.7;margin:0 2px 6px}.mt-drop .mt-dg{display:flex;flex-wrap:wrap;gap:5px}.mt-drop .key{min-width:42px;height:42px}
+html[data-dev="phone"] #mtBar,html[data-dev="phone"] #mtFreq,html[data-dev="phone"] #mtFav{display:none!important}
 .key{min-width:44px;height:44px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-family:"MF Two",Amiri,"Noto Sans Math",serif;font-size:22px;line-height:1}
 .key:hover{border-color:var(--accent);background:var(--accent-soft)}
 .key svg{display:block;height:32px;width:auto;max-width:76px}
@@ -755,9 +767,11 @@ html[data-dev="phone"].ph-set .phws,html[data-dev="phone"].ph-pal.ph-set .phws{d
   </div>
 
   <div class="panel" id="palPanel">
+    <div class="mt-bar" id="mtBar" role="toolbar"></div><div class="mt-row" id="mtFreq"></div>
     <div class="tabs" role="tablist" id="tabs"></div>
     <div class="selchip" id="selChip" draggable="true" hidden title="اسحب ما حددته في المعادلة وأفلته على اسم أي نافذة ليصبح زرًا جاهزًا فيها">⠿ اسحب التحديد إلى نافذة</div>
     <div class="pal" id="pal" role="tabpanel"></div>
+    <div class="mt-row" id="mtFav"></div>
   </div>
 
   <div class="cols">
@@ -4209,11 +4223,7 @@ function renderTabs(){
     `<span class="spacer"></span><button type="button" class="tab-pin" id="tabSimple" aria-pressed="${simpleMode}" title="${L('الوضع المبسّط: يُبقي الأدوات الأساسية فقط، وتجد البقية بالبحث (Ctrl+K) أو بإيقافه')}">${simpleMode?'☰ '+L('الوضع الكامل'):'☰ '+L('وضع مبسّط')}</button><button type="button" class="tab-pin" id="tabPin" aria-pressed="${palPin}" title="${palPin?L('اللوحة مثبتة مفتوحة. اضغط لتظهر عند النقر على التبويب فقط'):L('ثبّت لوحة الرموز مفتوحة دائمًا')}">${palPin?'📌 '+L('مثبتة'):'📌'}</button>${palOpen&&!palPin?`<button type="button" class="tab-pin" id="tabFold" title="${L('أخفِ اللوحة')}">▴</button>`:''}`;
   $('palPanel').classList.toggle('folded',!palOpen);
 }
-function renderPal(){
-  if(!TABS.some(t=>t.id===tab)) tab='tpl';
-  const T=TABS.find(t=>t.id===tab);
-  $('pal').classList.toggle('cards',!!T.cards);
-  $('pal').innerHTML=T.items.map((it0,i)=>{
+function palKeyHTML(it0,i){   // one palette key (also used by the group bar)
     const it=V(it0);
     if(it.only && it.only!==state.dir) return '';
     if(it.qt) return `<button type="button" class="key fcard" data-i="${i}" title="${it.name}: ${L('يُدرج مباشرة؛ انقر عليه مرتين لتعديله')}"><span class="fprev">${iconSVG(null,false,[qtNode(it)],0.3)}</span><span class="fname">${it.name}</span></button>`;
@@ -4230,9 +4240,15 @@ function renderPal(){
     if(it.tsh) return `<button type="button" class="key" data-i="${i}" title="${esc(it.tip)}" aria-label="${esc(it.tip)}"><bdi dir="rtl" style="font-size:1.5em;line-height:1">\u0640${it.tsh}</bdi></button>`;
     const shown=disp(it.ch,kindOf(it.ch));
     return `<button type="button" class="key" data-i="${i}" title="${esc(it.tip||shown)}"><bdi dir="ltr" style="unicode-bidi:isolate">${esc(shown)}</bdi></button>`; // ltr: the browser must not mirror < > ≤ ≥ in the key face
-  }).join('')+(T.cards?'':myKeysHTML(T.id));
+}
+function renderPal(){
+  if(!TABS.some(t=>t.id===tab)) tab='tpl';
+  const T=TABS.find(t=>t.id===tab);
+  $('pal').classList.toggle('cards',!!T.cards);
+  $('pal').innerHTML=T.items.map((it0,i)=>palKeyHTML(it0,i)).join('')+(T.cards?'':myKeysHTML(T.id));
   $('pal').querySelectorAll('.key:not(.addk)').forEach(k=>k.draggable=true);
   try{ palMark(); }catch(e){}
+  try{ mtRender(); }catch(e){}
   $('pal').querySelectorAll('.iph').forEach(el=>{ el.setAttribute('fill','currentColor'); el.setAttribute('opacity','0.28'); });
   if(T.id==='let'&&window.glActive&&window.glActive()&&!window.glStd()) $('pal').innerHTML='';
   if(T.id==='let'&&window.glMount){ try{ window.glMount(); }catch(e){} }
@@ -4300,7 +4316,10 @@ $('pal').addEventListener('click',e=>{
   if(b.classList.contains('addk')){ addMyKeyFromEditor(tab); return; }
   if(b.dataset.gl!=null){ const ch=String.fromCodePoint(+b.dataset.gl); act(()=>{ if(hasSel()) deleteSel(); ins(C(ch,/\p{L}/u.test(ch)?'var':kindOf(ch))); }); focusEd(); return; }
   if(b.dataset.m!=null){ const r=myRow(tab,+b.dataset.m); if(!r) return; act(()=>{ if(hasSel()) deleteSel(); cur.row.items.splice(cur.i,0,...r.items); cur={row:cur.row,i:cur.i+r.items.length}; }); focusEd(); return; }
-  const it=V(TABS.find(t=>t.id===tab).items[+b.dataset.i]);
+  const T0=TABS.find(t=>t.id===tab), it=V(T0.items[+b.dataset.i]); if(!T0.cards) mtCount(tab+'.'+b.dataset.i);
+  palUse(it);
+});
+function palUse(it){   // insert what a palette key stands for (also used by the group bar)
   if(it.qt){ const nd=qtNode(it); act(()=>{ if(hasSel()) deleteSel(); ins(nd); }); focusEd(); setStatus(L('أُدرج القالب. انقر عليه مرتين لتكتب الأسئلة أو تغيّر عدد الصفوف، ثم انسخه إلى Word ليصير جدولًا تكتب فيه.')); return; }
   if(it.mdim){ askMatrix(); return; }
   if(it.dlg){ const tid=it.dlg[0]==='shape'?'sh-'+it.dlg[1]:it.dlg[0]==='freq'||it.dlg[0]==='bars'||it.dlg[0]==='lines'||it.dlg[0]==='pie'||it.dlg[0]==='box'||it.dlg[0]==='stem'||it.dlg[0]==='sdtab'||it.dlg[0]==='ctab'||it.dlg[0]==='corr'||it.dlg[0]==='reg'||it.dlg[0]==='ftab'?'st-'+it.dlg.join('-'):it.dlg[0]; const t=typeof toolById==='function'&&toolById(tid); if(t){ const r=recentIds().filter(x=>x!==tid); r.unshift(tid); store(RECENT_KEY,JSON.stringify(r.slice(0,8))); } openFigDialog(it.dlg[0],null,it.dlg[1]); return; }
@@ -4312,7 +4331,70 @@ $('pal').addEventListener('click',e=>{
     else { if(hasSel()) deleteSel(); if(it.fn) ins(N.fn(it.fn)); else if(it.sg) ins(Object.assign(C('ـ','var'),{sg:it.sg})); else ins(it.mg?Object.assign(C(it.ch,it.k),{mg:1}):C(it.ch,it.k)); }
   });
   focusEd();
-});
+}
+
+/* ---------------- MathType-style bar: 20 groups that open a grid, a most-used row, the teacher's favourites row ---------------- */
+const MT_G=[   // [Arabic name, English name, face, items: 'tab.index' or 'tab.from-to']
+ ['العمليات','Operators','sym.4',['sym.0-5']],
+ ['العلاقات','Relations','sym.13',['sym.7-15','sym.55-62']],
+ ['الأسهم','Arrows','sym.17',['sym.17-19','sym.41-53']],
+ ['المنطق والاستنتاج','Logic and therefore','sym.20',['sym.20-21','sym.38-39','seq.41-45']],
+ ['المجموعات','Set theory','sym.35',['sym.29-37','seq.39']],
+ ['مجموعات الأعداد','Number sets','seq.49',['seq.46-50','let.95-101','let.90-93']],
+ ['رموز متنوعة','Miscellaneous','sym.22',['sym.22-27','sym.63-65','sym.67-70']],
+ ['اليونانية الصغيرة','Greek lowercase','let.37',['let.23-45']],
+ ['اليونانية الكبيرة','Greek uppercase','let.53',['let.47-57']],
+ ['الحروف','Letters','let.0',['let.0-21','let.59-74','let.75-88']],
+ ['الكسور والجذور','Fractions and radicals','tpl.0',['tpl.0-2','tpl.6-10']],
+ ['الأُسس والأدلة','Superscripts and subscripts','tpl.5',['tpl.3-5','tool.24-26']],
+ ['الأقواس','Fences','tpl.12',['tpl.12-19']],
+ ['الفترات','Intervals','tpl.21',['tpl.21-26']],
+ ['المصفوفات والأنظمة','Matrices and systems','tpl.29',['tpl.28-36']],
+ ['المجاميع والتكاملات والنهايات','Sums, integrals and limits','tpl.40',['tpl.38-47']],
+ ['الدوال','Functions','fn.0',['fn.0-7','fn.9-17']],
+ ['الزخارف','Embellishments','tool.19',['tool.15-22','tool.12-13']],
+ ['أسهم عليها نص وشطب','Labeled arrows and strikes','tool.6',['tool.0-4','tool.6-10']],
+ ['الهندسة','Geometry','geo.9',['geo.0-3','geo.5-22']]];
+const MT_DEF=['tpl.0','tpl.1','tpl.3','tpl.4','tpl.12','sym.2','sym.3','sym.4','sym.7','sym.8','sym.13','sym.14','sym.22','let.37','let.30','tpl.38','tpl.40','tpl.47','fn.0','fn.1'];
+const mtName=g=>uiLang==='en'?g[1]:g[0];
+function mtRefs(list){ const out=[]; list.forEach(r=>{ const a=r.split('.'), m=/^(\d+)-(\d+)$/.exec(a[1]); if(m) for(let i=+m[1];i<=+m[2];i++) out.push(a[0]+'.'+i); else out.push(r); }); return out; }
+function mtItem(ref){ const a=ref.split('.'), T=TABS.find(x=>x.id===a[0]), it=T&&T.items[+a[1]]; return it&&it!=='sep'?it:null; }
+function mtVis(ref){ const it=mtItem(ref); if(!it) return null; const v=V(it); return v.only&&v.only!==state.dir?null:it; }
+const mtKey=ref=>palKeyHTML(mtItem(ref),0).replace('data-i="0"','data-ref="'+ref+'"');
+function mtCount(ref){ try{ const o=JSON.parse(localStorage.getItem('arabic-eq-freq')||'{}')||{}; o[ref]=(o[ref]||0)+1; localStorage.setItem('arabic-eq-freq',JSON.stringify(o)); }catch(e){} }
+function mtFreqRefs(){ let o={}; try{ o=JSON.parse(localStorage.getItem('arabic-eq-freq')||'{}')||{}; }catch(e){}
+  const out=Object.keys(o).filter(r=>o[r]>=2&&mtVis(r)).sort((a,b)=>o[b]-o[a]).slice(0,10);
+  MT_DEF.forEach(r=>{ if(out.length<16&&!out.includes(r)&&mtVis(r)) out.push(r); }); return out; }
+function mtUse(ref){ const it=mtItem(ref); if(!it) return; mtCount(ref); palUse(V(it)); }
+function mtRender(){ const bar=$('mtBar'); if(!bar) return; const en=uiLang==='en';
+  bar.innerHTML=MT_G.map((g,gi)=>{ if(!mtRefs(g[3]).some(mtVis)) return ''; const face=mtKey(g[2]).replace(/^<button[^>]*>/,'').replace(/<\/button>$/,'');
+    return `<button type="button" class="mt-g" data-g="${gi}" aria-haspopup="true" aria-expanded="false" title="${esc(mtName(g))}"><span class="mt-f">${face}</span><span class="mt-n">${esc(mtName(g))}</span><span class="mt-a">▾</span></button>`; }).join('');
+  $('mtFreq').innerHTML='<span class="mt-l">'+(en?'Most used':'الأكثر استخدامًا')+'</span>'+mtFreqRefs().map(mtKey).join('');
+  const ks=myKeys().fav||[]; let h='<span class="mt-l">'+(en?'My favourites':'رموزي المفضلة')+'</span>';
+  ks.forEach((s,j)=>{ const r=myRow('fav',j); if(!r) return; let svg=''; try{ svg=iconSVG(null,false,r.items); }catch(e){ svg='?'; } h+=`<button type="button" class="key mine${r.items.length>1?' wide':''}" data-fj="${j}" title="${esc(en?'Your key: right-click to remove':'زر أضفته أنت: اضغط بالزر الأيمن لحذفه')}">${svg}</button>`; });
+  $('mtFav').innerHTML=h+`<button type="button" class="key addk${hasSel()?' hot':''}" data-fadd="1" title="${esc(en?'Add a key: select something in the equation first, or press with no selection to type a symbol':'أضف زرًا: حدّد شيئًا في المعادلة ثم اضغط هنا، أو اضغط بلا تحديد لتكتب رمزًا')}">＋</button>`; }
+(function(){ let pop=null; const close=()=>{ if(pop){ pop.remove(); pop=null; } document.querySelectorAll('#mtBar .mt-g[aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false')); };
+  const open=b=>{ close(); const g=MT_G[+b.dataset.g], refs=mtRefs(g[3]).filter(mtVis);
+    pop=document.createElement('div'); pop.className='mt-drop'; pop.dataset.g=b.dataset.g; pop.innerHTML='<div class="mt-dh">'+esc(mtName(g))+'</div><div class="mt-dg">'+refs.map(mtKey).join('')+'</div>';
+    document.body.appendChild(pop); b.setAttribute('aria-expanded','true');
+    const r=b.getBoundingClientRect(), pr=pop.getBoundingClientRect(), W=document.documentElement.clientWidth;
+    pop.style.left=Math.max(6,Math.min(r.left+r.width/2-pr.width/2,W-pr.width-6))+'px'; let top=r.bottom+4; if(top+pr.height>window.innerHeight-6) top=Math.max(6,r.top-pr.height-4); pop.style.top=top+'px';
+    pop.addEventListener('mousedown',e=>e.preventDefault()); pop.addEventListener('pointerdown',e=>e.preventDefault());
+    pop.addEventListener('click',e=>{ const k=e.target.closest('.key[data-ref]'); if(!k) return; close(); mtUse(k.dataset.ref); }); };
+  $('mtBar').addEventListener('pointerdown',e=>{ if(e.target.closest('.mt-g')) e.preventDefault(); });
+  $('mtBar').addEventListener('click',e=>{ const b=e.target.closest('.mt-g'); if(!b) return; if(pop&&pop.dataset.g===b.dataset.g) close(); else open(b); });
+  $('mtBar').addEventListener('mouseover',e=>{ const b=e.target.closest('.mt-g'); if(b&&pop&&pop.dataset.g!==b.dataset.g) open(b); });   // while one is open, moving over another opens that one
+  document.addEventListener('mousedown',e=>{ if(pop&&!pop.contains(e.target)&&!e.target.closest('.mt-g')) close(); },true);
+  document.addEventListener('keydown',e=>{ if(pop&&e.key==='Escape') close(); },true); window.addEventListener('blur',close); window.addEventListener('resize',close);
+  $('mtFreq').addEventListener('pointerdown',e=>{ if(e.target.closest('.key')) e.preventDefault(); });
+  $('mtFreq').addEventListener('click',e=>{ const k=e.target.closest('.key[data-ref]'); if(k) mtUse(k.dataset.ref); });
+  $('mtFav').addEventListener('pointerdown',e=>{ if(e.target.closest('.key')) e.preventDefault(); });
+  $('mtFav').addEventListener('click',e=>{ const a=e.target.closest('.key[data-fadd]'); if(a){ addMyKeyFromEditor('fav'); return; }
+    const k=e.target.closest('.key[data-fj]'); if(!k) return; const r=myRow('fav',+k.dataset.fj); if(!r) return;
+    act(()=>{ if(hasSel()) deleteSel(); cur.row.items.splice(cur.i,0,...r.items); cur={row:cur.row,i:cur.i+r.items.length}; }); focusEd(); });
+  $('mtFav').addEventListener('contextmenu',e=>{ const k=e.target.closest('.key[data-fj]'); if(!k) return; e.preventDefault(); delMyKey('fav',+k.dataset.fj); });
+})();
+try{ mtRender(); }catch(e){ console.error(e); }
 
 /* ---------------- diacritics: applied to the letter before the caret ---------------- */
 function tshMix(old,add){   // the marks a letter has + the key pressed → the marks it gets (shadda first, then the vowel; the same key again removes it)
