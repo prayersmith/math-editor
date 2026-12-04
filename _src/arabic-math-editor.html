@@ -1089,7 +1089,7 @@ const AR_DIG = '٠١٢٣٤٥٦٧٨٩';
 const DSYM = '\uE000';   // Arabic derivative sign (as in دص/دس of the textbooks), drawn in layItem
 
 const NA=()=>state.nums==='ar'||(state.nums==='as'&&state.dir!=='ltr');   // Arabic digits for generated numbers: «as I type» follows the writing direction
-const state = {dir:'rtl', nums:'as', typeNums:'as', align:'right', lnum:'none', textMode:false, zoom:1, bg:'white', fontAr:'', fontEn:'', mathAlef:'on', mz:(()=>{ try{ return localStorage.getItem('arabic-eq-mz')||'on'; }catch(e){ return 'on'; } })()};
+const state = {dir:'rtl', nums:'as', typeNums:(document.documentElement.getAttribute('data-dev')==='phone'?'ar':'as'), align:'right', lnum:'none', textMode:false, zoom:1, bg:'white', fontAr:'', fontEn:'', mathAlef:'on', mz:(()=>{ try{ return localStorage.getItem('arabic-eq-mz')||'on'; }catch(e){ return 'on'; } })()};
 const stNow=()=>({dir:state.dir,nums:state.nums,align:state.align,lnum:state.lnum,fontAr:state.fontAr||'',fontEn:state.fontEn||'',mathAlef:state.mathAlef||'on'});
 let doc, cur, undoS=[], redoS=[], lastL=null, focused=false, sel=null;
 
