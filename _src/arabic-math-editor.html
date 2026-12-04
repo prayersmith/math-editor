@@ -8035,20 +8035,26 @@ function vWsCommand(raw){
   if(!out.length) return null;
   wsBuildForm(); wsRefresh(true); return out.join('، ');
 }
-let vRec=null, vOn=false;
+let vRec=null, vOn=false, vStop=false;
 function vListen(target,btn){
   if(!SR){ (target==='ws'?wsStatus:setStatus)('الأوامر الصوتية غير متاحة في هذا المتصفح. جرّب Chrome أو Edge أو Safari.'); return; }
-  if(vOn&&vRec){ vRec.stop(); return; }
-  const rec=new SR(); vRec=rec; rec.lang=uiLang==='en'?'en-US':'ar-KW'; rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
+  if(vOn&&vRec){ vStop=true; vRec.stop(); return; }
+  vStop=false; let fatal=false;   // the engine ends itself at the first pause: keep listening (restart) until the person presses stop
   const say=(m,ok)=>(target==='ws'?wsStatus:setStatus)(m,ok); let final='';
-  rec.onstart=()=>{ vOn=true; btn.classList.add('rec'); btn.setAttribute('aria-pressed','true'); say(L('أستمع… تكلّم الآن'),true); };
-  rec.onresult=e=>{ let t=''; for(let i=e.resultIndex;i<e.results.length;i++){ t+=e.results[i][0].transcript; if(e.results[i].isFinal) final+=e.results[i][0].transcript+' '; } if(t) say('🎤 '+t,true); };
-  rec.onerror=e=>{ say(e.error==='not-allowed'||e.error==='service-not-allowed'?L('لم يُسمح بالميكروفون. اسمح للصفحة باستخدامه من إعدادات المتصفح، أو افتح المحرر من رابطه الرسمي.'):e.error==='no-speech'?L('لم أسمع شيئًا. اضغط الميكروفون وتكلّم.'):L('تعذّر التعرّف على الكلام. حاول مرة أخرى.')); };
-  rec.onend=()=>{ vOn=false; btn.classList.remove('rec'); btn.setAttribute('aria-pressed','false'); const text=final.trim(); if(!text) return;
+  const go=()=>{
+  const rec=new SR(); vRec=rec; rec.lang=uiLang==='en'?'en-US':'ar-KW'; rec.interimResults=true; rec.continuous=true; rec.maxAlternatives=1;
+  let seen='';
+  rec.onstart=()=>{ vOn=true; btn.classList.add('rec'); btn.setAttribute('aria-pressed','true'); say(L('أستمع… اضغط من جديد حين تنتهي'),true); };
+  rec.onresult=e=>{ let t=''; seen=''; for(let i=0;i<e.results.length;i++){ const r=e.results[i][0].transcript; if(e.results[i].isFinal) seen+=r+' '; else t+=r; } if(final+seen+t) say('🎤 '+(final+seen+t).trim(),true); rec._seen=seen; };
+  rec.onerror=e=>{ fatal=fatal||(e.error!=='no-speech'&&e.error!=='aborted')||(e.error==='no-speech'&&!(final+(rec._seen||'')).trim()); say(e.error==='not-allowed'||e.error==='service-not-allowed'?L('لم يُسمح بالميكروفون. اسمح للصفحة باستخدامه من إعدادات المتصفح، أو افتح المحرر من رابطه الرسمي.'):e.error==='no-speech'?L('لم أسمع شيئًا. اضغط الميكروفون وتكلّم.'):L('تعذّر التعرّف على الكلام. حاول مرة أخرى.')); };
+  rec.onend=()=>{ final+=(rec._seen||''); rec._seen='';
+    if(!vStop&&!fatal){ try{ go(); return; }catch(e){} }
+    vOn=false; btn.classList.remove('rec'); btn.setAttribute('aria-pressed','false'); const text=final.trim(); if(!text) return;
     if(target==='ws'){ const parts=text.split(/\s+(?:ثم|وبعدين|بعد ذلك|then)\s+/); const done=parts.map(vWsCommand).filter(Boolean);
       say(done.length?L('تم:')+' '+done.join('، '):L('لم أفهم الأمر:')+' «'+text+'». '+L('جرّب مثلًا: أضف سؤال أوجد ناتج ما يلي درجته ثلاث درجات.'),!!done.length); }
     else { if(vDictate(text)){ say(L('كُتب:')+' «'+text+'»',true); focusEd(); } else say(L('لم أفهم:')+' «'+text+'»'); } };
-  try{ rec.start(); }catch(e){ say(L('تعذّر تشغيل الميكروفون.')); }
+  rec.start(); };
+  try{ go(); }catch(e){ say(L('تعذّر تشغيل الميكروفون.')); }
 }
 $('btnMic').addEventListener('click',e=>vListen('ed',e.currentTarget));
 if(!SR){ $('btnMic').title=L('الأوامر الصوتية غير متاحة في هذا المتصفح'); }
@@ -8064,7 +8070,7 @@ $('btnPen').addEventListener('click',()=>{ if($('penPad').hidden) openPen(); els
       box.addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(!b) return; done(null); if(b.dataset.k==='pen') $('btnPen').click(); else if(b.dataset.k==='mic') $('btnMic').click(); }); }); },600); });
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>pb.addEventListener(ev,()=>clearTimeout(t)));
   pb.addEventListener('contextmenu',e=>e.preventDefault());
-  pb.addEventListener('click',()=>{ if(fired){ fired=false; return; } $('btnPen').click(); }); })();
+  pb.addEventListener('click',()=>{ if(fired){ fired=false; return; } if(vOn){ $('btnMic').click(); return; } $('btnPen').click(); }); })();
 $('phMic').addEventListener('click',()=>$('btnMic').click()); if(!SR) $('phMic').hidden=true;
 new MutationObserver(()=>{ const on=$('btnMic').getAttribute('aria-pressed')||'false'; $('phMic').setAttribute('aria-pressed',on); $('phPen').classList.toggle('rec',on==='true'); }).observe($('btnMic'),{attributes:true,attributeFilter:['aria-pressed']});
 $('penIns').addEventListener('click',()=>{ if(!penStrokes.length) return; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; penStrokes.forEach(st=>st.forEach(([x,y])=>{ x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y); }));
