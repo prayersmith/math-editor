@@ -828,7 +828,6 @@ html[data-dev="phone"].ph-set .phws,html[data-dev="phone"].ph-pal.ph-set .phws{d
         <button type="button" class="btn" id="phMic" aria-pressed="false" aria-label="الإملاء الصوتي"><b>🎤</b>إملاء</button>
         <button type="button" class="btn primary" id="phCopy" aria-label="نسخ المعادلة"><b>⧉</b>نسخ</button>
         <button type="button" class="btn" id="phCopyMore" aria-label="خيارات النسخ واللصق">▾</button>
-        <button type="button" class="btn" id="phShare" aria-label="مشاركة"><b>⇪</b>مشاركة</button>
         <button type="button" class="btn" id="phSet" aria-pressed="false" aria-label="الإعدادات"><b>⚙</b><span id="phSetL">إعدادات</span></button>
       </div>
       <div class="panel keypad" id="keypad" hidden></div>
@@ -1908,13 +1907,15 @@ function del(){
   if(nodeEmpty(p)){ act(()=>{ const pr=p._pr, k=idxOf(p); pr.items.splice(k,1); cur={row:pr,i:k}; }); return; }
   moveNext(); render();
 }
-async function askMatrix(){
+async function askMatrix(fixed){   // fixed: '[' = matrix (rows × columns), '|' = determinant (order n × n); omitted = the full dialog
   const v=await uiModal((box,done)=>{ box.innerHTML=`<p class="ui-mdl-t">${L('مصفوفة بأبعاد تختارها')}</p>
     <div class="mx-row"><label>${L('الشكل')} <select id="mxK"><option value="[">${L('مصفوفة [ ]')}</option><option value="(">${L('مصفوفة ( )')}</option><option value="|">${L('محدد | |')}</option><option value="{">${L('جملة معادلات {')}</option></select></label></div>
     <div class="mx-row"><label>${L('عدد الصفوف')} <input type="number" id="mxR" min="1" max="10" value="3" class="ui-mdl-in" style="width:72px"></label> <label>${L('عدد الأعمدة')} <input type="number" id="mxC" min="1" max="10" value="3" class="ui-mdl-in" style="width:72px"></label></div>
     <div class="ui-mdl-r"><button type="button" class="btn" data-v="0">${L('إلغاء')}</button><button type="button" class="btn primary" data-v="1">${L('أدرج')}</button></div>`;
-    const K=box.querySelector('#mxK'), C0=box.querySelector('#mxC'), sync=()=>{ if(K.value==='{'){ C0.value=1; C0.disabled=true; } else C0.disabled=false; }; K.addEventListener('change',sync);
-    const go=()=>done({k:K.value,r:Math.max(1,Math.min(10,+box.querySelector('#mxR').value||1)),c:Math.max(1,Math.min(10,+C0.value||1))});
+    const K=box.querySelector('#mxK'), C0=box.querySelector('#mxC'), SQ=fixed==='|';
+    if(fixed){ K.value=fixed; box.querySelector('.mx-row').hidden=true; box.querySelector('.ui-mdl-t').textContent=L(SQ?'محدد: اختر رتبته':'مصفوفة: اختر رتبتها'); const lb=box.querySelectorAll('.mx-row')[1].querySelectorAll('label'); if(SQ){ lb[0].firstChild.textContent=L('رتبة المحدد')+' (n × n) '; lb[1].hidden=true; box.querySelector('#mxR').value=2; } }
+    const sync=()=>{ if(K.value==='{'){ C0.value=1; C0.disabled=true; } else C0.disabled=false; }; K.addEventListener('change',sync);
+    const go=()=>{ const r=Math.max(1,Math.min(10,+box.querySelector('#mxR').value||1)); done({k:K.value,r,c:SQ?r:Math.max(1,Math.min(10,+C0.value||1))}); };
     box.addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); if(b) b.dataset.v==='1'?go():done(null); });
     box.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); go(); } }); });
   if(!v) return; act(()=>placeNode(v.k==='{'?N.par('{',false,R(N.mat(v.r,1,'s'))):N.par(v.k,true,R(N.mat(v.r,v.c))))); focusEd(); }
@@ -6170,6 +6171,7 @@ function initPhone(){
   $('phCopy').addEventListener('click',()=>{ $('btnCopy').click(); });
   $('phCopyMore').addEventListener('click',()=>{ uiModal((box,done)=>{
     const G=[[L('نسخ'),[['img','🖼 '+L('نسخ كصورة'),()=>doCopy(false,'image')],['tbl','▦ '+L('نسخ كجدول يُعبّأ في Word'),()=>doCopy(false,'table')],['lx','𝑓 '+L('نسخ كنص LaTeX'),()=>doCopyLatex(false)],['lxar','𝑓 '+L('نسخ LaTeX عربي (يطابق المحرر)'),()=>doCopyLatexAr(false)],['lxres','𝑓 '+L('نسخ LaTeX للأبحاث (حروف لاتينية)'),()=>doCopyLatex(false,false,true)],['lxd','$$ '+L('نسخ LaTeX بين $$'),()=>doCopyLatex(true)],['lxa','١ '+L('نسخ LaTeX بأرقام عربية'),()=>doCopyLatex(false,true)],['lxdoc','📄 '+L('نسخ مستند LaTeX كاملًا (XeLaTeX)'),()=>doCopyLatexAr(true)]]],
+      ...(($('btnShare')&&!$('btnShare').hidden)?[[L('مشاركة'),[['shr','⇪ '+L('مشاركة الصورة إلى تطبيق'),()=>$('btnShare').click()]]]]:[]),
       [L('لصق'),[['pst','📋 '+L('لصق LaTeX من الحافظة'),()=>openLatexDialog()]]]];
     const acts={}; box.innerHTML='<p class="ui-mdl-t"><b>'+L('نسخ ولصق')+'</b><br><span class="fd-note">'+L('النسخ على المحدد، أو على المعادلة كلها إن لم تحدد شيئًا.')+'</span></p><div class="cpm">'+G.map(([h,a])=>'<h4>'+h+'</h4>'+a.map(([k,t,f])=>{ acts[k]=f; return '<button type="button" class="btn" data-k="'+k+'">'+t+'</button>'; }).join('')).join('')+'</div><div class="ui-mdl-r"><button type="button" class="btn" data-k="x">'+L('إغلاق')+'</button></div>';
     box.addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(!b) return; const f=acts[b.dataset.k]; done(null); if(f) f(); }); }); });
@@ -6182,6 +6184,7 @@ function initPhone(){
     const G=[['أسهم',[['→',key('→')],['←',key('←')],['↔',key('↔')],['⇒',key('⇒')],['↑',key('↑')],['↓',key('↓')]]],
       ['قطع وأشعة',[['قطعة',key('@fx:\\bar{أب}')],['شعاع',key('@fx:\\vec{أب}')]]],
       ['أشكال',[['مثلث',()=>openFigDialog('shape',null,'tri')],['قائم',()=>openFigDialog('shape',null,'rtri')],['مربع',()=>openFigDialog('shape',null,'sq')],['مستطيل',()=>openFigDialog('shape',null,'rect')],['دائرة',()=>openFigDialog('shape',null,'circ')],['زاوية ∠',()=>openFigDialog('shape',null,'ang')]]],
+      ['مصفوفة ومحدد',[['مصفوفة',()=>askMatrix('[')],['محدد',()=>askMatrix('|')]]],
       ['رسوم',[['خط أعداد',()=>openFigDialog('nline')],['مستوى إحداثي',()=>openFigDialog('plane')],['رسم دالة',()=>openFigDialog('graph')]]],
       ['تصدير ورقة العمل',[['طباعة',wsGo('wsPrint')],['PDF',wsGo('wsPdf')],['Word',wsGo('wsDocx')]]]];
     tray.innerHTML=G.map(([h,a],gi)=>`<div class="qt-h">${h}</div><div class="qt-g">${a.map(([l],i)=>`<button type="button" role="menuitem" data-g="${gi}" data-i="${i}">${l}</button>`).join('')}</div>`).join('');
@@ -6193,7 +6196,6 @@ function initPhone(){
   })();
   $('phWsBtn').addEventListener('click',()=>{ try{ if(typeof wsPopClose==='function') wsPopClose(); }catch(e){} openWs(); try{ $('ws').classList.remove('ws-sel'); }catch(e){} }); $('phTxtBtn').addEventListener('click',()=>$('btnText').click());
   $('phToWs').addEventListener('click',()=>{ if(!linesHaveContent(targetLines())){ setStatus('اكتب معادلة أولًا.'); return; } $('btnToWs').click(); });
-  $('phShare').addEventListener('click',()=>{ const b=$('btnShare'); if(b&&!b.hidden) b.click(); else $('btnCopy').click(); });
   $('phPal').addEventListener('click',()=>{ const on=!H.classList.contains('ph-pal'); H.classList.toggle('ph-pal',on); sysOff(); sysKb=false; $('phKb').setAttribute('aria-pressed','false'); $('phPalL').textContent=on?'أرقام':'رموز'; document.querySelector('#phPal b').textContent=on?'١٢٣':'∑'; if(!on) renderKeypad(); });
   $('phKb').addEventListener('click',()=>{ sysKb=!sysKb; kbd.setAttribute('inputmode',sysKb?'text':'none'); $('phKb').setAttribute('aria-pressed',String(sysKb)); H.classList.toggle('ph-kb',sysKb); kbd.blur(); if(sysKb) openSysKb(); renderKeypad(); });
   $('phSet').addEventListener('click',()=>{ const on=!H.classList.contains('ph-set'); sheet('ph-set',on); if(on) setMenu(false); $('phSet').setAttribute('aria-pressed',String(on)); $('phSetL').textContent=on?'رجوع':'إعدادات'; document.querySelector('#phSet b').textContent=on?'✕':'⚙'; if(!on){ render(); } });
@@ -9346,7 +9348,7 @@ document.addEventListener('click',e=>{ if(wsIp&&e.target.closest('#wsFmtBar butt
   menu.addEventListener('click',e=>{ if(e.target.closest('button.btn')&&e.target.id!=='wsLibDel') setTimeout(()=>setO(false),0); });
   lib.addEventListener('change',()=>setTimeout(()=>setO(false),0));
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!menu.hidden) setO(false); }); })();
-[['📁 الملف','📁 File'],['استيراد','Import'],['استيراد ملف جاهز للتعديل','Import a ready file to edit'],['إعادة الهامش','Reset margins'],['نسخ ولصق','Copy & paste'],['لصق LaTeX من الحافظة','Paste LaTeX from clipboard'],['النسخ على المحدد، أو على المعادلة كلها إن لم تحدد شيئًا.','Copies the selection, or the whole equation if nothing is selected.'],['خيارات النسخ واللصق','Copy and paste options'],['كل معادلاتي صور PNG','All my equations as PNG images'],['لا توجد معادلات لتحفظها.','No equations to save.'],['صورة PNG في ملف مضغوط واحد.','PNG images in one ZIP file.'],['تعذّر إنشاء الصور.','Could not create the images.'],['كل الصفحات في صورة واحدة','All pages in one image'],['كل صفحة بصورة مستقلة','Each page as a separate image'],['يعيد الجدول إلى عرضه ومكانه الافتراضيين','Restores the default width and position']].forEach(([a,b])=>{ if(!EN[a]) EN[a]=b; });
+[['📁 الملف','📁 File'],['استيراد','Import'],['استيراد ملف جاهز للتعديل','Import a ready file to edit'],['إعادة الهامش','Reset margins'],['مشاركة','Share'],['مشاركة الصورة إلى تطبيق','Share the image to an app'],['مصفوفة ومحدد','Matrix and determinant'],['مصفوفة: اختر رتبتها','Matrix: choose its order'],['محدد: اختر رتبته','Determinant: choose its order'],['رتبة المحدد','Determinant order'],['نسخ ولصق','Copy & paste'],['لصق LaTeX من الحافظة','Paste LaTeX from clipboard'],['النسخ على المحدد، أو على المعادلة كلها إن لم تحدد شيئًا.','Copies the selection, or the whole equation if nothing is selected.'],['خيارات النسخ واللصق','Copy and paste options'],['كل معادلاتي صور PNG','All my equations as PNG images'],['لا توجد معادلات لتحفظها.','No equations to save.'],['صورة PNG في ملف مضغوط واحد.','PNG images in one ZIP file.'],['تعذّر إنشاء الصور.','Could not create the images.'],['كل الصفحات في صورة واحدة','All pages in one image'],['كل صفحة بصورة مستقلة','Each page as a separate image'],['يعيد الجدول إلى عرضه ومكانه الافتراضيين','Restores the default width and position']].forEach(([a,b])=>{ if(!EN[a]) EN[a]=b; });
 
 // digits of the equations: switch between Arabic ١٢٣ and English 123 for one item, or the whole sheet, without rewriting them
 function wsEqDig(eq,to){ if(!eq||!eq.j) return eq; let o; try{ o=JSON.parse(eq.j); }catch(e){ return eq; }
@@ -9980,7 +9982,7 @@ try{
     { sel: ['#phUndo', '#phRedo'], t: 'تراجع وإعادة', p: 'تراجع عن آخر خطوة، أو أعدها.' },
     { sel: ['#phPal'], t: 'رموز: اللوحة الكاملة', p: 'تفتح القوالب والرموز والحروف والدوال والمثلثات والهندسة والتفاضل والتكامل وغيرها. يتحول الزر إلى «أرقام» للعودة إلى لوحة المفاتيح.' },
     { sel: ['#phKb'], t: 'مفاتيح هاتفك', p: 'تُظهر لوحة مفاتيح الهاتف نفسها لكتابة النص العادي بالعربية أو الإنجليزية. اضغطه ثانية للعودة.' },
-    { sel: ['#phCopy', '#phShare'], t: 'نسخ ومشاركة', p: '«نسخ» يضع المعادلة في الحافظة لتلصقها حيث تشاء، و«مشاركة» ترسلها بتطبيقات هاتفك.' },
+    { sel: ['#phCopy', '#phCopyMore'], t: 'نسخ ومشاركة', p: '«نسخ» يضع المعادلة في الحافظة لتلصقها حيث تشاء. والسهم ▾ بجانبه فيه المشاركة إلى تطبيقات هاتفك، وخيارات LaTeX، واللصق.' },
     { sel: ['#phSet'], t: 'الإعدادات', p: 'اتجاه الكتابة (عربي أو إنجليزي)، وشكل الأرقام (١٢٣ أو 123 أو كما أكتب)، ونوع الخط.' },
     { sel: ['#phMenuBtn'], t: '☰ القائمة', p: 'فيها ملف وتحرير وإدراج والرياضيات والتنسيق ومساعدة، وورقة العمل والمكتبة والبحث، وزر «جولة الجوال» لإعادة هذه الجولة.' },
     { t: 'انتهت الجولة', p: 'ابدأ بكتابة معادلتك الآن. إن أردت إعادة الجولة فمن ☰ القائمة ← «جولة الجوال».' }
