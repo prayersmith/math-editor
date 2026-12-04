@@ -94,7 +94,7 @@ header p{margin:4px 0 0;color:var(--muted);font-size:14px}
 .grp > .lbl{font-size:13px;color:var(--muted)}
 .fmtbar{flex-wrap:nowrap;gap:8px;padding:7px 10px;overflow-x:auto;scrollbar-width:thin}
 .fmtbar > *{flex:0 0 auto}
-.fmbar{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;max-width:100%;min-width:0}.fmsize{width:64px;text-align:center;font-size:15px;padding:5px 4px}.fmbar .ico sup{font-size:9px}.fmbar select{max-width:170px;font-size:14px;padding:5px 6px}.fmpop{position:fixed;z-index:60;background:var(--panel);border:1px solid var(--line,#cfd8d5);border-radius:10px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.18);display:grid;grid-template-columns:repeat(4,30px);gap:6px}.fmpop button{width:30px;height:30px;border-radius:6px;border:1px solid #9aa;cursor:pointer;padding:0}.fmpop .none{grid-column:1/-1;width:auto;font-size:13px;padding:2px 8px;background:#fff}
+.fmbar{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;max-width:100%;min-width:0}.fmsize{width:64px;text-align:center;font-size:15px;padding:5px 4px}.fmbar .ico sup{font-size:9px}.fmbar select{max-width:170px;font-size:14px;padding:5px 6px}.fmpop{position:fixed;z-index:60;background:var(--panel);border:1px solid var(--line,#cfd8d5);border-radius:10px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.18);display:grid;grid-template-columns:repeat(4,30px);gap:6px}.fmpop button{width:30px;height:30px;border-radius:6px;border:1px solid #9aa;cursor:pointer;padding:0}.fmpop .none{grid-column:1/-1;width:auto;font-size:13px;padding:2px 8px;background:var(--panel,#fff);color:var(--ink,#1b2230)}
 .btn.ico{font-size:19px;line-height:1;padding:4px 10px;min-width:36px}
 .fmtbar .sep{width:1px;align-self:stretch;background:var(--line);margin:2px 2px}
 .viewbar{flex-wrap:wrap;gap:6px 8px;padding:5px 10px;font-size:13px}
@@ -541,7 +541,7 @@ html[data-dev="phone"] .ws-fmtbar select,html[data-dev="phone"] .ws-fmtbar input
 /* worksheet on the phone: short top bar, tools dock at the bottom, one tap to write */
 html[data-dev="phone"] #ws{padding-bottom:0}
 html[data-dev="phone"] #ws .ws-top{flex:0 0 auto;min-height:50px;align-items:center;flex-wrap:nowrap;overflow:visible}
-html[data-dev="phone"] #ws .ws-top{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;gap:6px}
+html[data-dev="phone"] #ws .ws-top{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;gap:6px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 var(--fl,0px),#000 calc(100% - var(--fr,0px)),transparent 100%)}
 html[data-dev="phone"] #ws .ws-top::-webkit-scrollbar{display:none}
 html[data-dev="phone"] #ws .ws-top .ws-imp-menu{position:fixed;top:66px;inset-inline:8px;max-height:64vh;overflow:auto;z-index:90;min-width:0;margin:0;box-shadow:0 8px 28px rgba(0,0,0,.3)}
 html[data-dev="phone"] #ws .ws-top #wsLibTop{display:none}
@@ -652,7 +652,7 @@ html[data-dev="phone"] .keypad button{height:auto}
 .kp-lp button svg{max-height:30px}
 .qt-fab,.qt-tray{display:none}
 body:has(#ws:not([hidden])) .qt-fab,body:has(#ws:not([hidden])) .qt-tray{display:none!important}
-html[data-dev="phone"] .qt-fab{display:flex;position:fixed;left:0;top:150px;width:22px;height:60px;border-radius:0 14px 14px 0;border:1px solid var(--line,#ccc);border-left:0;background:rgba(255,255,255,.8);color:var(--accent,#0e6b52);font-size:15px;align-items:center;justify-content:center;z-index:9000;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:0;opacity:.8}
+html[data-dev="phone"] .qt-fab{display:flex;position:fixed;left:0;top:150px;width:22px;height:60px;border-radius:0 14px 14px 0;border:1px solid var(--line,#ccc);border-left:0;background:var(--panel,#fff);color:var(--accent,#0e6b52);font-size:15px;align-items:center;justify-content:center;z-index:9000;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:0;opacity:.8}
 html[data-dev="phone"] .qt-tray:not([hidden]){display:block;position:fixed;left:8px;top:140px;width:min(262px,86vw);max-height:62dvh;overflow:auto;background:var(--panel,#fff);border:1px solid var(--line,#ccc);border-radius:14px;box-shadow:0 10px 32px rgba(0,0,0,.35);padding:8px;z-index:9001;direction:rtl}
 .qt-h{font-size:12px;color:var(--muted,#667);margin:6px 4px 3px}
 .qt-g{display:flex;flex-wrap:wrap;gap:6px}
@@ -809,6 +809,8 @@ html[data-dev="phone"].ph-set .phws,html[data-dev="phone"].ph-pal.ph-set .phws{d
         <button type="button" class="btn" id="phRedo" aria-label="إعادة"><b>↷</b>إعادة</button>
         <button type="button" class="btn" id="phPal" aria-label="تبديل اللوحة"><b>∑</b><span id="phPalL">رموز</span></button>
         <button type="button" class="btn" id="phKb" aria-pressed="false" aria-label="لوحة مفاتيح الهاتف"><b>⌨</b>مفاتيح</button>
+        <button type="button" class="btn" id="phPen" aria-label="القلم"><b>✎</b>قلم</button>
+        <button type="button" class="btn" id="phMic" aria-pressed="false" aria-label="الإملاء الصوتي"><b>🎤</b>إملاء</button>
         <button type="button" class="btn primary" id="phCopy" aria-label="نسخ المعادلة"><b>⧉</b>نسخ</button>
         <button type="button" class="btn" id="phShare" aria-label="مشاركة"><b>⇪</b>مشاركة</button>
         <button type="button" class="btn" id="phSet" aria-pressed="false" aria-label="الإعدادات"><b>⚙</b><span id="phSetL">إعدادات</span></button>
@@ -1047,7 +1049,7 @@ function showFontWarn(id,lang){
   w.hidden=false;
   w.querySelector('input').addEventListener('change',async ev=>{ const f=ev.target.files[0]; if(!f) return;
     try{ await addUserFont(name,await f.arrayBuffer(),true); if(lang==='ar') state.fontAr='usr:'+name; else state.fontEn='usr:'+name; curMF=null; hideFontWarn(); if(window.syncFontBtn) syncFontBtn(); render(); renderPal(); }
-    catch(err){ alert(L('تعذّر قراءة ملف الخط.')); } });
+    catch(err){ uiAlert(L('تعذّر قراءة ملف الخط.')); } });
   w.querySelector('[data-fw]').addEventListener('click',()=>{ if(lang==='ar') state.fontAr=''; else state.fontEn=''; curMF=null; hideFontWarn(); if(window.syncFontBtn) syncFontBtn(); render(); renderPal(); });
 }
 let curMF='';
@@ -1164,8 +1166,8 @@ const mzVokNow=()=>{ try{ const c=document.createElement('canvas').getContext('2
   return ['monospace','serif','sans-serif'].some(fb=>{ c.font='40px '+fb; const a=c.measureText(t).width; c.font=`40px "${MZ_VFAM}", ${fb}`; return Math.abs(c.measureText(t).width-a)>0.5; }); }catch(e){ return false; } };
 let MZ_VOK=mzVokNow();
 let mzAckC=null; const mzAcked=()=>{ if(mzAckC===null){ try{ mzAckC=!!(JSON.parse(localStorage.getItem('arabic-eq-pkack')||'{}')||{}).__mz; }catch(e){ mzAckC=false; } } return mzAckC; };
-function mzAsk(){ if(mzAcked()) return true;   // the same acknowledgement as every font pack
-  if(!confirm(L('قبل استخدام خطوط المزيري:')+'\n\n'+L('أقرّ بأن لي حق استخدام هذه الخطوط المثبتة على جهازي، وأن استخدامها على مسؤوليتي. المحرر لا يحمل هذه الخطوط ولا يوزّعها، ولا يتحمّل أي مسؤولية عن حقوقها.'))) return false;
+async function mzAsk(){ if(mzAcked()) return true;   // the same acknowledgement as every font pack
+  if(!(await uiConfirm(L('قبل استخدام خطوط المزيري:')+'\n\n'+L('أقرّ بأن لي حق استخدام هذه الخطوط المثبتة على جهازي، وأن استخدامها على مسؤوليتي. المحرر لا يحمل هذه الخطوط ولا يوزّعها، ولا يتحمّل أي مسؤولية عن حقوقها.')))) return false;
   try{ const a=JSON.parse(localStorage.getItem('arabic-eq-pkack')||'{}')||{}; a.__mz=Date.now(); localStorage.setItem('arabic-eq-pkack',JSON.stringify(a)); }catch(e){} mzAckC=true; return true; }
 let MZ_SKIP=false;
 const mzOn=()=>!MZ_SKIP&&MZ_OK&&state.dir==='rtl'&&state.mz!=='off'&&mzAcked();
@@ -5233,10 +5235,10 @@ const LX_BIG={'∫':'\\int','∮':'\\oint','∬':'\\iint','∭':'\\iiint','∑':
 const LX_OPEN={'(':'(','[':'[','{':'\\{','|':'|','‖':'\\|','⌊':'\\lfloor ','⌈':'\\lceil ','⟨':'\\langle '};
 const LX_CLOSE={'(':')','[':']','{':'\\}','|':'|','‖':'\\|','⌊':'\\rfloor ','⌈':'\\rceil ','⟨':'\\rangle '};
 let lxSkipped=0, lxAr=false, lxLat=false;
-const LXLAT={'س':'x','ص':'y','ع':'z','أ':'a','ب':'b','ج':'c','د':'d','ن':'n','م':'m','ل':'l','ك':'k'};
+const LX2W=new Set(['في','من','عن','أو','لا','ما','إن','أن','لو','كل','قد','لن','لم','إذ','بل','ثم']), LXLAT={'س':'x','ص':'y','ع':'z','أ':'a','ب':'b','ج':'c','د':'d','ن':'n','م':'m','ل':'l','ك':'k'};
 function lxRow(r){
   const out=[]; let ar=null; const runLen=new Map();
-  if(lxLat){ const it=(r&&r.items)||[], isA=n=>n&&n.t==='ch'&&n.k!=='txt'&&/^[\u0621-\u064A\u0640\u0671-\u06D3]+$/.test(n.v); for(let i=0;i<it.length;){ if(!isA(it[i])){ i++; continue; } let j=i; while(j<it.length&&isA(it[j])) j++; for(let k=i;k<j;k++) runLen.set(it[k],j-i); i=j; } }
+  if(lxLat){ const it=(r&&r.items)||[], isA=n=>n&&n.t==='ch'&&n.k!=='txt'&&/^[\u0621-\u064A\u0640\u0671-\u06D3]+$/.test(n.v); for(let i=0;i<it.length;){ if(!isA(it[i])){ i++; continue; } let j=i; while(j<it.length&&isA(it[j])) j++; const wd=it.slice(i,j).map(n=>n.v.replace(/\u0640/g,'')).join(''), rl=(j-i<=2&&LX2W.has(wd))?99:j-i; for(let k=i;k<j;k++) runLen.set(it[k],rl); i=j; } }
   const flush=()=>{ if(ar!==null){ out.push('\\text{'+ar+'}'); ar=null; } };
   for(const n of ((r&&r.items)||[])){
     if(lxLat && runLen.get(n)<=2 && LXLAT[n.v.replace(/\u0640/g,'')]){ flush(); out.push(LXLAT[n.v.replace(/\u0640/g,'')]); continue; }
@@ -7649,7 +7651,7 @@ function pkMissing(P){ return Object.values(P.r||{}).filter(r=>r&&r.f).map(r=>r.
   });
   ov.addEventListener('change',async e=>{
     if(e.target.name==='pk'){ const v=e.target.value;
-      if(v==='__mz'){ if(!mzAsk()){ list(); return; } state.mz='on'; try{ localStorage.setItem('arabic-eq-mz','on'); }catch(er){} pkSet(''); state.mz='on'; try{ localStorage.setItem('arabic-eq-mz','on'); }catch(er){} curMF=null; mcache.clear(); render(); renderPal(); list(); return; }
+      if(v==='__mz'){ if(!(await mzAsk())){ list(); return; } state.mz='on'; try{ localStorage.setItem('arabic-eq-mz','on'); }catch(er){} pkSet(''); state.mz='on'; try{ localStorage.setItem('arabic-eq-mz','on'); }catch(er){} curMF=null; mcache.clear(); render(); renderPal(); list(); return; }
       if(v){ const P=pkAll()[v]; if(!ack(v,P.name)){ list(); return; } const miss=pkMissing(P); if(miss.length) say(L('بعض خطوط الحزمة غير موجودة على هذا الجهاز:')+' '+miss.join('، ')+'. '+L('تُكتب رموزها بخط المحرر حتى تضيفها.')); }
       if(MZ_OK&&state.mz!=='off'){ state.mz='off'; try{ localStorage.setItem('arabic-eq-mz','off'); }catch(er){} }
       pkSet(v); if(v) say(L('فُعّلت حزمة')+' «'+pkAll()[v].name+'».',true); list(); return; }
@@ -7940,7 +7942,14 @@ function vListen(target,btn){
 $('btnMic').addEventListener('click',e=>vListen('ed',e.currentTarget));
 if(!SR){ $('btnMic').title=L('الأوامر الصوتية غير متاحة في هذا المتصفح'); }
 
+(function(){ const el=document.querySelector('#ws .ws-top'); if(!el) return;   // phone: fade the edge where the scrolling bar has more buttons
+  const fade=()=>{ const max=el.scrollWidth-el.clientWidth, pos=Math.abs(el.scrollLeft), rtl=getComputedStyle(el).direction==='rtl', more=max>4, atStart=pos<4, atEnd=pos>max-4;
+    const left=more&&(rtl?!atEnd:!atStart), right=more&&(rtl?!atStart:!atEnd); el.style.setProperty('--fl',left?'18px':'0px'); el.style.setProperty('--fr',right?'18px':'0px'); };
+  el.addEventListener('scroll',fade,{passive:true}); window.addEventListener('resize',fade); if(window.ResizeObserver) new ResizeObserver(fade).observe(el); setTimeout(fade,300); })();
 $('btnPen').addEventListener('click',()=>{ if($('penPad').hidden) openPen(); else closePen(); });
+$('phPen').addEventListener('click',()=>$('btnPen').click());
+$('phMic').addEventListener('click',()=>$('btnMic').click()); if(!SR) $('phMic').hidden=true;
+new MutationObserver(()=>$('phMic').setAttribute('aria-pressed',$('btnMic').getAttribute('aria-pressed')||'false')).observe($('btnMic'),{attributes:true,attributeFilter:['aria-pressed']});
 $('penIns').addEventListener('click',()=>{ if(!penStrokes.length) return; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; penStrokes.forEach(st=>st.forEach(([x,y])=>{ x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y); }));
   const k=Math.max(x1-x0,y1-y0,1)/1000, pad=penCv.clientHeight||240;
   const p={k:1,h:(y1-y0)/pad,ww:(x1-x0)/pad,st:penStrokes.map(st=>({w:+(st.w||2.4).toFixed(2),poly:st.poly?1:0,pts:st.map(q=>[Math.round((q[0]-x0)/k),Math.round((q[1]-y0)/k)])}))};
@@ -8091,7 +8100,7 @@ function example(){
   });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!ov.hidden) ov.hidden=true; });
   $('btnFont').addEventListener('click',()=>{ tab=state.dir==='ltr'?'en':'ar'; draw(); { const r=$('fdMzRow'); if(r) r.hidden=!MZ_OK; } if($('fdMz')) $('fdMz').checked=mzOn(); ov.hidden=false; });
-  ov.addEventListener('change',e=>{ if(e.target.id==='fdMz'){ if(e.target.checked&&!mzAsk()){ e.target.checked=false; return; } state.mz=e.target.checked?'on':'off'; if(state.mz==='on'&&window.pkSet&&state.pk) state.pk=''; try{ localStorage.setItem('arabic-eq-mz',state.mz); }catch(er){} curMF=null; mcache.clear(); render(); renderPal(); draw(); return; } });
+  ov.addEventListener('change',async e=>{ if(e.target.id==='fdMz'){ if(e.target.checked&&!(await mzAsk())){ e.target.checked=false; return; } state.mz=e.target.checked?'on':'off'; if(state.mz==='on'&&window.pkSet&&state.pk) state.pk=''; try{ localStorage.setItem('arabic-eq-mz',state.mz); }catch(er){} curMF=null; mcache.clear(); render(); renderPal(); draw(); return; } });
   syncFontBtn();
 })();
 /* ---------------- interface language: Arabic / English ----------------
@@ -8405,6 +8414,12 @@ function uiPrompt(msg,def){ return uiModal((box,done)=>{ const esc=t=>String(t).
   box.innerHTML=`<p class="ui-mdl-t">${esc(msg).replace(/\n/g,'<br>')}</p><input type="text" class="ui-mdl-in" value="${esc(def==null?'':def)}"><div class="ui-mdl-r"><button type="button" class="btn" data-v="0">${L('إلغاء')}</button><button type="button" class="btn primary" data-v="1">${L('موافق')}</button></div>`;
   const inp=box.querySelector('input'); box.addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); if(b) done(b.dataset.v==='1'?inp.value:null); });
   inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); done(inp.value); } }); }); }
+function uiConfirm(msg,okTxt){ return uiModal((box,done)=>{ const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  box.innerHTML=`<p class="ui-mdl-t">${esc(msg).replace(/\n/g,'<br>')}</p><div class="ui-mdl-r"><button type="button" class="btn" data-v="0">${L('إلغاء')}</button><button type="button" class="btn primary" data-v="1">${okTxt||L('موافق')}</button></div>`;
+  box.addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); if(b) done(b.dataset.v==='1'); }); }).then(v=>v===true); }
+function uiAlert(msg){ return uiModal((box,done)=>{ const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  box.innerHTML=`<p class="ui-mdl-t">${esc(msg).replace(/\n/g,'<br>')}</p><div class="ui-mdl-r"><button type="button" class="btn primary" data-v="1">${L('موافق')}</button></div>`;
+  box.addEventListener('click',e=>{ if(e.target.closest('[data-v]')) done(true); }); }); }
 function uiChoice(msg,opts){ return uiModal((box,done)=>{ box.innerHTML=`<p class="ui-mdl-t">${msg}</p><div class="ui-mdl-r">${opts.map(([v,t,pr])=>`<button type="button" class="btn${pr?' primary':''}" data-v="${v}">${t}</button>`).join('')}</div>`;
   box.addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); if(b) done(b.dataset.v); }); }); }
 
