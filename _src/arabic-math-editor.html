@@ -5932,7 +5932,7 @@ const KP_BASE={'أ':'@sg:63','س':'@sg:m1000','ن':'@sg:42'};   // the main alif
 const KEYS=[
   ['@Backspace','⌫','fn'],['@szu','<span class="aa">A<i>+</i></span>','fn'],['@szd','<span class="aa sm">A<i>−</i></span>','fn'],['@col','','fn col'],['@fnt','خط','fn'],['@Tab','التالي','fn'],
   ['7'],['8'],['9'],['÷'],['('],[')'],
-  ['4'],['5'],['6'],['×'],['س'],['ص'],
+  ['4'],['5'],['6'],['×'],['س'],['@sg:m1001'],
   ['1'],['2'],['3'],['−'],['.','<span class="dsep"><b>●</b><small>فاصلة</small></span>'],['='],
   ['0'],['+'],['/','كسر','fn'],['^','أُس','fn'],['_','دليل','fn'],[' ','مسافة','fn'],
   ['ن'],['أ'],['@dpad','','fn dpad'],['@Enter','↵','fn'],['≤'],
@@ -5963,7 +5963,7 @@ const KP_LP={
      'أ':['أ','@sg:m2601','@sg:m1005','@sg:51','@sg:72'],
      '@fx:\\f{\\dd ص}{\\dd س}':['@fx:\\f{\\dd^{2} ص}{\\dd س^{2}}','@fx:\\f{\\dd^{3} ص}{\\dd س^{3}}','@fx:\\f{\\dd^{ن} ص}{\\dd س^{ن}}','@fx:\\f{\\dd}{\\dd س}','@fx:\\f{Δ ص}{Δ س}'],
      'س':['س','@fx:\\tld{س}','@mgس','@fx:\\tld{ش}','@sg:m1003'],
-     'ص':['@fx:\\tld{ص}','@sg:m1001','@sg:m1004'],
+     'ص':['@fx:\\tld{ص}','@sg:m1001','@sg:m1004'],'@sg:m1001':['ص','@fx:\\tld{ص}','@sg:m1004'],   // phone: the second sad is the main key, the old one moved into its long press
      '@lim':['@fx:\\lim{س → أ}','@fx:\\lim{س → ∞}','@fx:\\lim{س → 0}','@fx:\\lim{س → أ^{+}}','@fx:\\lim{س → أ^{-}}','∞'],
      '@big:∫':['@fx:\\int{أ}{ب}','∬','@fx:\\int{أ}{ب} \\int{ج}{د}'],
      '@Tab':['@back']},
@@ -5994,7 +5994,7 @@ const KP_LTR={'^':['@fx:^{2}','@fx:^{3}','@fx:^{−1}','@fx:^{n}','@fx:^{\\f{1}{
   '/':['@mixed','@ssup'],'.':[',',';','…'],
   'أ':['@fx:a^{2}','@fx:a^{3}','@fx:\\r{a}','@fx:a_{1}','@fx:a_{n}'],
   '@fx:\\f{\\dd ص}{\\dd س}':['@fx:\\f{d^{2} y}{d x^{2}}','@fx:\\f{d^{3} y}{d x^{3}}','@fx:\\f{d^{n} y}{d x^{n}}','@fx:\\f{d}{d x}','@fx:\\f{Δ y}{Δ x}'],
-  'س':['@fx:x^{2}','@fx:x^{3}','@fx:\\r{x}','@fx:x_{+}','@fx:x_{−}','X'],'ص':['@fx:y^{2}','@fx:y^{3}','@fx:\\r{y}','@fx:y_{+}','@fx:y_{−}','Y'],
+  'س':['@fx:x^{2}','@fx:x^{3}','@fx:\\r{x}','@fx:x_{+}','@fx:x_{−}','X'],'ص':['@fx:y^{2}','@fx:y^{3}','@fx:\\r{y}','@fx:y_{+}','@fx:y_{−}','Y'],'@sg:m1001':['@fx:y^{2}','@fx:y^{3}','@fx:\\r{y}','@fx:y_{+}','@fx:y_{−}','Y'],
   '@lim':['@fx:\\liml{x → a}','@fx:\\liml{x → ∞}','@fx:\\liml{x → 0}','@fx:\\liml{x → a^{+}}','@fx:\\liml{x → a^{-}}','∞'],
   '@big:∫':['@fx:\\int{a}{b}','∬','@fx:\\int{a}{b} \\int{c}{d}']};
 let kpLpFired=false;
@@ -6052,7 +6052,7 @@ function renderKeypad(){
   const ltr=state.dir==='ltr', lay=kpPage?'':kpMode, show=v=>{ let k=v; if(state.nums==='as'&&NA()&&/^[0-9]$/.test(k)) k=AR_DIG[k]; return disp(k,kindOf(k)); };
   el.className=(el.className||'').replace(/\bkp-(shift|alpha)\b/g,'').trim()+(lay==='shift'?' kp-shift':lay?' kp-alpha':'');
   el.innerHTML=([KEYS,KEYS2][kpPage]).map(([k0,label,cls])=>{
-    let k=ltr?({'س':'x','ص':'y','أ':'a','ب':'b','ج':'c','ع':'z','@sg:m2605':'e','ط':'ℕ','ن':'ℚ','ح':'ℝ','،':',','@fx:\\f{\\dd ص}{\\dd س}':'@fx:\\f{d y}{d x}'}[k0]||k0):(KP_BASE[k0]||k0), lg='';
+    let k=ltr?({'س':'x','ص':'y','@sg:m1001':'y','أ':'a','ب':'b','ج':'c','ع':'z','@sg:m2605':'e','ط':'ℕ','ن':'ℚ','ح':'ℝ','،':',','@fx:\\f{\\dd ص}{\\dd س}':'@fx:\\f{d y}{d x}'}[k0]||k0):(KP_BASE[k0]||k0), lg='';
     if(ltr&&k0==='@fn:نق'){ k='r'; label='r'; } else if(ltr&&k0.startsWith('@fn:')){ k=ltrM(k0); label=LT_FN[label]||label; } if(ltr&&k0==='@lim') label='lim';
     let sh=KP_SH[k0], al=KP_AL[k0]; if(ltr){ const lat=t=>t&&String(t).replace(/^السابق$/,'Prev').replace(/[٠-٩]/g,d=>AR_DIG.indexOf(d)).replace(/س/g,'x').replace(/ص/g,'y').replace(/أ/g,'a').replace(/د/g,'b').replace(/،/g,','); if(sh) sh=[lat(sh[0]),lat(sh[1])].filter(x=>x!=null); if(al) al=[lat(al[0]),lat(al[1])].filter(x=>x!=null); if(sh&&sh[0].startsWith('@fx:')) sh=null; if(al&&al[0].startsWith('@fx:')) al=null; }
     const fxl=v=>{ try{ return iconSVG(null,false,parseFx(v.slice(4))); }catch(e){ return v; } };
