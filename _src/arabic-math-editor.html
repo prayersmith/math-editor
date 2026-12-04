@@ -864,6 +864,14 @@ html:not([data-dev="phone"]) .fmtbar .zoomgrp input{width:80px}
 .stage .sc-l{left:10px}.stage .sc-r{right:10px}
 .stage .sc .btn{height:30px;padding:0 12px;font-size:13.5px;font-weight:800;font-family:"Tajawal",sans-serif;border-radius:8px}
 html:not([data-dev="phone"]) .mode{top:46px}
+/* softer motion on desktop: menus slide in, keys respond smoothly */
+html:not([data-dev="phone"]) .menu-pop:not([hidden]){animation:mtIn .16s cubic-bezier(.2,.8,.2,1);transform-origin:top;border-radius:10px;box-shadow:0 14px 32px rgba(0,0,0,.22),0 1px 0 rgba(255,255,255,.7) inset}
+html:not([data-dev="phone"]) .mt-pop:not([hidden]){animation:mtIn .16s cubic-bezier(.2,.8,.2,1)}
+html:not([data-dev="phone"]) .mi{transition:background .12s,padding-inline-start .12s}
+html:not([data-dev="phone"]) .mi:hover{padding-inline-start:16px}
+html:not([data-dev="phone"]) .btn,html:not([data-dev="phone"]) .mb,html:not([data-dev="phone"]) .mt-row .key,html:not([data-dev="phone"]) #palPanel .tabs button{transition:transform .1s,box-shadow .14s,background .14s,border-color .14s,filter .14s}
+html:not([data-dev="phone"]) .btn:hover:not(:active){transform:translateY(-1px)}
+@media (prefers-reduced-motion:reduce){ html:not([data-dev="phone"]) *{animation:none!important;transition:none!important} }
 </style>
 </head>
 <body>
@@ -1435,13 +1443,17 @@ function layRow(row,cx){
     const b=layItem(n,cx,prevB,k>0?it[k-1]:null);
     segs.push({s:k,e:k,b,offs:rtl?[b.w,0]:[0,b.w],last:b}); k++;
   }
+  // a limit, sum, product or integral sits in the middle of what follows it, so a tall fraction or bracket after it does not leave it on the first line
+  const OPC={lim:-0.3,big:-0.28,mint:-0.28}, NOBODY=new Set(['ch','sup','sub','ssup','fact']);
+  const dys=segs.map((g,i)=>{ const nx=segs[i+1], c=g.s===g.e?OPC[it[g.s].t]:0; if(!c||!nx||nx.s!==nx.e||NOBODY.has(it[nx.s].t)) return 0;
+    const dy=(nx.b.d-nx.b.a)/2-c*s; return Math.abs(dy)>0.15*s?dy:0; });
   let W=0, A=0.55*s, D=0.15*s;
-  segs.forEach(g=>{ W+=g.b.w; A=Math.max(A,g.b.a); D=Math.max(D,g.b.d); });
+  segs.forEach((g,i)=>{ W+=g.b.w; A=Math.max(A,g.b.a-dys[i]); D=Math.max(D,g.b.d+dys[i]); });
   const box={w:W,a:A,d:D,prims:[],kids:[],row,carets:new Array(it.length+1).fill(0),s};
   let pos=0;
-  segs.forEach(g=>{
+  segs.forEach((g,i)=>{
     const x=rtl?W-pos-g.b.w:pos;
-    box.kids.push({b:g.b,dx:x,dy:0});
+    box.kids.push({b:g.b,dx:x,dy:dys[i]});
     for(let j=0;j<=g.e-g.s+1;j++) box.carets[g.s+j]=x+g.offs[j];
     pos+=g.b.w;
   });
