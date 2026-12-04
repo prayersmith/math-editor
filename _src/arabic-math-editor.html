@@ -659,6 +659,8 @@ html[data-dev="phone"] .keypad button{height:auto}
 .keypad button.alt{font-size:19px}
 .keypad button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .keypad button.lp::after{content:"";position:absolute;bottom:3px;inset-inline-end:4px;width:4px;height:4px;border-radius:50%;background:var(--muted,#8a94a0);opacity:.6;pointer-events:none}
+html:not([data-dev="phone"]) #pal .key[data-alt]{position:relative}
+html:not([data-dev="phone"]) #pal .key[data-alt]::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:4px;height:4px;border-radius:50%;background:var(--accent);opacity:.55}
 .kp-lp{position:fixed;z-index:99999;display:flex;flex-wrap:wrap;gap:6px;padding:8px;max-width:min(94vw,372px);background:var(--panel,#fff);border:1px solid var(--line,#ccc);border-radius:14px;box-shadow:0 10px 32px rgba(0,0,0,.35);direction:rtl;touch-action:none}
 .kp-lp button{min-width:46px;height:46px;padding:0 8px;border:1px solid var(--line,#ccc);border-radius:10px;background:var(--panel,#fff);color:var(--ink,#111);font:19px "MF Two",Amiri,serif;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .kp-lp button svg{max-height:30px}
@@ -4216,6 +4218,7 @@ function renderPal(){
     return `<button type="button" class="key" data-i="${i}" title="${esc(it.tip||shown)}"><bdi dir="ltr" style="unicode-bidi:isolate">${esc(shown)}</bdi></button>`; // ltr: the browser must not mirror < > ≤ ≥ in the key face
   }).join('')+(T.cards?'':myKeysHTML(T.id));
   $('pal').querySelectorAll('.key:not(.addk)').forEach(k=>k.draggable=true);
+  try{ palMark(); }catch(e){}
   $('pal').querySelectorAll('.iph').forEach(el=>{ el.setAttribute('fill','currentColor'); el.setAttribute('opacity','0.28'); });
   if(T.id==='let'&&window.glActive&&window.glActive()&&!window.glStd()) $('pal').innerHTML='';
   if(T.id==='let'&&window.glMount){ try{ window.glMount(); }catch(e){} }
@@ -5945,6 +5948,27 @@ function kpAlts(k0,layer,ltr){
   if(ltr){ if(layer==='n'&&KP_LTR[k0]) return KP_LTR[k0]; if(layer==='p2'&&KP_LTR2[k0]) return KP_LTR2[k0]; if(layer==='al'&&KP_LTRAL[k0]) return KP_LTRAL[k0]; a=a.map(ltrM).filter(v=>!/^@sg:|^@fx:.*\\(tld|sg)\{/.test(v)&&!/[؀-ۿ]/.test(v)); }
   return a.length?a:null;
 }
+/* Desktop: right-click a palette key to get the same family of related symbols as the phone's long press */
+function palAlts(it0){ const it=V(it0); if(!it||typeof it!=='object') return null; const ltr=state.dir==='ltr';
+  if(it.fn) return kpAlts('@fn:'+it.fn,'p2',ltr);
+  if(it.ch) return kpAlts(it.ch,'n',ltr)||kpAlts(it.ch,'p2',ltr);
+  return null; }
+function palMark(){ const T=TABS.find(t=>t.id===tab); if(!T) return; $('pal').querySelectorAll('.key[data-i]').forEach(k=>{ const a=T.items[+k.dataset.i]; if(a&&a!=='sep'&&palAlts(a)) k.dataset.alt='1'; else delete k.dataset.alt; }); }
+(function(){ let pop=null; const close=()=>{ if(pop){ pop.remove(); pop=null; } };
+  $('pal').addEventListener('contextmenu',e=>{ if(document.documentElement.getAttribute('data-dev')==='phone') return; const b=e.target.closest('.key[data-alt]'); if(!b) return;
+    const T=TABS.find(t=>t.id===tab), list=T&&palAlts(T.items[+b.dataset.i]); if(!list) return; e.preventDefault(); close();
+    pop=document.createElement('div'); pop.className='kp-lp'; pop.setAttribute('role','menu');
+    pop.innerHTML=list.map((v,i)=>`<button type="button" role="menuitem" data-i="${i}">${kpLpLabel(v)}</button>`).join('');
+    document.body.appendChild(pop); kpFix(pop);
+    pop.addEventListener('mousedown',ev=>ev.preventDefault());
+    pop.addEventListener('click',ev=>{ const i=ev.target.closest('button'); if(!i) return; const v=list[+i.dataset.i]; close(); const kp=$('keypad'), tmp=document.createElement('button'); tmp.type='button'; tmp.dataset.k=v; tmp.hidden=true; kp.appendChild(tmp); tmp.dispatchEvent(new MouseEvent('click',{bubbles:true})); tmp.remove(); });
+    const r=b.getBoundingClientRect(), pr=pop.getBoundingClientRect(), W=document.documentElement.clientWidth;
+    let left=Math.max(6,Math.min(r.left+r.width/2-pr.width/2,W-pr.width-6)), top=r.bottom+6; if(top+pr.height>window.innerHeight-6) top=Math.max(6,r.top-pr.height-6);
+    pop.style.left=left+'px'; pop.style.top=top+'px'; });
+  document.addEventListener('mousedown',e=>{ if(pop&&!pop.contains(e.target)) close(); },true);
+  document.addEventListener('keydown',e=>{ if(pop&&e.key==='Escape') close(); },true);
+  window.addEventListener('blur',close); $('pal').addEventListener('scroll',close);
+  try{ palMark(); }catch(e){} })();
 const LT_FN={'جا':'sin','جتا':'cos','ظا':'tan','قتا':'csc','قا':'sec','ظتا':'cot','لو':'log','جاه':'sinh','جتاه':'cosh','ظاه':'tanh'};
 const ltrM=v=>{ if(state.dir!=='ltr') return v; if(v.startsWith('@fn:')) return '@fn:'+(LT_FN[v.slice(4)]||v.slice(4)); if(v.startsWith('@fx:')) return v.replace(/\\fn\{([^}]*)\}/g,(m,n)=>'\\fn{'+(LT_FN[n]||n)+'}'); return v; };
 const fxD=src=>NA()?src.replace(/(m[0-9a-f]+)|[0-9]/g,(x,id)=>id?x:AR_DIG[x]):src;   // exponents and indices follow the numerals the person chose
@@ -9818,8 +9842,6 @@ window.addEventListener('orientationchange',()=>setTimeout(()=>{ if((load(DEV_KE
     more.addEventListener('click',e=>{ const b=e.target.closest('button.btn'); if(b&&!b.hasAttribute('aria-haspopup')) setTimeout(()=>{ more.hidden=true; },120); });
     zb.addEventListener('click',()=>{ zi=(zi+1)%ZS.length; const v=ZS[zi]; $('wsPrev').style.setProperty('--wsz',v+'%'); $('wsPrev').classList.toggle('wsz',v>100); zb.textContent='🔍 '+numTxt(v)+'%'; setTimeout(()=>{ try{ wsPhOverlay(); wsIpPlace(); wsPopHighlight(); }catch(e){} },60); });
     const lb=document.createElement('button'); lb.type='button'; lb.className='btn primary'; lb.id='wsPickBtn'; lb.textContent='📚 '+L('محفوظاتي'); lb.addEventListener('click',()=>pick());
-    const pngB=document.createElement('button'); pngB.type='button'; pngB.className='btn'; pngB.id='wsPng'; pngB.textContent='🖼 '+L('كل صفحة بصورة مستقلة'); pngB.addEventListener('click',()=>exportPng()); $('wsSaveMenu').appendChild(pngB);
-    const eqB=document.createElement('button'); eqB.type='button'; eqB.className='btn'; eqB.id='wsEqPng'; eqB.textContent='🖼 '+L('كل معادلاتي صور PNG'); eqB.addEventListener('click',async()=>{ eqB.disabled=true; try{ await mlMigrate(); await mlExportAllPng(m=>wsStatus(m,true),''); } finally{ eqB.disabled=false; } }); $('wsSaveMenu').appendChild(eqB);
     { const tabsEl=$('wsTabs'), ar=$('wsAddRow'); more.appendChild(zb);
       top.insertBefore(tabsEl,$('wsQFile')); wsEl.style.setProperty('--wsdock','0px');
       more.appendChild($('wsTpl')); $('wsUndo').textContent='↶'; $('wsRedo').textContent='↷'; $('wsUndo').setAttribute('aria-label',L('تراجع')); $('wsRedo').setAttribute('aria-label',L('إعادة'));
@@ -9907,6 +9929,10 @@ window.addEventListener('orientationchange',()=>setTimeout(()=>{ if((load(DEV_KE
       wsStatus(L('صُدّرت الصفحات كصور.'),true);
     }catch(e){ if(e&&e.name==='AbortError') return; wsStatus(L('تعذّر تصدير الصور.')); } }
   window.wsExportPng=exportPng;
+  // desktop/tablet: «حفظ» holds every save (same as the phone); «الملف» keeps open/import only
+  (function(){ const m=$('wsSaveMenu'); if(!m) return; const sa=$('wsSaveAs'); if(sa&&sa.parentNode!==m) m.prepend(sa);
+    if(!$('wsPng')){ const bt=document.createElement('button'); bt.type='button'; bt.className='btn'; bt.id='wsPng'; bt.textContent='🖼 '+L('كل صفحة بصورة مستقلة'); bt.addEventListener('click',()=>exportPng()); m.appendChild(bt); }
+    if(!$('wsEqPng')){ const bt=document.createElement('button'); bt.type='button'; bt.className='btn'; bt.id='wsEqPng'; bt.textContent='🖼 '+L('كل معادلاتي صور PNG'); bt.addEventListener('click',async()=>{ bt.disabled=true; try{ await mlMigrate(); await mlExportAllPng(x=>wsStatus(x,true),''); } finally{ bt.disabled=false; } }); m.appendChild(bt); } })();
   // the editor's save button (phone): every finished equation becomes its own saved item
   (function(){ const bw=$('btnWs'); if(!bw||$('phSave')) return;
     const sv=document.createElement('button'); sv.type='button'; sv.className='btn phonly'; sv.id='phSave'; sv.textContent='💾'; sv.setAttribute('aria-label',L('حفظ')); sv.title=L('حفظ'); const hb=$('phWsBtn'); (hb&&hb.parentNode?hb.parentNode:bw.parentNode).insertBefore(sv,hb||bw);
