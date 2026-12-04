@@ -1338,19 +1338,19 @@ function withFm(fm,s,fn){
   if(fm.h) b.prims.unshift({t:'path',fill:true,col:fm.h,cmds:[['M',0,-b.a-0.05*s],['L',b.w,-b.a-0.05*s],['L',b.w,b.d+0.05*s],['L',0,b.d+0.05*s],['Z']]});
   return b;
 }
-function layItem(n,cx,prev,prevItem){ const b=layItem2(n,cx,prev,prevItem); return n.off?offApply(n,b,cx.s):b; }
+function layItem(n,cx,prev,prevItem){ const b=layItem2(n,cx,prev,prevItem); return n.off?offApply(n,b,cx.s,cx.dir==='rtl'):b; }
 function layItem2(n,cx,prev,prevItem){ if(!(n.fm&&(n.t==='ch'||n.t==='fn'))) return layItem0(n,cx,prev,prevItem); const cz=n.fm.z?Object.assign({},cx,{s:cx.s*n.fm.z}):cx; return withFm(n.fm,cz.s,()=>layItem0(n,cz,prev,prevItem)); }
 /* free placement of the small boxes (exponent, index, limits, text over/under an arrow): n.off[ci]=[dx,dy,scale], dx/dy in em of the node's size, screen directions (right/down positive) */
 const MOVABLE={sup:[0],sub:[0],ssup:[0,1],big:[0,1],lim:[0],mint:'all',arr:[0,1],brace:[1]};
 const movOk=(n,ci)=>{ const m=MOVABLE[n.t]; return !!m&&(m==='all'||m.includes(ci)); };
-function offApply(n,b,s){
-  const moved=[], kept=[]; b.kids.forEach((k,i)=>{ const o=n.off[i]; if(o&&(o[0]||o[1])&&movOk(n,i)) moved.push({b:k.b,dx:k.dx+o[0]*s,dy:k.dy+o[1]*s}); else kept.push(k); });
+function offApply(n,b,s,rtl){
+  const moved=[], kept=[]; b.kids.forEach((k,i)=>{ const o=n.off[i]; if(o&&(o[0]||o[1])&&movOk(n,i)) moved.push({b:k.b,dx:k.dx+o[0]*s,dy:k.dy+o[1]*s,d:o[0]*s}); else kept.push(k); });
   if(!moved.length) return b;
-  const span=ks=>({lo:Math.min(...ks.map(k=>k.dx)),hi:Math.max(...ks.map(k=>k.dx+k.b.w))});
-  const o0=span(b.kids), n0=span(kept.concat(moved));
-  let sh, w;
-  if(!b.prims.length){ sh=o0.lo-n0.lo; w=Math.max(b.w+(n0.hi-n0.lo)-(o0.hi-o0.lo),0.1*s); }   // exponent/index: the box follows the content, so moving it nearer the base also closes the gap
-  else { const lo=Math.min(0,n0.lo), hi=Math.max(b.w,n0.hi); sh=-lo; w=hi-lo; }
+  let sh=0, w;
+  if(!b.prims.length){   // exponent/index: moving it away from the base widens the box (neighbours follow), moving it toward the base narrows it
+    const dl=moved.map(k=>rtl?-k.d:k.d), D0=Math.max(...dl)>0?Math.max(...dl):Math.min(...dl);
+    w=Math.max(b.w+D0,0.1*s); const g=w-b.w; if(rtl) moved.forEach(k=>{ k.dx+=g; }); }
+  else { const lo=Math.min(0,...moved.map(k=>k.dx)), hi=Math.max(b.w,...moved.map(k=>k.dx+k.b.w)); sh=-lo; w=hi-lo; }
   let A=b.a, D=b.d; moved.forEach(k=>{ A=Math.max(A,k.b.a-k.dy); D=Math.max(D,k.b.d+k.dy); });
   const inner=Object.assign({},b,{kids:kept});
   return {w,a:A,d:D,prims:[],kids:[{b:inner,dx:sh,dy:0}].concat(moved.map(k=>({b:k.b,dx:k.dx+sh,dy:k.dy})))};
@@ -1983,7 +1983,7 @@ function ngTarget(){
   return null; }
 let ngT=0;
 function ngDo(k,fine){
-  const t=ngTarget(); if(!t) return false; const st=fine?0.01:0.04, n=t.n;
+  const t=ngTarget(); if(!t) return false; const st=fine?0.01:(document.documentElement.getAttribute('data-dev')==='phone'?0.1:0.04), n=t.n;
   const now=Date.now(); if(now-ngT>700) snapshot(); ngT=now;
   n.off=n.off||[]; const o=(n.off[t.ci]=(n.off[t.ci]||[0,0,1]).concat([0,0,1]).slice(0,3).map((v,i)=>v==null?(i<2?0:1):v));
   if(k==='L') o[0]-=st; else if(k==='R') o[0]+=st; else if(k==='U') o[1]-=st; else if(k==='D') o[1]+=st;
@@ -1997,8 +1997,11 @@ function ngUI(){ const b=$('nudge'); if(!b) return; const t=ngTarget(); if(!t){ 
   b.querySelector('[data-ng="L"]').title=en?'Left':'يسار'; b.querySelector('[data-ng="R"]').title=en?'Right':'يمين'; b.querySelector('[data-ng="U"]').title=en?'Up':'أعلى'; b.querySelector('[data-ng="D"]').title=en?'Down':'أسفل';
   b.querySelector('[data-ng="-"]').title=en?'Smaller':'أصغر'; b.querySelector('[data-ng="+"]').title=en?'Larger':'أكبر'; b.querySelector('[data-ng="0"]').title=en?'Reset position and size':'إعادة الموضع والحجم';
   b.hidden=false; }
-$('nudge').addEventListener('pointerdown',e=>{ if(e.target.closest('button')) e.preventDefault(); });
-$('nudge').addEventListener('click',e=>{ const b=e.target.closest('button[data-ng]'); if(b){ ngDo(b.dataset.ng,false); focusEd(); } });
+(function(){ const bar=$('nudge'); let t1=0,t2=0,fired=false; const stop=()=>{ clearTimeout(t1); clearInterval(t2); t1=t2=0; };
+  bar.addEventListener('pointerdown',e=>{ const b=e.target.closest('button[data-ng]'); if(!b) return; e.preventDefault(); fired=true; const k=b.dataset.ng; ngDo(k,false);
+    if(k!=='0'){ stop(); t1=setTimeout(()=>{ t2=setInterval(()=>ngDo(k,false),90); },380); } });   // hold = keep moving
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>bar.addEventListener(ev,stop));
+  bar.addEventListener('click',e=>{ const b=e.target.closest('button[data-ng]'); if(!b) return; if(fired){ fired=false; return; } ngDo(b.dataset.ng,false); focusEd(); }); })();
 function onKey(e){
   if(e.isComposing) return;
   if(e.altKey&&!e.ctrlKey&&!e.metaKey&&nudgeKey(e)) return;
