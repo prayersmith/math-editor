@@ -28,7 +28,7 @@
   function css() {
     if (document.getElementById('hwpCss')) return;
     var s = document.createElement('style'); s.id = 'hwpCss';
-    s.textContent = 'body.hwq #dock{position:fixed!important;left:0!important;right:auto!important;bottom:auto!important;transform:translate(-6000px,0)!important;top:0!important;width:1000px!important;height:420px!important}#hwFix{position:fixed;z-index:9991;display:none;background:#0e6658;color:#fff;border:0;border-radius:18px;padding:7px 14px;font:inherit;font-size:14px;box-shadow:0 3px 12px rgba(0,0,0,.3);cursor:pointer}' + '#hwpPanel{position:fixed;left:0;right:0;bottom:0;z-index:9990;background:#fff;color:#1b2230;border-top:3px solid #0e6658;box-shadow:0 -6px 24px rgba(0,0,0,.18);direction:rtl;font-family:inherit;display:none;max-height:92vh;overflow:auto}#hwpPanel.big{top:0;max-height:none;height:100vh}#hwpPanel.big #hwpPad{height:calc(100vh - 250px)}#hwpPanel.big #hwpOut{min-height:calc(100vh - 330px)}' +
+    s.textContent = 'body.hwq #dock{position:fixed!important;left:0!important;right:auto!important;bottom:auto!important;transform:translate(-6000px,0)!important;top:0!important;width:1000px!important;height:420px!important}#hwFix{position:fixed;z-index:9991;display:none;background:#0e6658;color:#fff;border:0;border-radius:18px;padding:7px 14px;font:inherit;font-size:14px;box-shadow:0 3px 12px rgba(0,0,0,.3);cursor:pointer}' + '#hwpPanel{position:fixed;left:0;right:0;bottom:0;z-index:9990;background:#fff;color:#1b2230;border-top:3px solid #0e6658;box-shadow:0 -6px 24px rgba(0,0,0,.18);direction:rtl;font-family:inherit;display:none;max-height:92vh;max-height:92dvh;padding-bottom:env(safe-area-inset-bottom);overflow:auto}#hwpPanel.big{top:0;max-height:none;height:100vh;height:100dvh}#hwpPanel.big #hwpPad{height:calc(100vh - 250px);height:calc(100dvh - 250px)}#hwpPanel.big #hwpOut{min-height:calc(100vh - 330px);min-height:calc(100dvh - 330px)}' +
       '#hwpPanel .ph{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#e8f3ef;font-weight:700}' +
       '#hwpPanel .ph small{font-weight:400;color:#5b6474;flex:1}' +
       '#hwpPanel button{font:inherit;font-size:14px;border:1px solid #9bb;background:#fff;border-radius:8px;padding:6px 14px;cursor:pointer;color:#1b2230}' +
@@ -50,6 +50,7 @@
       '#hwpAlts{position:fixed;z-index:9999;background:#fff;border:1px solid #9bb;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);padding:8px;max-width:330px;direction:rtl;display:none}' +
       '#hwpAlts b{display:inline-block;min-width:36px;text-align:center;margin:2px;padding:3px 8px;border:2px solid #ccd;border-radius:8px;font-size:20px;cursor:pointer;font-weight:400}' +
       '#hwpAlts small{display:block;color:#5b6474;margin-top:4px;font-size:12px}' +
+      '@media(max-width:700px){#hwpAlts{left:0!important;right:0!important;top:auto!important;bottom:0!important;max-width:none!important;border-radius:14px 14px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(0,0,0,.3)}#hwpAlts b{min-width:44px;font-size:22px;padding:8px 10px}}' +
       '.mb-hwpen{background:#0e6658;color:#fff;border:0;border-radius:8px;padding:6px 12px;margin-inline-start:6px;cursor:pointer;font:700 14px inherit;font-family:inherit}';
     document.head.appendChild(s);
   }
@@ -169,7 +170,7 @@
     if (to !== t.label) {
       var pts = t.strokes.map(function (k) { return L.strokes[k].map(function (p) { return [+p[0].toFixed(1), +p[1].toFixed(1)]; }); });
       ev('fix', { from: t.from0 || t.label, to: to });
-      fixes.push({ from: t.label, to: to, strokes: pts, ts: Date.now(), src: 'editor' });
+      fixes.push({ from: t.label, to: to, strokes: pts, ts: Date.now(), src: 'editor' }); if (fixes.length > 300) fixes = fixes.slice(-300);
       try { localStorage.setItem('hwfixes', JSON.stringify(fixes)); } catch (_) { }
       try { if (t.relH >= 0.3) HW.addSamples([t.strokes.map(function (k) { return L.strokes[k].map(function (p) { return [p[0], p[1]]; }); })], [to], 1); } catch (_) { }
       t.from0 = t.from0 || t.label; t.label = to; t.fixed = true;
