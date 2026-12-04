@@ -7941,6 +7941,7 @@ const V_FNCO={'جا':'جتا','جيب':'جتا','ظا':'ظتا','ظل':'ظتا',
 const V_FR={'نصف':[1,2],'ثلث':[1,3],'ربع':[1,4],'ثلثين':[2,3],'ثلثان':[2,3]}, V_FRD={'ارباع':4,'اثلاث':3,'اخماس':5,'اسداس':6};
 function vDictate(text){
   let t=' '+vNorm(text).toLowerCase()+' ';
+  t=t.replace(/²/g,' تربيع ').replace(/³/g,' تكعيب ').replace(/\^/g,' اس ').replace(/√/g,' جذر ').replace(/([+\-−–×÷*=<>≤≥≠≈])/g,m=>' \u0001'+({'-':'−','–':'−','*':'×'}[m]||m)+' ').replace(/(\d)\s*\/\s*(\d)/g,'$1 علي $2');
   V_OP.forEach(([w,o])=>{ t=t.split(' '+w+' ').join(' \u0001'+o+' '); });
   t=t.replace(/(\d)([^\d\s.,])/g,'$1 $2');
   const words=t.trim().split(' ').filter(Boolean); if(!words.length) return false;
@@ -7948,7 +7949,8 @@ function vDictate(text){
   const exitNode=()=>{ const p=cur.row._p; if(p) cur={row:p._pr,i:idxOf(p)+1}; };
   const closeAll=()=>{ while(pend.length&&pend[pend.length-1]!=='p'&&pend[pend.length-1]!=='F'){ pend.pop(); exitNode(); } };
   const operand=()=>{ if(opStart==null||opStart.row!==cur.row) opStart={row:cur.row,i:cur.i}; };
-  const typeNum=v=>{ for(const ch of String(v)) typeChar(ch); };
+  const dg=ch=>NA()&&/[0-9]/.test(ch)?AR_DIG[ch]:ch;   // digits follow the numerals the person chose (Arabic ٢ vs 2)
+  const typeNum=v=>{ for(const ch of String(v)) typeChar(dg(ch)); };
   const fracIns=(n,d)=>{ operand(); const f=N.frac(), row=cur.row; row.items.splice(cur.i,0,f); link(); cur={row:f.c[0],i:0}; typeNum(n); cur={row:f.c[1],i:0}; typeNum(d); cur={row:row,i:idxOf(f)+1}; };
   const bigDone=()=>{ if(bg&&bg.stage==='hi'&&bg.done){ closeAll(); cur={row:bg.n._pr,i:idxOf(bg.n)+1}; bg=null; opStart=null; } };
   act(()=>{
@@ -7967,8 +7969,8 @@ function vDictate(text){
         continue; }
       if(w in V_VAR){ operand(); typeChar(V_VAR[w]); did=true; if(bg&&bg.stage==='hi') bg.done=true; continue; }
       if(w==='مالانهايه'||w==='لانهايه'||w==='infinity'){ operand(); typeChar('∞'); did=true; if(bg&&bg.stage==='hi') bg.done=true; continue; }
-      if(w==='تربيع'||w==='squared'){ placeNode(N.sup()); typeChar('2'); exitNode(); did=true; continue; }
-      if(w==='تكعيب'||w==='cubed'){ placeNode(N.sup()); typeChar('3'); exitNode(); did=true; continue; }
+      if(w==='تربيع'||w==='squared'){ placeNode(N.sup()); typeChar(dg('2')); exitNode(); did=true; continue; }
+      if(w==='تكعيب'||w==='cubed'){ placeNode(N.sup()); typeChar(dg('3')); exitNode(); did=true; continue; }
       if(w==='اس'||w==='power'||w==='للقوه'){ let k=i+1, neg=false; if(words[k]==='\u0001−'){ neg=true; k++; } const n=vNumAt(words,k), vv=words[k] in V_VAR?words[k]:null;
         if(n||vv){ placeNode(N.sup()); if(neg) typeChar('−'); if(n){ typeNum(n.v); i=k+n.n-1; } else { typeChar(V_VAR[vv]); i=k; } exitNode(); did=true; } continue; }
       if(w==='جذر'||w==='root'||w==='sqrt'){ operand(); placeNode(N.sqrt()); pend.push('r'); opStart=null; if(['تربيعي','square','of'].includes(words[i+1])) i++; if(words[i+1]==='of') i++; did=true; continue; }
@@ -8057,7 +8059,9 @@ if(!SR){ $('btnMic').title=L('الأوامر الصوتية غير متاحة ف
   el.addEventListener('scroll',fade,{passive:true}); window.addEventListener('resize',fade); if(window.ResizeObserver) new ResizeObserver(fade).observe(el); setTimeout(fade,300); })();
 $('btnPen').addEventListener('click',()=>{ if($('penPad').hidden) openPen(); else closePen(); });
 (function(){ const pb=$('phPen'); let t=0, fired=false;   // tap = pen, long press = voice dictation (the mic button is no longer a separate key)
-  pb.addEventListener('pointerdown',()=>{ fired=false; clearTimeout(t); if(typeof SR==='undefined'||!SR) return; t=setTimeout(()=>{ fired=true; try{ navigator.vibrate&&navigator.vibrate(20); }catch(e){} $('btnMic').click(); },450); });
+  pb.addEventListener('pointerdown',()=>{ fired=false; clearTimeout(t); if(typeof SR==='undefined'||!SR) return; t=setTimeout(()=>{ fired=true; try{ navigator.vibrate&&navigator.vibrate(20); }catch(e){}
+    uiModal((box,done)=>{ box.innerHTML='<p class="ui-mdl-t"><b>'+L('ماذا تريد؟')+'</b></p><div class="cpm"><button type="button" class="btn" data-k="pen">✎ '+L('الكتابة بالقلم')+'</button><button type="button" class="btn" data-k="mic">🎤 '+L('الإملاء الصوتي')+'</button></div><div class="ui-mdl-r"><button type="button" class="btn" data-k="x">'+L('إغلاق')+'</button></div>';
+      box.addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(!b) return; done(null); if(b.dataset.k==='pen') $('btnPen').click(); else if(b.dataset.k==='mic') $('btnMic').click(); }); }); },600); });
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>pb.addEventListener(ev,()=>clearTimeout(t)));
   pb.addEventListener('contextmenu',e=>e.preventDefault());
   pb.addEventListener('click',()=>{ if(fired){ fired=false; return; } $('btnPen').click(); }); })();
@@ -9402,7 +9406,7 @@ document.addEventListener('click',e=>{ if(wsIp&&e.target.closest('#wsFmtBar butt
   menu.addEventListener('click',e=>{ if(e.target.closest('button.btn')&&e.target.id!=='wsLibDel') setTimeout(()=>setO(false),0); });
   lib.addEventListener('change',()=>setTimeout(()=>setO(false),0));
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!menu.hidden) setO(false); }); })();
-[['📁 الملف','📁 File'],['استيراد','Import'],['استيراد ملف جاهز للتعديل','Import a ready file to edit'],['إعادة الهامش','Reset margins'],['مشاركة','Share'],['مشاركة الصورة إلى تطبيق','Share the image to an app'],['مصفوفة ومحدد','Matrix and determinant'],['مصفوفة: اختر رتبتها','Matrix: choose its order'],['محدد: اختر رتبته','Determinant: choose its order'],['رتبة المحدد','Determinant order'],['نسخ ولصق','Copy & paste'],['لصق LaTeX من الحافظة','Paste LaTeX from clipboard'],['النسخ على المحدد، أو على المعادلة كلها إن لم تحدد شيئًا.','Copies the selection, or the whole equation if nothing is selected.'],['خيارات النسخ واللصق','Copy and paste options'],['كل معادلاتي صور PNG','All my equations as PNG images'],['لا توجد معادلات لتحفظها.','No equations to save.'],['صورة PNG في ملف مضغوط واحد.','PNG images in one ZIP file.'],['تعذّر إنشاء الصور.','Could not create the images.'],['كل الصفحات في صورة واحدة','All pages in one image'],['كل صفحة بصورة مستقلة','Each page as a separate image'],['يعيد الجدول إلى عرضه ومكانه الافتراضيين','Restores the default width and position']].forEach(([a,b])=>{ if(!EN[a]) EN[a]=b; });
+[['📁 الملف','📁 File'],['استيراد','Import'],['استيراد ملف جاهز للتعديل','Import a ready file to edit'],['إعادة الهامش','Reset margins'],['ماذا تريد؟','What would you like?'],['الكتابة بالقلم','Write with the pen'],['الإملاء الصوتي','Voice dictation'],['مشاركة','Share'],['مشاركة الصورة إلى تطبيق','Share the image to an app'],['مصفوفة ومحدد','Matrix and determinant'],['مصفوفة: اختر رتبتها','Matrix: choose its order'],['محدد: اختر رتبته','Determinant: choose its order'],['رتبة المحدد','Determinant order'],['نسخ ولصق','Copy & paste'],['لصق LaTeX من الحافظة','Paste LaTeX from clipboard'],['النسخ على المحدد، أو على المعادلة كلها إن لم تحدد شيئًا.','Copies the selection, or the whole equation if nothing is selected.'],['خيارات النسخ واللصق','Copy and paste options'],['كل معادلاتي صور PNG','All my equations as PNG images'],['لا توجد معادلات لتحفظها.','No equations to save.'],['صورة PNG في ملف مضغوط واحد.','PNG images in one ZIP file.'],['تعذّر إنشاء الصور.','Could not create the images.'],['كل الصفحات في صورة واحدة','All pages in one image'],['كل صفحة بصورة مستقلة','Each page as a separate image'],['يعيد الجدول إلى عرضه ومكانه الافتراضيين','Restores the default width and position']].forEach(([a,b])=>{ if(!EN[a]) EN[a]=b; });
 
 // digits of the equations: switch between Arabic ١٢٣ and English 123 for one item, or the whole sheet, without rewriting them
 function wsEqDig(eq,to){ if(!eq||!eq.j) return eq; let o; try{ o=JSON.parse(eq.j); }catch(e){ return eq; }
