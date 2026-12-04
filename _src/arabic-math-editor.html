@@ -177,20 +177,29 @@ html[data-dev="phone"] .nudge{flex-wrap:nowrap;gap:4px;padding:4px 6px}html[data
 .mt-g .mt-f .key{border:0;background:none;min-width:0;height:auto;padding:0;pointer-events:none;color:inherit}
 .mt-g .mt-n{font-size:10px;line-height:1.1;text-align:center;font-weight:600;opacity:.9;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .mt-strip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:5px 8px 0}
-.mt-row{display:flex;align-items:center;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none;padding:3px 6px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.mt-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(32px,1fr);grid-template-columns:auto;gap:1px;min-width:0;overflow-x:auto;scrollbar-width:none;border:1px solid var(--line);border-radius:12px;background:var(--line)}
 .mt-row::-webkit-scrollbar{display:none}
-.mt-row .mt-l{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 8px;margin-inline-end:4px}
-.mt-row .key{flex:0 0 auto;min-width:32px;height:31px;padding:0 5px;font-size:18px;border-radius:8px;border-color:transparent;background:transparent}
+.mt-row .mt-l{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:0 10px}
+.mt-row .key{min-width:0;height:36px;padding:0 4px;font-size:18px;border:0;border-radius:0;background:var(--panel);color:var(--ink)}
 .mt-row .key svg{height:26px}
-.mt-row .key:hover{background:var(--accent-soft);border-color:var(--accent)}
-.mt-row .key.addk{border:1px dashed var(--accent);color:var(--accent);font-size:19px}
+.mt-row .key:hover{background:var(--accent-soft);box-shadow:inset 0 -3px 0 var(--accent)}
+.mt-row .key.slot{background:color-mix(in srgb,var(--panel) 92%,var(--line));cursor:pointer;box-shadow:none}
+.mt-row .key.slot:hover{background:var(--accent-soft)}
+.mt-row .key.addk{color:var(--accent);font-size:20px;font-weight:700;background:var(--panel)}
 .mt-fold{flex:0 0 30px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--muted);font-size:14px;cursor:pointer}
 .mt-fold:hover{background:var(--accent-soft);color:var(--accent)}
 #palPanel.mt-min .mt-strip,#palPanel.mt-min .tabs,#palPanel.mt-min .pal,#palPanel.mt-min .selchip{display:none}
 #palPanel.mt-min{padding-bottom:8px}
-#palPanel:has(.mt-bar:not(:empty)) .tabs{gap:0;padding-top:2px}
-#palPanel:has(.mt-bar:not(:empty)) .tabs button{padding:4px 4px;font-size:12px}
-#palPanel:has(.mt-bar:not(:empty)) .tabs .tab-pin{padding:3px 6px}
+html:not([data-dev="phone"]) #palPanel .tabs{display:flex;flex-wrap:wrap;gap:1px;margin:5px 8px 0;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--line)}
+html:not([data-dev="phone"]) #palPanel .tabs .spacer{display:none}
+html:not([data-dev="phone"]) #palPanel .tabs button{flex:1 1 auto;position:static;padding:7px 8px;font-size:12.5px;font-weight:600;color:var(--ink);background:var(--panel);border:0;border-radius:0;transition:background .12s}
+html:not([data-dev="phone"]) #palPanel .tabs button:hover{background:var(--accent-soft)}
+html:not([data-dev="phone"]) #palPanel .tabs button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+html:not([data-dev="phone"]) #palPanel .tabs .tab-pin{flex:0 0 38px;padding:7px 0;color:var(--muted);font-weight:500;text-align:center}
+html:not([data-dev="phone"]) #palPanel .tabs #tabSimple{font-size:0}
+html:not([data-dev="phone"]) #palPanel .tabs #tabSimple::before{content:"☰";font-size:15px}
+html:not([data-dev="phone"]) #palPanel .tabs #tabFold{flex:0 0 38px}
+html:not([data-dev="phone"]) #palPanel.folded .tabs{border-bottom:1px solid var(--line);padding-bottom:0}
 #palPanel:has(.mt-bar:not(:empty)) .pal{padding:6px 8px}
 .mt-drop{position:fixed;z-index:99998;max-width:min(620px,94vw);padding:10px;background:var(--panel,#fff);border:1px solid var(--line,#ccc);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.28);direction:rtl;animation:mtIn .12s ease-out}
 @keyframes mtIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
@@ -4429,10 +4438,10 @@ const MT_G=[   // [Arabic name, English name, face, items: 'tab.index' or 'tab.f
  ['الفترات','Intervals','tpl.21',['tpl.21-26'],'فترات','Intervals'],
  ['المصفوفات والأنظمة','Matrices and systems','tpl.29',['tpl.28-36'],'مصفوفات','Matrices'],
  ['المجاميع والتكاملات والنهايات','Sums, integrals and limits','tpl.40',['tpl.38-47'],'مجاميع','Sums'],
- ['الدوال','Functions','fn.0',['fn.0-7','fn.9-17'],'دوال','Functions'],
+ ['الدوال','Functions','fn.0',['fn.0-7','fn.9-17','fn.19-21'],'دوال','Functions'],
  ['الزخارف','Embellishments','tool.19',['tool.15-22','tool.12-13'],'زخارف','Accents'],
  ['أسهم عليها نص وشطب','Labeled arrows and strikes','tool.6',['tool.0-4','tool.6-10'],'أسهم بنص','Arrows+'],
- ['الهندسة','Geometry','geo.9',['geo.0-3','geo.5-22'],'هندسة','Geometry']];
+ ['الهندسة','Geometry','geo.9',['geo.0-3','geo.5-22','geo.24-29'],'هندسة','Geometry']];
 const MT_DEF=['tpl.0','tpl.1','tpl.3','tpl.4','tpl.12','sym.2','sym.3','sym.4','sym.7','sym.8','sym.13','sym.14','sym.22','let.37','let.30','tpl.38','tpl.40','tpl.47','fn.0','fn.1'];
 const mtName=g=>uiLang==='en'?g[1]:g[0], mtShort=g=>uiLang==='en'?g[5]:g[4];
 function mtRefs(list){ const out=[]; list.forEach(r=>{ const a=r.split('.'), m=/^(\d+)-(\d+)$/.exec(a[1]); if(m) for(let i=+m[1];i<=+m[2];i++) out.push(a[0]+'.'+i); else out.push(r); }); return out; }
@@ -4451,6 +4460,7 @@ function mtRender(){ const bar=$('mtBar'); if(!bar) return; const en=uiLang==='e
   $('mtFreq').innerHTML='<span class="mt-l">★ '+(en?'Most used':'الأكثر استخدامًا')+'</span>'+mtFreqRefs().map(mtKey).join('');
   const ks=myKeys().fav||[]; let h='<span class="mt-l">♥ '+(en?'My favourites':'رموزي المفضلة')+'</span>';
   ks.forEach((s,j)=>{ const r=myRow('fav',j); if(!r) return; let svg=''; try{ svg=iconSVG(null,false,r.items); }catch(e){ svg='?'; } h+=`<button type="button" class="key mine${r.items.length>1?' wide':''}" data-fj="${j}" title="${esc(en?'Your key: right-click to remove':'زر أضفته أنت: اضغط بالزر الأيمن لحذفه')}">${svg}</button>`; });
+  const slots=Math.max(0,10-ks.length); for(let q=0;q<slots;q++) h+=`<button type="button" class="key slot" data-fadd="1" aria-label="${esc(en?'Add a key':'أضف زرًا')}"></button>`;
   $('mtFav').innerHTML=h+`<button type="button" class="key addk${hasSel()?' hot':''}" data-fadd="1" title="${esc(en?'Add a key: select something in the equation first, or press with no selection to type a symbol':'أضف زرًا: حدّد شيئًا في المعادلة ثم اضغط هنا، أو اضغط بلا تحديد لتكتب رمزًا')}">＋</button>`; }
 (function(){ const P=$('palPanel'), f=$('mtFold'); const set=m=>{ P.classList.toggle('mt-min',m); f.textContent=m?'▾':'▴'; f.setAttribute('aria-expanded',m?'false':'true'); try{ localStorage.setItem('arabic-eq-ribbon',m?'1':'0'); }catch(e){} };
   let m0=false; try{ m0=localStorage.getItem('arabic-eq-ribbon')==='1'; }catch(e){} set(m0); f.addEventListener('click',()=>set(!P.classList.contains('mt-min'))); })();
