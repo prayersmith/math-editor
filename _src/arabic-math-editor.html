@@ -899,6 +899,12 @@ html:not([data-dev="phone"]) .mb-prom .ic{width:17px;height:17px}
 .ui-cu-r label{display:flex;align-items:center;gap:8px;flex:1;min-width:140px}
 .ui-cu-tabs{display:flex;gap:6px;margin-bottom:8px}
 .ui-cu-tabs .btn.on{background:var(--accent);color:var(--accent-ink)}
+#kpEditBar{position:fixed;inset:6px 6px auto 6px;z-index:150;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:var(--panel,#fff);color:inherit;border:1px solid var(--line,#ccc);border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.25);font-size:13px;line-height:1.5}#kpEditBar span{flex:1 1 100%}
+#keypad.kp-edit{touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}#keypad.kp-edit button{position:relative;animation:kpw .28s ease-in-out infinite alternate}#keypad.kp-edit button:nth-child(2n){animation-delay:-.14s}@keyframes kpw{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+@media (prefers-reduced-motion:reduce){#keypad.kp-edit button{animation:none;outline:1px dashed currentColor}}
+#keypad.kp-edit button.kp-drag{animation:none;opacity:.5;transform:scale(1.08);z-index:3}#keypad.kp-edit button.kp-over{outline:2px solid #1565c0}
+.kp-x{position:absolute;top:-6px;inset-inline-start:-6px;width:22px;height:22px;border-radius:50%;background:#c62828;color:#fff;font-size:16px;line-height:21px;text-align:center;z-index:2}.kp-x::after{content:'';position:absolute;inset:-8px}
+.kp-empty{visibility:hidden}#keypad.kp-edit .kp-empty{visibility:visible;border:2px dashed #888;background:transparent;font-size:22px;opacity:.8}
 .ui-kg{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;direction:rtl}
 .ui-k{min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:18px;padding:2px;display:flex;align-items:center;justify-content:center}
 .ui-k svg{max-height:24px;max-width:100%}
@@ -5496,6 +5502,7 @@ const MENUS=[
   ['مساعدة',[
     ['الجولة التعريفية',()=>startTour()],
     ['خصّص الواجهة…',()=>window.uiCustOpen&&window.uiCustOpen()],
+    ['تحرير المفاتيح مباشرة…',()=>window.kpEditOn&&window.kpEditOn(),()=>document.documentElement.getAttribute('data-dev')==='phone'],
     ['English / العربية',()=>$('btnLang').click()],
     ['تواصل معي',()=>contactOpen(),()=>CONTACT.length>0],
     ['اختصارات لوحة المفاتيح',()=>document.querySelector('.help').scrollIntoView({behavior:'smooth'})],
@@ -10380,8 +10387,8 @@ function wsEqDigApply(val){ const to=val.slice(-2)==='ar'?'ar':'en', all=val.ind
       +`<div class="ui-mdl-r"><button type="button" class="btn" data-a="reset">${L('إعادة الضبط')}</button><button type="button" class="btn primary" data-a="close">${L('تم')}</button></div>`;
     box.innerHTML=h; box.scrollTop=top;
   }
-  window.uiCustOpen=function(){
-    uiModal((box,done)=>{ box.classList.add('ui-cust'); box.dataset.ui='cust'; draw(box,done);
+  window.uiCustOpen=function(pre){
+    uiModal((box,done)=>{ box.classList.add('ui-cust'); box.dataset.ui='cust'; if(pre&&typeof pre.p==='number') box._st={kp:pre.p,sel:{p:pre.p,i:pre.i},swap:false,open:{g:1,m:0,k:1,s:0}}; draw(box,done);
       const st=()=>box._st, redo=()=>draw(box,done);
       box.addEventListener('change',e=>{ const t=e.target;
         if(t.dataset.a==='gshow'){ const g=+t.dataset.g, h=UIP.d.hide; if(t.checked){ const i=h.indexOf(g); if(i>=0) h.splice(i,1); } else if(!h.includes(g)) h.push(g); apply(); }
@@ -10416,6 +10423,39 @@ function wsEqDigApply(val){ const to=val.slice(-2)==='ar'?'ar':'en', all=val.ind
   prom();
   if(!isPh()){ const nav=$('menubar'), grp=nav&&nav.querySelector('.mb-prom');
     if(grp){ const b=document.createElement('button'); b.type='button'; b.className='btn'; b.id='btnCust'; b.title=L('خصّص الواجهة'); b.setAttribute('aria-label',L('خصّص الواجهة')); b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.4" style="fill:var(--icf,none)"/><circle cx="8" cy="17" r="2.4" style="fill:var(--icf,none)"/></svg>'; b.style.marginInlineEnd='0'; b.querySelector('.ic').style.margin='0'; b.addEventListener('click',()=>window.uiCustOpen()); grp.appendChild(b); } }
+  /* ---- direct editing on the phone keypad: keys wiggle, − empties a key, + fills it, drag one key onto another to swap ---- */
+  let kpEd=false, kpSnap='';
+  const EMPTY=['@empty',' ','empty'], isEmpty=e=>e[0]==='@empty';
+  function kpBar(){ let b=document.getElementById('kpEditBar'); if(!kpEd){ if(b) b.remove(); return; }
+    if(!b){ b=document.createElement('div'); b.id='kpEditBar'; document.body.appendChild(b);
+      b.addEventListener('click',e=>{ const a=e.target.closest('[data-a]'); if(!a) return; const v=a.dataset.a;
+        if(v==='done') kpEdit(false);
+        else if(v==='undo'){ uiRead({d:UIP.d,k:JSON.parse(kpSnap)}); apply(); }
+        else if(v==='pg'){ kpPage=kpPage?0:1; renderKeypad(); kpBar(); } }); }
+    b.innerHTML=`<span>${L('تحرير المفاتيح: اسحب مفتاحًا فوق آخر ليتبدّلا، و− تُفرّغه، واضغط مفتاحًا لتعديله.')}</span><button type="button" class="btn sm" data-a="pg">${L('الصفحة')} ${pn(kpPage?2:1)} ⇄</button><button type="button" class="btn sm" data-a="undo">${L('تراجع')}</button><button type="button" class="btn sm primary" data-a="done">${L('تم')}</button>`; }
+  function kpEdit(on){ if(!isPh()) return; kpEd=!!on; if(on){ kpSnap=JSON.stringify(UIP.k); kpMode=''; } $('keypad').classList.toggle('kp-edit',kpEd); kpBar(); renderKeypad(); }
+  window.kpEditOn=()=>kpEdit(true);
+  const rk0=renderKeypad;
+  renderKeypad=function(){ rk0(); const el=$('keypad'); if(el.hidden) return; const l=kpList(kpPage);
+    el.querySelectorAll('button').forEach((b,i)=>{ const e=l[i]; if(!e) return; b.dataset.i=i;
+      if(isEmpty(e)){ b.classList.add('kp-empty'); b.innerHTML=kpEd?'+':''; b.tabIndex=-1; }
+      else if(kpEd&&!lockedK(e)) b.insertAdjacentHTML('beforeend','<span class="kp-x" aria-hidden="true">−</span>'); }); };
+  let dr=null;
+  const kbtn=t=>t&&t.closest&&t.closest('#keypad button');
+  const clr=()=>document.querySelectorAll('#keypad .kp-over,#keypad .kp-drag').forEach(x=>x.classList.remove('kp-over','kp-drag'));
+  ['pointerdown','pointermove','pointerup','pointercancel','click','contextmenu'].forEach(t=>document.addEventListener(t,e=>{
+    if(!kpEd){ const b=kbtn(e.target); if(b&&b.classList.contains('kp-empty')&&(t==='click'||t==='pointerdown')){ e.stopPropagation(); e.preventDefault(); } return; }
+    if(t==='pointerdown'){ const b=kbtn(e.target); if(!b) return; e.stopPropagation(); e.preventDefault(); dr={b,i:+b.dataset.i,x:e.clientX,y:e.clientY,mv:false,rm:!!e.target.closest('.kp-x')}; return; }
+    if(!dr){ if(kbtn(e.target)){ e.stopPropagation(); e.preventDefault(); } return; }
+    e.stopPropagation(); e.preventDefault();
+    if(t==='pointermove'){ if(!dr.mv&&Math.hypot(e.clientX-dr.x,e.clientY-dr.y)>10){ dr.mv=true; dr.b.classList.add('kp-drag'); }
+      if(dr.mv){ document.querySelectorAll('#keypad .kp-over').forEach(x=>x.classList.remove('kp-over')); const o=kbtn(document.elementFromPoint(e.clientX,e.clientY)); if(o&&o!==dr.b) o.classList.add('kp-over'); } return; }
+    if(t==='pointerup'||t==='pointercancel'){ const d=dr, tb=kbtn(document.elementFromPoint(e.clientX,e.clientY)); dr=null; clr(); if(t==='pointercancel') return;
+      const o=UIP.k.p[kpPage], l=kpList(kpPage);
+      if(d.mv){ if(tb&&tb!==d.b){ const j=+tb.dataset.i; o[d.i]=l[j]; o[j]=l[d.i]; apply(); } }
+      else if(d.rm){ o[d.i]=EMPTY.slice(); apply(); }
+      else window.uiCustOpen({p:kpPage,i:d.i}); } },true));
+  const ENY={'تحرير المفاتيح مباشرة…':'Edit keys directly…','تحرير المفاتيح: اسحب مفتاحًا فوق آخر ليتبدّلا، و− تُفرّغه، واضغط مفتاحًا لتعديله.':'Edit keys: drag a key onto another to swap, − empties a key, tap a key to edit it.','تراجع':'Undo'}; Object.keys(ENY).forEach(k=>{ EN[k]=ENY[k]; });
   const ENX={'خصّص الواجهة':'Customize the interface','خصّص الواجهة…':'Customize the interface…','كل ما تغيّره يُحفظ على هذا الجهاز، وزر «إعادة الضبط» يعيد الأصل.':'Your changes are kept on this device. “Reset” brings back the original.','مجموعات الشريط':'Ribbon groups','أزرار الصف الرئيسي':'Main row buttons','لوحة مفاتيح الجوال':'Phone keypad','الصفحة':'Page','اضغط مفتاحًا لتعديله. المفاتيح الباهتة (التنسيق والاتجاهات والإدخال) تتحرك فقط.':'Tap a key to edit it. Dimmed keys are fixed.','المفتاح المحدد':'Selected key','هذا مفتاح أساسي ثابت.':'This key is fixed.','استبدال برمز':'Replace with symbol','طبّق':'Apply','اضغط المفتاح الآخر…':'Tap the other key…','بدّل مكانه مع مفتاح آخر':'Swap places with another key','الأصل':'Original','الضغط الطويل':'Long press','لا توجد قائمة':'No list','رموز مفصولة بمسافة':'Symbols separated by spaces','أضف':'Add','امسح الكل':'Clear all','الافتراضي':'Default','التخطيطات والمشاركة':'Layouts and sharing','اسم التخطيط':'Layout name','احفظ الحالي':'Save current','حذف':'Delete','تصدير إلى ملف':'Export to a file','استيراد من ملف':'Import from a file','إعادة الضبط':'Reset','تم':'Done','أعلى':'Up','أسفل':'Down','استُورد التخطيط.':'Layout imported.','الملف ليس تخطيطًا صالحًا.':'That file is not a valid layout.','اكتب اسمًا للتخطيط.':'Type a name for the layout.','إعادة الواجهة كلها إلى الأصل؟':'Reset the whole interface to the original?','مكتبتي':'My library','السبورة':'Whiteboard','القلم':'Pen','ورقة العمل':'Worksheet','أدرج':'Insert','وضع النص':'Text mode','الإملاء الصوتي':'Voice dictation','الحاسبة':'Calculator'};
   Object.keys(ENX).forEach(k=>{ EN[k]=ENX[k]; });
 })();
