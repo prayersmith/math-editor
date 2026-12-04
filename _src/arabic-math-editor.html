@@ -221,7 +221,7 @@ select,input[type=range]{font:inherit;font-size:14px;color:var(--ink);background
 .ws-tpl-rows{margin:0;padding-inline-start:22px;display:grid;gap:8px}.ws-tpl-rows li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:8px}.ws-tpl-rows input[type=number]{width:62px}.ws-tpl-m{width:58px}.ws-tpl-x{flex:1;min-width:200px}.ws-tpl-act{margin-inline-start:auto;display:flex;gap:4px}
 .ws-ghost{position:absolute;z-index:6;opacity:.75;pointer-events:none;background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.3);border-radius:6px;outline:2px solid var(--accent)}.ws-hl-free{position:absolute;top:-14px;inset-inline-start:200px;pointer-events:auto;font:inherit;font-size:13px;padding:3px 9px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)}.ws-hl-free[hidden]{display:none}
 .ws-ans{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:#7a5200;background:#fff6dd;border:1px solid #f0d58a;border-radius:6px;padding:2px 6px;margin:4px 0}.ws-ans-w{display:flex}.ws-ans-w input{flex:1;min-width:120px}
-.ws-insmenu{position:fixed;z-index:70;display:flex;flex-direction:column;flex-wrap:nowrap;gap:6px;width:176px;max-width:calc(100vw - 16px);max-height:80vh;overflow:auto;padding:10px;left:8px;top:50%;transform:translateY(-50%);box-shadow:0 6px 24px rgba(0,0,0,.25)}.ws-insmenu .btn{text-align:start;white-space:normal}.ws-insmenu-h{display:flex;justify-content:space-between;align-items:center;width:100%;font-weight:700}.ws-insmenu-h button{border:0;background:none;font-size:20px;line-height:1;cursor:pointer;padding:2px 6px}
+.ws-insmenu{position:fixed;z-index:70;display:flex;flex-direction:column;flex-wrap:nowrap;gap:6px;width:176px;max-width:calc(100vw - 16px);max-height:80vh;overflow:auto;padding:10px;left:8px;top:50%;transform:translateY(-50%);box-shadow:0 6px 24px rgba(0,0,0,.25)}.ws-insmenu .btn{text-align:start;white-space:normal;flex:0 0 auto}.ws-insmenu-h{display:flex;justify-content:space-between;align-items:center;width:100%;font-weight:700}.ws-insmenu-h button{border:0;background:none;font-size:20px;line-height:1;cursor:pointer;padding:2px 6px}
 .ws-insmark{position:absolute;height:0;border-top:2px dashed var(--accent);z-index:2;pointer-events:none}
 .ws-gapc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 0}.ws-gapc input{width:70px}
 .ws-fb{position:absolute;border:1px dashed transparent;border-radius:4px;cursor:move;touch-action:none;z-index:3}.ws-fb:hover{border-color:var(--accent);background:rgba(31,95,191,.05)}.ws-fb.on{border:2px solid var(--accent);background:rgba(31,95,191,.06)}
@@ -522,6 +522,7 @@ html[data-dev="phone"] .dlg-body{grid-template-columns:1fr}
 html[data-dev="phone"] .ui-mdl{place-items:end center}
 html[data-dev="phone"] .ui-mdl-b{width:100%;border-radius:18px 18px 0 0;position:relative;padding-top:26px;padding-bottom:calc(16px + env(safe-area-inset-bottom));animation:phUp .2s ease-out}
 html[data-dev="phone"] .ws-fbpop,html[data-dev="phone"] .ws-insmenu{max-width:calc(100vw - 16px)}
+html[data-dev="phone"] .ws-insmenu{width:min(270px,calc(100vw - 16px))}
 @keyframes phUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 /* worksheet on the phone: the page first, the tools in one scrolling row */
 html[data-dev="phone"] .ws{padding:6px;gap:6px}
@@ -5468,7 +5469,7 @@ function lxUnvisual(r){
   for(const n of items){ const g=n.t==='ch'&&(n.k==='num'||n.k==='txt')?n.k:null, l=B[B.length-1]; if(g&&l&&l.g===g) l.a.push(n); else B.push({g,a:[n]}); }
   return R(...B.reverse().flatMap(b=>b.a));
 }
-function lxFromLatex(src){
+function lxFromLatex(src,opt){
   src=String(src||''); const vis=/%\s*ame:rtl/.test(src)&&state.dir==='rtl';
   const dm=/\\begin\{document\}([\s\S]*?)(?:\\end\{document\}|$)/.exec(src); if(dm) src=dm[1];
   src=src.replace(/\$\$?/g,' ').replace(/\\[\[\]()]/g,' ').replace(/\\(?:begin|end)\{(?:equation|displaymath|math|document)\*?\}/g,' ').replace(/\\(?:label|tag)\{[^}]*\}/g,' ');
@@ -5478,7 +5479,7 @@ function lxFromLatex(src){
   const chItem=(v,tx)=>{
     if(/^[0-9٠-٩۰-۹]$/.test(v)){ const d=/[0-9]/.test(v)?+v:v>='۰'&&v<='۹'?'۰۱۲۳۴۵۶۷۸۹'.indexOf(v):AR_DIG.indexOf(v); if(rtl&&state.nums==='as') return C(AR_DIG[d]); return C(norm(v)); }
     if(v==='٫') return C('.');
-    if(rtl&&!tx&&!vis){ if(v==='r') return N.fn('نق'); if(LXI_AR[v]) return C(LXI_AR[v]); } if(v==='-') return C('−'); if(v==='*') return C('×'); if(v==="'") return C('′'); if(v==='~') return C(' ','sp'); return C(v); };
+    if(rtl&&!tx&&!vis&&!(opt&&opt.keep)){ if(v==='r') return N.fn('نق'); if(LXI_AR[v]) return C(LXI_AR[v]); } if(v==='-') return C('−'); if(v==='*') return C('×'); if(v==="'") return C('′'); if(v==='~') return C(' ','sp'); return C(v); };
   const skipWs=()=>{ while(T[p]&&T[p].k==='ws') p++; };
   function arg(){
     skipWs(); const t=T[p]; if(!t) return R();
@@ -6240,7 +6241,7 @@ function wsLibUI(){
 }
 
 /* ---- ready-made objective forms: a true/false table and multiple-choice questions, the letters in circles for the student to shade ---- */
-const WS_TF_HINT='ظلّل الدائرة (أ) إذا كانت العبارة صحيحة، والدائرة (ب) إذا كانت خاطئة:', WS_MC_HINT='ظلّل الدائرة الدالة على الإجابة الصحيحة في كل مما يلي:';
+const WS_TF_HINT='ظلّل الدائرة (أ) إذا كانت العبارة صحيحة، والدائرة (ب) إذا كانت خاطئة:', WS_MC_HINT='ظلّل الدائرة الدالة على الإجابة الصحيحة في كل مما يلي:', WS_TFW_HINT='ضع علامة (✓) أمام العبارة الصحيحة وعلامة (✗) أمام العبارة الخاطئة:';
 const wsSetRow=k=>({t:'',eq:null,ch:k?Array.from({length:k},()=>({t:'',eq:null})):undefined});
 function wsFitRows(it){ const n=Math.max(1,Math.min(40,parseInt(it.n,10)||1)), k=it.type==='mcqset'?Math.max(2,Math.min(4,parseInt(it.k,10)||4)):0; it.n=n; if(k) it.k=k;
   it.rows=it.rows||[]; while(it.rows.length<n) it.rows.push(wsSetRow(k)); it.rows.length=n;
@@ -6263,6 +6264,7 @@ function wsSetForm(it,i){
   const rowAtt=(r,c,eq)=>`<button type="button" class="btn sm" data-a="reqed" data-r="${r}" data-c="${c}" title="${L('اكتب معادلة في المحرر وارجع')}">✎</button><button type="button" class="btn sm" data-a="ratt" data-r="${r}" data-c="${c}" title="${L('أرفق ما في المحرر')}">${eq?L('استبدل'):'＋ '+L('المحرر')}</button>${eq?`<button type="button" class="btn sm" data-a="rdet" data-r="${r}" data-c="${c}" title="${L('إزالة المرفق')}">✕</button><span class="ws-mini">${thumb(eq)}</span>`:''}`;
   return `<div class="ws-item-b"><label class="ws-lines">${mc?L('عدد الأسئلة'):L('عدد العبارات')} <input type="number" min="1" max="40" data-k="n" value="${it.n}"></label>
     ${mc?`<label class="ws-lines">${L('عدد البدائل')} <select data-k="k">${[2,3,4].map(v=>`<option value="${v}"${+it.k===v?' selected':''}>${numTxt(v)}</option>`).join('')}</select></label>`:''}
+    ${mc?'':`<label class="ws-lines">${L('طريقة الإجابة')} <select data-k="tm"><option value=""${it.tm==='w'?'':' selected'}>${L('دائرتان: أ أو ب')}</option><option value="w"${it.tm==='w'?' selected':''}>${L('خانة يكتب فيها الطالب ✓ أو ✗')}</option></select></label>`}
     <label class="ws-lines">${L('درجة كل سؤال')} <input type="text" inputmode="decimal" data-k="pm" value="${attr(it.pm||'')}" placeholder="—"></label>
 </div>
     <p class="ws-note">${L('أو اسحب العلامتين الحمراوين على المسطرة أعلى الصفحة: اليمنى لبداية الجدول، واليسرى لنهايته.')}</p>
@@ -6301,7 +6303,9 @@ function wsSetBlocks(it,ctxv){
         const bh=ls.length*SLH+(eq?eq.h*sc+6:0), dy=CVm==='c'?Math.max(0,(rh-bh)/2):CVm==='e'?Math.max(0,rh-bh-4):0;   // vertical alignment of the cell's content
         ls.forEach((l,k)=>wsRichDraw(ctx,l,tcell(ctx,l,at(xs[1],PDm),at(xs[2],-PDm),SS),y+dy+(k+1)*SLH-4,SS,DIR,SA,sg));
         if(eq) dEq(ctx,eq,sc,it.ca==='c'?(xs[1]+xs[2])/2-eq.w*sc/2:it.ca==='e'?(LTR?xs[2]-PDm-eq.w*sc:xs[2]+PDm):LTR?xs[1]+PDm:xs[1]-PDm-eq.w*sc,y+dy+ls.length*SLH+6,r);
-        const cx=(xs[2]+xs[3])/2; vl(ctx,cx,y,y+rh,false,1); wsCircle(ctx,cx+(LTR?-37:37),y+rh/2,R,Lt[0],cf,ws.key&&r.ans==='a'); wsCircle(ctx,cx+(LTR?37:-37),y+rh/2,R,Lt[1],cf,ws.key&&r.ans==='b'); }}); });
+        const cx=(xs[2]+xs[3])/2; if(it.tm!=='w') vl(ctx,cx,y,y+rh,false,1);
+        if(it.tm==='w'){ const bs=Math.min(30,rh-12); ctx.lineWidth=1.4; ctx.strokeStyle='#000'; ctx.strokeRect(cx-bs/2,y+rh/2-bs/2,bs,bs); if(ws.key&&(r.ans==='a'||r.ans==='b')) txt(ctx,r.ans==='a'?'✓':'✗',cx,y+rh/2+8,wsFont(22,true),'center','#000'); }
+        else{ wsCircle(ctx,cx+(LTR?-37:37),y+rh/2,R,Lt[0],cf,ws.key&&r.ans==='a'); wsCircle(ctx,cx+(LTR?37:-37),y+rh/2,R,Lt[1],cf,ws.key&&r.ans==='b'); } }}); });
     out[out.length-1].gap=P.GAP;
   } else if(it.ly!=='f'&&(it.rows||[]).length&&it.rows.every(r=>!String(r.t||'').trim()&&!r.eq&&(r.ch||[]).every(c=>!String(c.t||'').trim()&&!c.eq))){
     const k=it.k, Lm=wsMcLetters(), rh=Math.round(2*R+16), gapC=Math.max(2*R+18,Math.min(80,(W-nw-20)/k));
@@ -6345,7 +6349,7 @@ async function wsSetDocx(it,H){
   const BDx=it.bd||'', SZb=it.bk==='1'?18:8, ln=(n,v)=>`<w:${n} w:val="${v?'single':'nil'}" ${v?`w:sz="${v}" w:color="${ACX}" `:''}/>`.replace(' />','/>'), ALLBx=BDx==='n'?NOB:`<w:tblBorders>${ln('top',SZb)}${ln('left',BDx==='h'?0:SZb)}${ln('bottom',SZb)}${ln('right',BDx==='h'?0:SZb)}${ln('insideH',BDx==='o'?0:6)}${ln('insideV',BDx==='o'||BDx==='h'?0:6)}</w:tblBorders>`, ALLB2=BDx===''&&!it.bk?ALLB:ALLBx;
   const JCa=it.ca==='c'?'center':it.ca==='e'?(uiLang==='en'?'right':'left'):null, RHm=Math.round(560*(+it.rhm||1)), HSh=it.hs==='n'?'':`<w:shd w:val="clear" w:color="auto" w:fill="${it.hs==='d'?'D6D6D6':'EFEFEF'}"/>`;
   if(!mc){ const Lt=wsTfLetters(); let rx=`<w:tr>${tc(para(runR({t:L('م'),b:true,i:false,u:false,c:HS.c},HS),'center'),350)}${tc(para(runR({t:L('العبارة'),b:true,i:false,u:false,c:HS.c},HS),'center'),3350)}<w:tc><w:tcPr><w:tcW w:w="1300" w:type="pct"/><w:gridSpan w:val="2"/></w:tcPr>${para(run(''),'center')}</w:tc></w:tr>`; rx=rx.replace(/<\/w:tcPr>/g,m=>HSh+m);
-    const SS=wsItemSty(it,BSZ); for(let i=0;i<it.rows.length;i++){ const r=it.rows[i]; const inner=(r.t?wsRichRunsByLine(r.t,SS).map(l=>para(l.map(q=>runR(q,SS)).join(''),JCa)).join(''):'')+(r.eq?para(await eqPic(r.eq,420),JCa):'')||para(''); rx+=`<w:tr><w:trPr><w:trHeight w:val="${RHm}"/></w:trPr>${tc(para(runR({t:numTxt(i+1),b:true,i:false,u:false,c:HS.c},HS),'center'),350)}${tc(inner,3350).replace('</w:tcPr>',(it.cv==='c'?'<w:vAlign w:val="center"/>':it.cv==='e'?'<w:vAlign w:val="bottom"/>':'')+'</w:tcPr>')}${await (async()=>{ const C1=wsCircleCanvas([Lt[0]],0,ws.key&&r.ans==='a'?0:-1), C2=wsCircleCanvas([Lt[1]],0,ws.key&&r.ans==='b'?0:-1); return tc(para(await img(C1.cv,C1.w,C1.h),'center'),650)+tc(para(await img(C2.cv,C2.w,C2.h),'center'),650); })()}</w:tr>`; }
+    const SS=wsItemSty(it,BSZ); for(let i=0;i<it.rows.length;i++){ const r=it.rows[i]; const inner=(r.t?wsRichRunsByLine(r.t,SS).map(l=>para(l.map(q=>runR(q,SS)).join(''),JCa)).join(''):'')+(r.eq?para(await eqPic(r.eq,420),JCa):'')||para(''); rx+=`<w:tr><w:trPr><w:trHeight w:val="${RHm}"/></w:trPr>${tc(para(runR({t:numTxt(i+1),b:true,i:false,u:false,c:HS.c},HS),'center'),350)}${tc(inner,3350).replace('</w:tcPr>',(it.cv==='c'?'<w:vAlign w:val="center"/>':it.cv==='e'?'<w:vAlign w:val="bottom"/>':'')+'</w:tcPr>')}${it.tm==='w'?`<w:tc><w:tcPr><w:tcW w:w="1300" w:type="pct"/><w:gridSpan w:val="2"/><w:vAlign w:val="center"/></w:tcPr>${para(run(ws.key&&(r.ans==='a'||r.ans==='b')?(r.ans==='a'?'✓':'✗'):'',SZ,true),'center')}</w:tc>`:await (async()=>{ const C1=wsCircleCanvas([Lt[0]],0,ws.key&&r.ans==='a'?0:-1), C2=wsCircleCanvas([Lt[1]],0,ws.key&&r.ans==='b'?0:-1); return tc(para(await img(C1.cv,C1.w,C1.h),'center'),650)+tc(para(await img(C2.cv,C2.w,C2.h),'center'),650); })()}</w:tr>`; }
     x+=`<w:tbl><w:tblPr>${uiLang==='en'?'':'<w:bidiVisual/>'}<w:tblW w:w="${TW}" w:type="pct"/>${TJ}<w:tblLayout w:type="fixed"/>${ALLB2}</w:tblPr><w:tblGrid><w:gridCol w:w="${Math.round(675*TW/5000)}"/><w:gridCol w:w="${Math.round(6457*TW/5000)}"/><w:gridCol w:w="${Math.round(1253*TW/5000)}"/><w:gridCol w:w="${Math.round(1253*TW/5000)}"/></w:tblGrid>${rx}</w:tbl>`; }
   else if(it.ly!=='f'&&(it.rows||[]).length&&it.rows.every(r=>!String(r.t||'').trim()&&!r.eq&&(r.ch||[]).every(c=>!String(c.t||'').trim()&&!c.eq))){ const Lm=wsMcLetters().slice(0,it.k); let rx='';
     for(let i=0;i<it.rows.length;i++){ const r=it.rows[i], pick=ws.key&&r.ans!=null&&r.ans!==''?+r.ans:-1, C=wsCircleCanvas(uiLang==='en'?Lm:[...Lm].reverse(),0,pick<0?-1:(uiLang==='en'?pick:Lm.length-1-pick));
@@ -6892,6 +6896,7 @@ $('wsForm').addEventListener('input',e=>{
     else if(k==='rt'){ wsFitRows(it); const r=it.rows[+t.dataset.r], c=+t.dataset.c; if(r){ if(c<0) r.t=t.value; else if(r.ch&&r.ch[c]) r.ch[c].t=t.value; } }
     else if(k==='hm'){ it.hm=t.value; if(t.value==='new'&&it.hR==null){ it.hR=ws.hR||''; it.hL=ws.hL||''; it.ht=ws.title||''; it.fR=ws.fR||''; it.fC=ws.fC||''; it.fL=ws.fL||''; } wsBuildForm(); }
     else if(k==='n'||k==='k'){ it[k]=t.value; }
+    else if(k==='tm'){ const w=t.value==='w', from=L(w?WS_TF_HINT:WS_TFW_HINT); it.tm=w?'w':''; if(it.text===from) it.text=L(w?WS_TFW_HINT:WS_TF_HINT); wsBuildForm(); }
     else if(k==='tw'||k==='tal'){ it[k]=t.value; delete it.tsi; delete it.tei; }
     else if(/^c[0-3]$/.test(k)){ it.ch=it.ch||['','','','']; it.ch[+k[1]]=t.value; }
     else it[k]=k==='lines'?Math.max(0,Math.min(30,parseInt(t.value,10)||0)):t.value;
@@ -7259,11 +7264,58 @@ function wsMakeParser(){
     }};
   return P;
 }
+/* ---------- Word's own equations (OMML) → LaTeX text, then through the LaTeX importer into editable equations ---------- */
+const OMML_NS='http://schemas.openxmlformats.org/officeDocument/2006/math';
+function ommlLatex(root){
+  const kids=e=>Array.from(e.children), isM=(e,n)=>e.namespaceURI===OMML_NS&&(n==null||e.localName===n);
+  const g=(e,n)=>kids(e).find(c=>isM(c,n)), seq=e=>kids(e).map(node).join(''), gl=(e,n)=>{ const c=g(e,n); return c?seq(c):''; };
+  const val=(pr,n,d)=>{ const p=pr&&g(pr,n); if(!p) return d; const v=p.getAttributeNS(OMML_NS,'val'); return v==null?d:v; };
+  const B=s=>'{'+s+'}';
+  const DL={'{':'\\{','}':'\\}','‖':'\\|','⟨':'\\langle ','⟩':'\\rangle ','':'.'};
+  const dl=c=>DL[c]!==undefined?DL[c]:c;
+  const NARY={'∑':'\\sum','∏':'\\prod','∫':'\\int','∬':'\\iint','∭':'\\iiint','∮':'\\oint','⋃':'\\bigcup','⋂':'\\bigcap'};
+  const ACC={'\u0302':'\\hat','\u0303':'\\tilde','\u0307':'\\dot','\u0308':'\\ddot','\u20D7':'\\vec','\u0305':'\\overline','¯':'\\overline'};
+  const FN=['sin','cos','tan','cot','sec','csc','log','ln','exp','max','min','sinh','cosh','tanh'];
+  function node(c){
+    if(!isM(c)) return '';
+    const n=c.localName, pr=g(c,n+'Pr');
+    switch(n){
+      case 'r': return kids(c).filter(x=>isM(x,'t')).map(x=>x.textContent).join('').replace(/[\u00A0\u2009\u200A\u2061-\u2064]/g,' ').replace(/[\\]/g,'').replace(/[{}%#&$]/g,m=>'\\'+m);
+      case 'f': return val(pr,'type','bar')==='lin'?gl(c,'num')+'/'+gl(c,'den'):'\\frac'+B(gl(c,'num'))+B(gl(c,'den'));
+      case 'rad': { const d=gl(c,'deg'), hide=val(pr,'degHide','0'); return '\\sqrt'+(d&&hide!=='1'&&hide!=='on'?'['+d+']':'')+B(gl(c,'e')); }
+      case 'sSup': return B(gl(c,'e'))+'^'+B(gl(c,'sup'));
+      case 'sSub': return B(gl(c,'e'))+'_'+B(gl(c,'sub'));
+      case 'sSubSup': return B(gl(c,'e'))+'_'+B(gl(c,'sub'))+'^'+B(gl(c,'sup'));
+      case 'sPre': return '{}_'+B(gl(c,'sub'))+'^'+B(gl(c,'sup'))+B(gl(c,'e'));
+      case 'nary': { const ch=val(pr,'chr','∫'), lo=gl(c,'sub'), hi=gl(c,'sup'); return (NARY[ch]||ch)+(lo?'_'+B(lo):'')+(hi?'^'+B(hi):'')+' '+gl(c,'e'); }
+      case 'd': { const beg=val(pr,'begChr','('), end=val(pr,'endChr',')'), sep=val(pr,'sepChr','|'), es=kids(c).filter(x=>isM(x,'e')).map(seq);
+        return '\\left'+dl(beg)+es.join(sep==='|'&&es.length>1?',':sep)+'\\right'+dl(end); }
+      case 'func': { const f=gl(c,'fName').trim(); return (FN.includes(f)?'\\'+f:'\\operatorname'+B(f))+' '+gl(c,'e'); }
+      case 'limLow': { const e=gl(c,'e').trim(); return e==='lim'?'\\lim_'+B(gl(c,'lim')):B(e)+'_'+B(gl(c,'lim')); }
+      case 'limUpp': return B(gl(c,'e'))+'^'+B(gl(c,'lim'));
+      case 'acc': { const ch=val(pr,'chr','\u0302'); return (ACC[ch]||'')+B(gl(c,'e')); }
+      case 'bar': return (val(pr,'pos','top')==='bot'?'\\underline':'\\overline')+B(gl(c,'e'));
+      case 'm': return '\\begin{matrix}'+kids(c).filter(x=>isM(x,'mr')).map(r=>kids(r).filter(x=>isM(x,'e')).map(seq).join(' & ')).join(' \\\\ ')+'\\end{matrix}';
+      case 'eqArr': return '\\begin{aligned}'+kids(c).filter(x=>isM(x,'e')).map(seq).join(' \\\\ ')+'\\end{aligned}';
+      case 'groupChr': { const ch=val(pr,'chr','⏟'); return ch==='⏞'?'\\overbrace'+B(gl(c,'e')):ch==='⏟'?'\\underbrace'+B(gl(c,'e')):B(gl(c,'e')); }
+      case 'borderBox': return '\\boxed'+B(gl(c,'e'));
+      default: return /Pr$/.test(n)?'':seq(c);
+    }
+  }
+  return node(root)||seq(root);
+}
+function wsOmmlTag(el,EQ,base){
+  let latex=''; try{ latex=ommlLatex(el); }catch(e){}
+  const lines=latex.trim()?lxFromLatex(latex,{keep:true}).lines:[];
+  if(!lines.length) return '';
+  EQ.push({j:ser({lines}),st:stNow()}); return '[معادلة='+(base+EQ.length-1)+']';
+}
 async function wsImportDocx(file){
   const z=await unzipEntries(new Uint8Array(await file.arrayBuffer())); if(!z['word/document.xml']) throw new Error('docx');
   const xml=new TextDecoder().decode(await z['word/document.xml']()), D=new DOMParser().parseFromString(xml,'application/xml');
   const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main', P=wsMakeParser();
-  const textOf=el=>{ let t=''; for(const n of Array.from(el.getElementsByTagNameNS(W,'*'))){ if(n.localName==='t') t+=n.textContent; else if(n.localName==='tab') t+=' '; } return t.replace(/\s+/g,' ').trim(); };
+  const EQ=[], eqBase=(ws.ieq||[]).length, seen=new WeakMap();
+  const textOf=el=>{ let t=''; const walk=n=>{ for(const c of Array.from(n.childNodes)){ if(c.nodeType!==1) continue; if(c.namespaceURI===OMML_NS&&c.localName==='oMath'){ if(!seen.has(c)) seen.set(c,wsOmmlTag(c,EQ,eqBase)); t+=seen.get(c); } else if(c.namespaceURI===W&&c.localName==='t') t+=c.textContent; else if(c.namespaceURI===W&&c.localName==='tab') t+=' '; else walk(c); } }; walk(el); return t.replace(/\s+/g,' ').trim(); };
   const eqOf=el=>{ for(const d of Array.from(el.getElementsByTagName('*'))) if(d.localName==='docPr'){ const m=/ARABIC-EQ:(e[qp][a-z2-7]+)/.exec(d.getAttribute('descr')||''); if(m) return m[1]; } return null; };
   for(const el of Array.from(D.getElementsByTagNameNS(W,'body')[0].children)){
     if(el.localName==='p'){
@@ -7282,6 +7334,7 @@ async function wsImportDocx(file){
     }
   }
   if(!P.items.length) throw new Error('empty');
+  if(EQ.length) ws.ieq=(ws.ieq||[]).concat(EQ);
   return P.items;
 }
 // PDF: read through pdf.js, loaded only when needed
@@ -9127,9 +9180,10 @@ function wsIpPlace(){ if(!wsIp) return; const f=wsIpFind(wsIp.key); if(!f){ wsIp
 function wsIpClose(){ if(wsIp){ wsIp.el.remove(); if(wsIp.bar) wsIp.bar.remove(); wsIp=null; } }
 function wsIpOpen(c){ wsIpClose(); const key={i:c.i,k:c.k,r:c.r,c:c.c}, real=wsIpReal(key); if(!real) return; const it=ws.items[key.i];
   const el=document.createElement('textarea'); el.className='ws-ip'; el.value=real.value; el.dir=uiLang==='en'?'ltr':'rtl'; el.rows=1; el.spellcheck=false; el.setAttribute('aria-label',L('اكتب هنا'));
-  const bar=document.createElement('div'); bar.className='ws-ipbar'; bar.innerHTML='<button type="button" class="btn sm" data-ipb="eq">🧮 '+L('معادلة من المحرر')+'</button><button type="button" class="btn sm" data-ipb="ok">✓ '+L('تم')+'</button>';
+  const bar=document.createElement('div'); bar.className='ws-ipbar'; bar.innerHTML='<button type="button" class="btn sm" data-ipb="eq">🧮 '+L('معادلة من المحرر')+'</button><button type="button" class="btn sm" data-ipb="lib">📚 '+L('معادلاتي')+'</button><button type="button" class="btn sm" data-ipb="ok">✓ '+L('تم')+'</button>';
   bar.addEventListener('pointerdown',e=>e.preventDefault());
   bar.addEventListener('click',e=>{ const b=e.target.closest('[data-ipb]'); if(!b) return; const k=wsIp&&wsIp.key; if(!k) return; const pos=wsIp.el.selectionStart; wsIpClose();
+    if(b.dataset.ipb==='lib'){ if(window.wsPickLib) window.wsPickLib({inl:{key:k,pos}}); return; }
     if(b.dataset.ipb==='eq'){ if(/^c[0-3]$/.test(k.k)) wsEqEdit(k.i,null,undefined,+k.k[1]); else wsEqEdit(k.i,null,undefined,null,{key:k,pos}); } });
   $('wsPrev').appendChild(el); $('wsPrev').appendChild(bar); wsIp={el,key,bar}; wsIpPlace(); el.focus(); el.setSelectionRange(el.value.length,el.value.length);
   wsLastFld=real; wsFmtTgt={i:key.i}; wsFmtSync();
@@ -9759,7 +9813,7 @@ window.addEventListener('orientationchange',()=>setTimeout(()=>{ if((load(DEV_KE
   // ---- «محفوظاتي»: call saved equations and questions into the sheet, one after another ----
   [['المحرر','Editor'],['الملف','File'],['تعديل','Edit'],['الترويسة تُعدَّل من «⋯ ← الترويسة والعنوان».','The header is edited from ⋯ → Header and title.'],['محفوظاتي','My saved items'],['معادلات','Equations'],['أسئلة','Questions'],['الكل','All'],['أدرج','Insert'],['فاصل بين الأسئلة','Separator between questions'],['لا شيء محفوظ هنا بعد. اكتب معادلة في المحرر واضغط «حفظ».','Nothing saved here yet. Write an equation in the editor and press Save.'],['سؤال','Question'],['معادلة','Equation'],['رسم','Figure'],['ابحث…','Search…'],['حفظ','Save'],['اسم المعادلة:','Equation name:'],['حُفظت','Saved'],['في مكتبتي.','in My library.'],['تعذّر الحفظ.','Could not save.'],['اكتب معادلة أولًا.','Write an equation first.'],['صور الصفحات','Page images'],['صُدّرت الصفحات كصور.','Pages exported as images.'],['تعذّر تصدير الصور.','Could not export the images.'],['إلغاء','Cancel']].forEach(([a,b])=>{ if(!EN[a]) EN[a]=b; });
   const itEmpty=it=>!!it&&(it.type==='q'||it.type==='text')&&!String(it.text||'').trim()&&!it.eq&&!(it.rows&&it.rows.length)&&!it.src;
-  async function pick(){
+  async function pick(opt){
     let all=[]; try{ all=await mlAll(); }catch(e){ wsStatus(L('هذا المتصفح لا يسمح بالتخزين هنا (ربما وضع التصفح الخاص).')); return; }
     const kd=x=>(x.kind==='eq'||x.kind==='fig')?'eq':(x.kind==='ws'&&x.data&&x.data.qb)?'q':'ws';
     all=all.filter(x=>kd(x)!=='ws').sort((a,b)=>b.t-a.t);
@@ -9779,6 +9833,9 @@ window.addEventListener('orientationchange',()=>setTimeout(()=>{ if((load(DEV_KE
     });
     if(!res||!res.ids.length) return;
     const by=new Map(all.map(x=>[x.id,x])), add=[];
+    if(opt&&opt.inl){ const eqs=res.ids.map(id=>by.get(id)).filter(x=>x&&kd(x)==='eq');
+      if(!eqs.length){ wsStatus(L('اختر معادلة محفوظة (لا سؤالًا) لإدراجها في هذه الخانة.')); return; }
+      eqs.forEach((x,n)=>wsIeqInsert({inl:{key:opt.inl.key,pos:n?null:opt.inl.pos}},{j:x.data.j,st:x.data.st})); wsStatus(L('أُدرجت المعادلة المحفوظة في الخانة.'),true); return; }
     res.ids.forEach((id,n)=>{ const x=by.get(id); if(!x) return; if(res.sep&&n>0) add.push(WS_BLANK.sep());
       if(kd(x)==='eq') add.push({type:'text',text:'',eq:{j:x.data.j,st:x.data.st}}); else (x.data.items||[]).forEach(it=>add.push(JSON.parse(JSON.stringify(it)))); });
     if(!add.length) return;
