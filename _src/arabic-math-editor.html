@@ -164,6 +164,46 @@ select,input[type=range]{font:inherit;font-size:14px;color:var(--ink);background
 .nudge button:active{background:var(--accent-soft,#e4f1ec)}
 html[data-dev="phone"] .nudge{flex-wrap:nowrap;gap:4px;padding:4px 6px}html[data-dev="phone"] .nudge .ng-t{display:none}html[data-dev="phone"] .nudge button{flex:1;min-width:0;height:38px;padding:0}
 .pal{display:flex;flex-wrap:wrap;gap:6px;padding:10px}
+/* ===== desktop skin: raised / engraved, colour by role (the phone keeps its own look) ===== */
+html[data-dev="phone"] #menuTools{display:none!important}
+html:not([data-dev="phone"]) .wrap{grid-template-columns:max-content minmax(0,1fr)}
+html:not([data-dev="phone"]) .wrap>*{grid-column:1/-1}
+html:not([data-dev="phone"]) .wrap>#menubar{grid-column:1}
+html:not([data-dev="phone"]) .wrap>#menuTools{grid-column:2}
+.menu-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 8px}
+.menu-tools:empty{display:none}
+.menu-tools .edgrp{border:0;background:none;padding:0}
+.menu-tools .sep{width:1px;align-self:stretch;background:var(--line);margin:3px 2px}
+html:not([data-dev="phone"]) .viewbar{padding:3px 10px;gap:4px 10px}
+html:not([data-dev="phone"]) .viewbar .seg button{padding:2px 8px}
+html:not([data-dev="phone"]) .viewbar .spacer{display:none}
+html:not([data-dev="phone"]) .panel{box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 2px 7px rgba(20,30,50,.08)}
+html:not([data-dev="phone"]) .btn{background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 100%,#fff),color-mix(in srgb,var(--panel) 84%,var(--line)));border-color:color-mix(in srgb,var(--line) 70%,#000);box-shadow:0 1px 0 rgba(255,255,255,.85) inset,0 1px 2px rgba(0,0,0,.2);text-shadow:0 1px 0 rgba(255,255,255,.55);transition:filter .1s}
+html:not([data-dev="phone"]) .btn:hover{filter:brightness(1.04);border-color:var(--accent)}
+html:not([data-dev="phone"]) .btn:active{transform:translateY(1px);box-shadow:0 2px 5px rgba(0,0,0,.28) inset;filter:none}
+html:not([data-dev="phone"]) .btn[aria-pressed="true"]{background:linear-gradient(180deg,color-mix(in srgb,var(--accent-soft) 80%,var(--line)),var(--accent-soft));box-shadow:0 2px 5px rgba(0,0,0,.25) inset}
+html:not([data-dev="phone"]) .btn.primary,html:not([data-dev="phone"]) #btnWs{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 82%,#fff),var(--accent) 55%,color-mix(in srgb,var(--accent) 80%,#000));color:#fff;border-color:color-mix(in srgb,var(--accent) 70%,#000);text-shadow:0 -1px 0 rgba(0,0,0,.35);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 1px 3px rgba(0,0,0,.3)}
+html:not([data-dev="phone"]) #btnWs{background:linear-gradient(180deg,#5b93ea,#2f6fd0 55%,#1f4fa3);border-color:#1b4590}
+html:not([data-dev="phone"]) #btnToWs{background:linear-gradient(180deg,#5fc5a8,#23a07f 55%,#17785f);color:#fff;border-color:#136650;text-shadow:0 -1px 0 rgba(0,0,0,.35)}
+html:not([data-dev="phone"]) #btnBig{background:linear-gradient(180deg,#8fa3bd,#5f7592 55%,#46597a);color:#fff;border-color:#3b4d6b;text-shadow:0 -1px 0 rgba(0,0,0,.35)}
+html:not([data-dev="phone"]) #btnBig[aria-pressed="true"]{background:linear-gradient(180deg,#46597a,#5f7592)}
+html:not([data-dev="phone"]) .btn.danger,html:not([data-dev="phone"]) .edgrp .btn.danger{background:linear-gradient(180deg,#ee6a62,#d23a31 55%,#a9261f);color:#fff;border-color:#8f1e18;text-shadow:0 -1px 0 rgba(0,0,0,.4);font-weight:700}
+html:not([data-dev="phone"]) #btnClear{background:linear-gradient(180deg,#fff3e3,#f7d9ae);border-color:#c98a2e;color:#7a4a00}
+html:not([data-dev="phone"]) #btnNewLine,html:not([data-dev="phone"]) #btnPickEl,html:not([data-dev="phone"]) #btnSelAll{background:linear-gradient(180deg,#f2f7ff,#d6e4fa);border-color:#8aa7d6;color:#17407a}
+/* text mode and handwriting: first and loud, side by side */
+html:not([data-dev="phone"]) #btnPen{order:-2;background:linear-gradient(180deg,#9a7ee0,#6a4bb0 55%,#523792);color:#fff;border-color:#43307b;font-weight:700;font-size:15px;padding:6px 14px;text-shadow:0 -1px 0 rgba(0,0,0,.35)}
+html:not([data-dev="phone"]) #btnText{order:-1;background:linear-gradient(180deg,#ffb457,#e8892a 55%,#c26a14);color:#fff;border-color:#a35a10;font-weight:700;font-size:15px;padding:6px 14px;text-shadow:0 -1px 0 rgba(0,0,0,.35)}
+html:not([data-dev="phone"]) #btnText[aria-pressed="true"]{background:linear-gradient(180deg,#c26a14,#e8892a);box-shadow:0 2px 6px rgba(0,0,0,.4) inset,0 0 0 3px rgba(232,137,42,.35)}
+html:not([data-dev="phone"]) #btnMic{order:-1}
+/* groove for the segmented switches, raised when chosen */
+html:not([data-dev="phone"]) .seg{background:color-mix(in srgb,var(--line) 55%,var(--panel));box-shadow:0 1px 3px rgba(0,0,0,.2) inset;border-color:color-mix(in srgb,var(--line) 70%,#000)}
+html:not([data-dev="phone"]) .seg button[aria-pressed="true"]{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent) 60%,color-mix(in srgb,var(--accent) 82%,#000));color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 1px 3px rgba(0,0,0,.35);text-shadow:0 -1px 0 rgba(0,0,0,.3)}
+/* menu bar: the whiteboard and library are coloured */
+html:not([data-dev="phone"]) #mbBoard{background:linear-gradient(180deg,#7fa7f0,#3f6fd1 55%,#2c52a6);color:#fff;font-weight:700;text-shadow:0 -1px 0 rgba(0,0,0,.35);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 1px 3px rgba(0,0,0,.3)}
+html:not([data-dev="phone"]) #mbLib{background:linear-gradient(180deg,#ffd27a,#f0a52e 55%,#c9801a);color:#fff;font-weight:700;text-shadow:0 -1px 0 rgba(0,0,0,.35);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 1px 3px rgba(0,0,0,.3)}
+html:not([data-dev="phone"]) #mbBoard:hover,html:not([data-dev="phone"]) #mbLib:hover{filter:brightness(1.07);color:#fff}
+/* the writing sheet looks engraved */
+html:not([data-dev="phone"]) .paper{box-shadow:0 3px 9px rgba(0,0,0,.14) inset,0 1px 0 rgba(255,255,255,.8)}
 .mt-top{display:flex;align-items:stretch;gap:6px;margin:8px 8px 0}
 .mt-bar{flex:1;min-width:0;display:grid;grid-template-columns:repeat(20,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:linear-gradient(180deg,var(--panel),color-mix(in srgb,var(--accent-soft) 45%,var(--panel)))}
 .mt-g{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:50px;padding:2px 1px 2px;border:0;border-inline-start:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font:inherit;transition:background .12s}
@@ -777,6 +817,7 @@ html[data-dev="phone"].ph-set .phws,html[data-dev="phone"].ph-pal.ph-set .phws{d
   </header>
 
   <nav class="panel menubar" id="menubar" aria-label="القوائم"></nav>
+  <div class="panel menu-tools" id="menuTools" role="toolbar" aria-label="أدوات التحرير"></div>
 
   <div class="panel bar" id="themeBar" aria-label="المظهر"><b>المظهر</b><span id="themeChips"></span></div>
   <div class="panel bar fmtbar" id="settingsBar" role="toolbar" aria-label="إعدادات الكتابة">
@@ -4464,6 +4505,11 @@ function mtRender(){ const bar=$('mtBar'); if(!bar) return; const en=uiLang==='e
   srcs.forEach(([t])=>(mk[t]||[]).forEach((_,j)=>{ const r=myRow(t,j); if(!r) return; ks.push(1); let svg=''; try{ svg=iconSVG(null,false,r.items); }catch(e){ svg='?'; } h+=`<button type="button" class="key mine${r.items.length>1?' wide':''}" data-ft="${t}" data-fj="${j}" title="${esc(en?'Your key: right-click to remove':'زر أضفته أنت: اضغط بالزر الأيمن لحذفه')}">${svg}</button>`; }));
   const slots=Math.max(0,10-ks.length); for(let q=0;q<slots;q++) h+=`<button type="button" class="key slot" data-fadd="1" aria-label="${esc(en?'Add a key':'أضف زرًا')}"></button>`;
   $('mtFav').innerHTML=h+`<button type="button" class="key addk${hasSel()?' hot':''}" data-fadd="1" title="${esc(en?'Add a key: select something in the equation first, or press with no selection to type a symbol':'أضف زرًا: حدّد شيئًا في المعادلة ثم اضغط هنا، أو اضغط بلا تحديد لتكتب رمزًا')}">＋</button>`; }
+(function(){ if(document.documentElement.getAttribute('data-dev')==='phone') return;   // desktop: the edit buttons live beside the menus, so the sheet row can be thin
+  const mt=$('menuTools'); if(!mt) return;
+  ['btnWs','btnToWs','btnBig'].forEach(i=>{ const e=$(i); if(e) mt.appendChild(e); });
+  const sep=document.createElement('span'); sep.className='sep'; sep.setAttribute('aria-hidden','true'); mt.appendChild(sep);
+  const eg=document.querySelector('.edgrp'); if(eg) mt.appendChild(eg); })();
 (function(){ const P=$('palPanel'), f=$('mtFold'); const set=m=>{ P.classList.toggle('mt-min',m); f.textContent=m?'▾':'▴'; f.setAttribute('aria-expanded',m?'false':'true'); try{ localStorage.setItem('arabic-eq-ribbon',m?'1':'0'); }catch(e){} };
   let m0=false; try{ m0=localStorage.getItem('arabic-eq-ribbon')==='1'; }catch(e){} set(m0); f.addEventListener('click',()=>set(!P.classList.contains('mt-min'))); })();
 (function(){ let pop=null; const close=()=>{ if(pop){ pop.remove(); pop=null; } document.querySelectorAll('#mtBar .mt-g[aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false')); };
