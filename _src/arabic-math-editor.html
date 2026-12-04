@@ -900,7 +900,7 @@ html[data-dev="phone"].ph-set .phws,html[data-dev="phone"].ph-pal.ph-set .phws{d
     <button type="button" class="btn" id="wsSaveAs">حفظ باسم</button>
     <button type="button" class="btn" id="wsMyLib">مكتبتي</button>
     <span class="ws-imp"><button type="button" class="btn" id="wsImport" aria-haspopup="true">استيراد ▾</button>
-      <span class="panel ws-imp-menu" id="wsImpMenu" hidden><button type="button" class="btn" data-imp="docx">ملف Word</button><button type="button" class="btn" data-imp="pdft">ملف PDF: النص</button><button type="button" class="btn" data-imp="pdfi">ملف PDF: الصفحات كصور</button><button type="button" class="btn" data-imp="img">صورة</button></span></span>
+      <span class="panel ws-imp-menu" id="wsImpMenu" hidden><button type="button" class="btn primary" data-imp="docx">ملف Word</button><button type="button" class="btn" data-imp="pdft">ملف PDF: النص</button><button type="button" class="btn" data-imp="pdfi">ملف PDF: الصفحات كصور</button><button type="button" class="btn" data-imp="img">صورة</button></span></span>
     <input type="file" id="wsImportIn" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
     <input type="file" id="wsPdfIn" accept=".pdf,application/pdf" hidden>
     <input type="file" id="wsImgIn" accept="image/*" hidden>
@@ -9275,7 +9275,7 @@ document.addEventListener('click',e=>{ if(wsIp&&e.target.closest('#wsFmtBar butt
   const wrap=document.createElement('span'); wrap.className='ws-imp';
   wrap.innerHTML='<button type="button" class="btn" id="wsFileBtn" aria-haspopup="true" aria-expanded="false">'+L('📁 الملف')+' ▾</button><span class="panel ws-imp-menu ws-file-menu" id="wsFileMenu" hidden><label class="ws-file-lbl">'+L('أوراقي المحفوظة')+'</label><span class="ws-file-row" id="wsFileRow"></span></span>';
   lib.parentNode.insertBefore(wrap,lib); const menu=wrap.querySelector('#wsFileMenu'), row=wrap.querySelector('#wsFileRow');
-  row.appendChild(lib); row.appendChild($('wsLibDel')); menu.appendChild($('wsSaveAs')); menu.appendChild($('wsMyLib')); const il=document.createElement('label'); il.className='ws-file-lbl'; il.textContent=L('استيراد'); menu.appendChild(il); menu.appendChild(imp); imp.hidden=false;
+  row.appendChild(lib); row.appendChild($('wsLibDel')); menu.appendChild($('wsSaveAs')); menu.appendChild($('wsMyLib')); const il=document.createElement('label'); il.className='ws-file-lbl'; il.textContent='📥 '+L('استيراد ملف جاهز للتعديل'); il.style.cssText='font-size:15px;font-weight:700;color:var(--ink);margin-top:10px;border-top:1px solid var(--line);padding-top:10px'; menu.appendChild(il); menu.appendChild(imp); imp.hidden=false;
   const ib=$('wsImport'); if(ib) ib.style.display='none';
   const btn=wrap.querySelector('#wsFileBtn'), setO=o=>{ menu.hidden=!o; btn.setAttribute('aria-expanded',o?'true':'false'); };
   btn.addEventListener('click',e=>{ e.stopPropagation(); imp.hidden=false; setO(menu.hidden); });
@@ -9283,7 +9283,7 @@ document.addEventListener('click',e=>{ if(wsIp&&e.target.closest('#wsFmtBar butt
   menu.addEventListener('click',e=>{ if(e.target.closest('button.btn')&&e.target.id!=='wsLibDel') setTimeout(()=>setO(false),0); });
   lib.addEventListener('change',()=>setTimeout(()=>setO(false),0));
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!menu.hidden) setO(false); }); })();
-[['📁 الملف','📁 File'],['استيراد','Import']].forEach(([a,b])=>{ if(!EN[a]) EN[a]=b; });
+[['📁 الملف','📁 File'],['استيراد','Import'],['استيراد ملف جاهز للتعديل','Import a ready file to edit']].forEach(([a,b])=>{ if(!EN[a]) EN[a]=b; });
 
 // digits of the equations: switch between Arabic ١٢٣ and English 123 for one item, or the whole sheet, without rewriting them
 function wsEqDig(eq,to){ if(!eq||!eq.j) return eq; let o; try{ o=JSON.parse(eq.j); }catch(e){ return eq; }
