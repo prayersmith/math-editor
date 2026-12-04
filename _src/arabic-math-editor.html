@@ -158,6 +158,11 @@ select,input[type=range]{font:inherit;font-size:14px;color:var(--ink);background
 .key.addk.hot{background:var(--accent);color:#fff}
 .selchip{display:inline-flex;align-items:center;gap:6px;margin:6px 10px 0;padding:5px 10px;border:1px dashed var(--accent);border-radius:16px;color:var(--accent);font-size:13px;cursor:grab;user-select:none;background:var(--panel)}
 .selchip[hidden]{display:none}
+.nudge{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 10px 0;padding:5px 8px;border:1px solid var(--accent);border-radius:12px;background:var(--panel)}
+.nudge[hidden]{display:none}.nudge .ng-t{font-size:12px;opacity:.8;margin-inline-end:4px}
+.nudge button{min-width:44px;height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:17px;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.nudge button:active{background:var(--accent-soft,#e4f1ec)}
+html[data-dev="phone"] .nudge{flex-wrap:nowrap;gap:4px;padding:4px 6px}html[data-dev="phone"] .nudge .ng-t{display:none}html[data-dev="phone"] .nudge button{flex:1;min-width:0;height:38px;padding:0}
 .pal{display:flex;flex-wrap:wrap;gap:6px;padding:10px}
 .mt-bar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;padding:8px 10px 2px}
 .mt-g{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:3px 2px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer;font:inherit;position:relative}
@@ -816,6 +821,7 @@ html[data-dev="phone"].ph-set .phws,html[data-dev="phone"].ph-pal.ph-set .phws{d
         <div class="ph-lnav" id="phLnav" hidden><button type="button" class="btn" id="phLnUp" aria-label="السطر السابق">▲</button><button type="button" class="btn" id="phLnDn" aria-label="السطر التالي">▼</button></div>
         <textarea id="kbd" aria-label="إدخال المعادلة" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
       </div>
+      <div class="nudge" id="nudge" hidden role="toolbar"><span class="ng-t" id="ngT"></span><button type="button" data-ng="L">◀</button><button type="button" data-ng="U">▲</button><button type="button" data-ng="D">▼</button><button type="button" data-ng="R">▶</button><button type="button" data-ng="-">A−</button><button type="button" data-ng="+">A＋</button><button type="button" data-ng="0">↺</button></div>
       <div class="panel penpad" id="penPad" hidden>
         <div class="pen-bar"><div class="seg"><button type="button" id="penModeW" aria-pressed="true">✍ كتابة رموز</button><button type="button" id="penModeD" aria-pressed="false">✏ رسم حر</button></div>
           <label id="penTidyL" class="pen-tidy" hidden><input type="checkbox" id="penTidy" checked> تحسين الأشكال</label>
@@ -1267,6 +1273,7 @@ function mirror(b){
 }
 
 function layRow(row,cx){
+  { const o=row._p&&row._p.off&&row._p.off[row._ci]; if(o&&o[2]&&o[2]!==1&&movOk(row._p,row._ci)) cx=Object.assign({},cx,{s:cx.s*o[2]}); }
   const s=cx.s, rtl=cx.dir==='rtl', it=row.items;
   if(!it.length){
     const w=0.56*s;
@@ -1331,7 +1338,23 @@ function withFm(fm,s,fn){
   if(fm.h) b.prims.unshift({t:'path',fill:true,col:fm.h,cmds:[['M',0,-b.a-0.05*s],['L',b.w,-b.a-0.05*s],['L',b.w,b.d+0.05*s],['L',0,b.d+0.05*s],['Z']]});
   return b;
 }
-function layItem(n,cx,prev,prevItem){ if(!(n.fm&&(n.t==='ch'||n.t==='fn'))) return layItem0(n,cx,prev,prevItem); const cz=n.fm.z?Object.assign({},cx,{s:cx.s*n.fm.z}):cx; return withFm(n.fm,cz.s,()=>layItem0(n,cz,prev,prevItem)); }
+function layItem(n,cx,prev,prevItem){ const b=layItem2(n,cx,prev,prevItem); return n.off?offApply(n,b,cx.s):b; }
+function layItem2(n,cx,prev,prevItem){ if(!(n.fm&&(n.t==='ch'||n.t==='fn'))) return layItem0(n,cx,prev,prevItem); const cz=n.fm.z?Object.assign({},cx,{s:cx.s*n.fm.z}):cx; return withFm(n.fm,cz.s,()=>layItem0(n,cz,prev,prevItem)); }
+/* free placement of the small boxes (exponent, index, limits, text over/under an arrow): n.off[ci]=[dx,dy,scale], dx/dy in em of the node's size, screen directions (right/down positive) */
+const MOVABLE={sup:[0],sub:[0],ssup:[0,1],big:[0,1],lim:[0],mint:'all',arr:[0,1],brace:[1]};
+const movOk=(n,ci)=>{ const m=MOVABLE[n.t]; return !!m&&(m==='all'||m.includes(ci)); };
+function offApply(n,b,s){
+  const moved=[], kept=[]; b.kids.forEach((k,i)=>{ const o=n.off[i]; if(o&&(o[0]||o[1])&&movOk(n,i)) moved.push({b:k.b,dx:k.dx+o[0]*s,dy:k.dy+o[1]*s}); else kept.push(k); });
+  if(!moved.length) return b;
+  const span=ks=>({lo:Math.min(...ks.map(k=>k.dx)),hi:Math.max(...ks.map(k=>k.dx+k.b.w))});
+  const o0=span(b.kids), n0=span(kept.concat(moved));
+  let sh, w;
+  if(!b.prims.length){ sh=o0.lo-n0.lo; w=Math.max(b.w+(n0.hi-n0.lo)-(o0.hi-o0.lo),0.1*s); }   // exponent/index: the box follows the content, so moving it nearer the base also closes the gap
+  else { const lo=Math.min(0,n0.lo), hi=Math.max(b.w,n0.hi); sh=-lo; w=hi-lo; }
+  let A=b.a, D=b.d; moved.forEach(k=>{ A=Math.max(A,k.b.a-k.dy); D=Math.max(D,k.b.d+k.dy); });
+  const inner=Object.assign({},b,{kids:kept});
+  return {w,a:A,d:D,prims:[],kids:[{b:inner,dx:sh,dy:0}].concat(moved.map(k=>({b:k.b,dx:k.dx+sh,dy:k.dy})))};
+}
 function layItem0(n,cx,prev,prevItem){
   const s=cx.s, rtl=cx.dir==='rtl';
   switch(n.t){
@@ -1699,7 +1722,7 @@ function caretXY(){
   return {x,t:a.y-Math.max(a.a,0.62*a.s),b:a.y+Math.max(a.d,0.16*a.s)};
 }
 function render(){
-  applyMathFont(); try{ updSelChip(); }catch(e){}
+  applyMathFont(); try{ updSelChip(); }catch(e){} try{ ngUI(); }catch(e){}
   const L=layLines(doc.lines); lastL=L;
   try{ const pp=document.getElementById('paper'); if(pp){ pp.setAttribute('role','math'); pp.setAttribute('aria-label',speakLines(doc.lines)); } }catch(e){}
   let z=state.zoom; if(document.documentElement.getAttribute('data-dev')==='phone'){ const av=paper.clientWidth-18; if(av>60&&L.W*z>av) z=Math.max(0.3,av/L.W); }   // phone: a wide equation shrinks to fit the screen
@@ -1953,8 +1976,32 @@ kbd.addEventListener('compositionstart',()=>{ composing=true; compDone=''; });
 kbd.addEventListener('compositionend',()=>{ compTake(); composing=false; compDone=''; kbd.value=''; });
 kbd.addEventListener('input',()=>{ if(composing) compTake(); else flushInput(); });
 function flushInput(){ const v=kbd.value; kbd.value=''; if(!v) return; act(()=>{ for(const ch of Array.from(v)) typeChar(ch); }); }
+/* ---- free placement of exponent / index / limits: Alt+arrows (Shift = finer) on the keyboard, the little bar on the phone ---- */
+function ngTarget(){
+  let r=cur.row; while(r&&r._p){ const n=r._p; if(movOk(n,r._ci)) return {n,ci:r._ci}; r=n._pr; }
+  if(hasSel()&&!sel.lines){ const g=selRange(); if(g.b-g.a===1){ const n=g.row.items[g.a]; const m=MOVABLE[n&&n.t]; if(m&&m!=='all'&&m.length===1) return {n,ci:m[0]}; } }
+  return null; }
+let ngT=0;
+function ngDo(k,fine){
+  const t=ngTarget(); if(!t) return false; const st=fine?0.01:0.04, n=t.n;
+  const now=Date.now(); if(now-ngT>700) snapshot(); ngT=now;
+  n.off=n.off||[]; const o=(n.off[t.ci]=(n.off[t.ci]||[0,0,1]).concat([0,0,1]).slice(0,3).map((v,i)=>v==null?(i<2?0:1):v));
+  if(k==='L') o[0]-=st; else if(k==='R') o[0]+=st; else if(k==='U') o[1]-=st; else if(k==='D') o[1]+=st;
+  else if(k==='+') o[2]=Math.min(2,(o[2]||1)*1.1); else if(k==='-') o[2]=Math.max(0.3,(o[2]||1)/1.1); else if(k==='0') n.off[t.ci]=[0,0,1];
+  o[0]=Math.round(o[0]*100)/100; o[1]=Math.round(o[1]*100)/100; o[2]=Math.round((o[2]||1)*1000)/1000;
+  if(n.off.every(v=>!v||(!v[0]&&!v[1]&&(!v[2]||v[2]===1)))) delete n.off;
+  link(); render(); return true; }
+function nudgeKey(e){ const k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'}[e.key]; if(!k||!ngTarget()) return false; ngDo(k,e.shiftKey); e.preventDefault(); return true; }
+function ngUI(){ const b=$('nudge'); if(!b) return; const t=ngTarget(); if(!t){ if(!b.hidden) b.hidden=true; return; } const en=uiLang==='en';
+  $('ngT').textContent=en?'Move this small box (Alt+arrows on a keyboard):':'حرّك هذا الصندوق الصغير (على الكيبورد: Alt + الأسهم):';
+  b.querySelector('[data-ng="L"]').title=en?'Left':'يسار'; b.querySelector('[data-ng="R"]').title=en?'Right':'يمين'; b.querySelector('[data-ng="U"]').title=en?'Up':'أعلى'; b.querySelector('[data-ng="D"]').title=en?'Down':'أسفل';
+  b.querySelector('[data-ng="-"]').title=en?'Smaller':'أصغر'; b.querySelector('[data-ng="+"]').title=en?'Larger':'أكبر'; b.querySelector('[data-ng="0"]').title=en?'Reset position and size':'إعادة الموضع والحجم';
+  b.hidden=false; }
+$('nudge').addEventListener('pointerdown',e=>{ if(e.target.closest('button')) e.preventDefault(); });
+$('nudge').addEventListener('click',e=>{ const b=e.target.closest('button[data-ng]'); if(b){ ngDo(b.dataset.ng,false); focusEd(); } });
 function onKey(e){
   if(e.isComposing) return;
+  if(e.altKey&&!e.ctrlKey&&!e.metaKey&&nudgeKey(e)) return;
   const rtl=state.dir==='rtl'; let handled=true;
   if((e.ctrlKey||e.metaKey) && !e.altKey){
     if(e.code==='KeyZ'){ e.shiftKey?redo():undo(); e.preventDefault(); return; }
