@@ -887,6 +887,28 @@ html:not([data-dev="phone"]) .mb-prom .btn,html:not([data-dev="phone"]) .mb-prom
 html:not([data-dev="phone"]) .mb-prom .ic{margin-inline-end:4px}
 html:not([data-dev="phone"]) .mb-prom .btn,html:not([data-dev="phone"]) .mb-prom .mb{font-size:14px;padding:0 8px}
 html:not([data-dev="phone"]) .mb-prom .ic{width:17px;height:17px}
+/* personal layout panel */
+.ui-off{display:none!important}
+.ui-cust{width:min(640px,calc(100vw - 24px))!important;max-height:min(88vh,760px);overflow:auto;gap:10px!important}
+.ui-cust details{border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--panel)}
+.ui-cust summary{cursor:pointer;font-weight:700;padding:10px 0}
+.ui-cust details[open] summary{border-bottom:1px solid var(--line);margin-bottom:8px}
+.ui-cust details>div{padding-bottom:10px}
+.ui-cu-n{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.ui-cu-r{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;flex-wrap:wrap}
+.ui-cu-r label{display:flex;align-items:center;gap:8px;flex:1;min-width:140px}
+.ui-cu-tabs{display:flex;gap:6px;margin-bottom:8px}
+.ui-cu-tabs .btn.on{background:var(--accent);color:var(--accent-ink)}
+.ui-kg{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;direction:rtl}
+.ui-k{min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:18px;padding:2px;display:flex;align-items:center;justify-content:center}
+.ui-k svg{max-height:24px;max-width:100%}
+.ui-k.lock{opacity:.45}
+.ui-k.sel{outline:3px solid var(--accent)}
+.ui-cu-ed{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;display:grid;gap:8px}
+.ui-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ui-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-size:17px}
+.ui-chip button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0 2px}
+.ui-cust input[type=text]{min-width:0}
 </style>
 </head>
 <body>
@@ -1339,6 +1361,19 @@ function undo(){ if(!undoS.length) return; sel=null; redoS.push({j:ser(doc),p:pa
 function redo(){ if(!redoS.length) return; sel=null; undoS.push({j:ser(doc),p:pathOf()}); restore(redoS.pop()); render(); }
 function store(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 function load(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+/* ---- personal layout: only what the user changed is kept, so new defaults still reach him ---- */
+const LAY_CUR='ame_ui_cur', LAY_SET='ame_ui_set';
+const UIP={d:{ord:null,hide:[],prom:[]},k:{p:[{},{}],lp:{}}};
+function uiRead(o){
+  const sa=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.length<=80).slice(0,40):[], d=(o&&o.d)||{}, k=(o&&o.k)||{};
+  const pg=q=>{ const r={}; if(q&&typeof q==='object') Object.keys(q).forEach(i=>{ const n=+i; const e=sa(q[i]).slice(0,3); if(Number.isInteger(n)&&n>=0&&n<80&&e.length&&e[0]) r[n]=e; }); return r; };
+  const lp={}; if(k.lp&&typeof k.lp==='object') Object.keys(k.lp).slice(0,200).forEach(c=>{ if(Array.isArray(k.lp[c])) lp[c]=sa(k.lp[c]); });
+  UIP.d={ord:Array.isArray(d.ord)?d.ord.map(Number).filter(Number.isInteger):null,hide:Array.isArray(d.hide)?d.hide.map(Number).filter(Number.isInteger):[],prom:sa(d.prom)};
+  UIP.k={p:[pg(k.p&&k.p[0]),pg(k.p&&k.p[1])],lp};
+}
+function uiSave(){ store(LAY_CUR,JSON.stringify({v:1,d:UIP.d,k:UIP.k})); }
+try{ const o=JSON.parse(load(LAY_CUR)||'null'); if(o&&o.v===1) uiRead(o); }catch(e){}
+const uiOrd=n=>{ const o=UIP.d.ord, base=[...Array(n).keys()]; if(!o) return base; const s=o.filter((x,i)=>x>=0&&x<n&&o.indexOf(x)===i); return s.concat(base.filter(x=>!s.includes(x))); };
 
 /* ---------------- measuring ---------------- */
 const mctx = document.createElement('canvas').getContext('2d');
@@ -4598,7 +4633,7 @@ function mtFreqRefs(){ let o={}; try{ o=JSON.parse(localStorage.getItem('arabic-
 function mtUse(ref){ const it=mtItem(ref); if(!it) return; mtCount(ref); palUse(V(it)); }
 function mtRender(){ const bar=$('mtBar'); if(!bar) return; const en=uiLang==='en';
   { const f=$('mtFold'), m=$('palPanel').classList.contains('mt-min'); if(f) f.title=en?(m?'Show the rows':'Fold to the group bar only'):(m?'إظهار الصفوف':'طيّ إلى شريط المجموعات فقط'); }
-  bar.innerHTML=MT_G.map((g,gi)=>{ if(!mtRefs(g[3]).some(mtVis)) return ''; const face=(en&&({9:'x',16:'sin'})[gi])||mtKey(g[2]).replace(/^<button[^>]*>/,'').replace(/<\/button>$/,'');
+  bar.innerHTML=uiOrd(MT_G.length).map(gi=>{ const g=MT_G[gi]; if(UIP.d.hide.includes(gi)||!mtRefs(g[3]).some(mtVis)) return ''; const face=(en&&({9:'x',16:'sin'})[gi])||mtKey(g[2]).replace(/^<button[^>]*>/,'').replace(/<\/button>$/,'');
     return `<button type="button" class="mt-g" data-g="${gi}" aria-haspopup="true" aria-expanded="false" title="${esc(mtName(g))}"><span class="mt-f">${face}</span><span class="mt-n">${esc(mtShort(g))}</span></button>`; }).join('');
   $('mtFreq').innerHTML='<span class="mt-l">★ '+(en?'Most used':'الأكثر استخدامًا')+'</span>'+mtFreqRefs().map(mtKey).join('');
   const mk=myKeys(), srcs=[['fav']].concat(DESK_HIDE.map(t=>[t])).filter(a=>(mk[a[0]]||[]).length), ks=[]; let h='<span class="mt-l">♥ '+(en?'My favourites':'رموزي المفضلة')+'</span>';
@@ -5460,6 +5495,7 @@ const MENUS=[
     ['مساحة كتابة أكبر (تشغيل/إيقاف)',()=>$('btnBig').click()]]],
   ['مساعدة',[
     ['الجولة التعريفية',()=>startTour()],
+    ['خصّص الواجهة…',()=>window.uiCustOpen&&window.uiCustOpen()],
     ['English / العربية',()=>$('btnLang').click()],
     ['تواصل معي',()=>contactOpen(),()=>CONTACT.length>0],
     ['اختصارات لوحة المفاتيح',()=>document.querySelector('.help').scrollIntoView({behavior:'smooth'})],
@@ -6266,6 +6302,7 @@ const KEYS2=[
   ['@sg:m2605'],['ع'],['@dpad','','fn dpad'],['@Enter','↵','fn'],['@big:∫','∫','fn'],
   ['@more','أساسية','fn'],['@fn:نق','نق','fn'],['@big:∑','∑','fn'],['ج']
 ];
+function kpList(p){ const o=UIP.k.p[p]||{}; return [KEYS,KEYS2][p].map((e,i)=>o[i]||e); }   // the keys of a page with the user's changes applied
 // two pages only; the shift and alpha layers are gone (their places hold the limits and calculus groups)
 const KP_SH={}, KP_AL={};
 const KP_IV=[['[','[',false,false],['[','[',true,true],['[','[',false,true],['[','[',true,false],['(','[',false,false],['[','(',false,false]];
@@ -6319,6 +6356,7 @@ const KP_LTR={'^':['@fx:^{2}','@fx:^{3}','@fx:^{−1}','@fx:^{n}','@fx:^{\\f{1}{
 let kpLpFired=false;
 function kpLayer(){ return kpPage?'p'+(kpPage+1):kpMode==='shift'?'sh':(kpMode==='alpha'||kpMode==='alock')?'al':'n'; }
 function kpAlts(k0,layer,ltr){
+  const cu=UIP.k.lp[k0]; if(Array.isArray(cu)) return cu.length?cu.slice():null;   // the user's own list for this key
   let a=(KP_LP[layer]||{})[k0]; if(!a) return null;
   if(ltr){ if(layer==='n'&&KP_LTR[k0]) return KP_LTR[k0]; if(layer==='p2'&&KP_LTR2[k0]) return KP_LTR2[k0]; if(layer==='al'&&KP_LTRAL[k0]) return KP_LTRAL[k0]; a=a.map(ltrM).filter(v=>!/^@sg:|^@fx:.*\\(tld|sg)\{/.test(v)&&!/[؀-ۿ]/.test(v)); }
   return a.length?a:null;
@@ -6370,7 +6408,7 @@ function renderKeypad(){
   const el=$('keypad'); if(el.hidden) return;
   const ltr=state.dir==='ltr', lay=kpPage?'':kpMode, show=v=>{ let k=v; if(state.nums==='as'&&NA()&&/^[0-9]$/.test(k)) k=AR_DIG[k]; return disp(k,kindOf(k)); };
   el.className=(el.className||'').replace(/\bkp-(shift|alpha)\b/g,'').trim()+(lay==='shift'?' kp-shift':lay?' kp-alpha':'');
-  el.innerHTML=([KEYS,KEYS2][kpPage]).map(([k0,label,cls])=>{
+  el.innerHTML=kpList(kpPage).map(([k0,label,cls])=>{
     let k=ltr?({'س':'x','ص':'y','@sg:m1001':'y','أ':'a','ب':'b','ج':'c','ع':'z','@sg:m2605':'e','ط':'ℕ','ن':'ℚ','ح':'ℝ','،':',','@fx:\\f{\\dd ص}{\\dd س}':'@fx:\\f{d y}{d x}'}[k0]||k0):(KP_BASE[k0]||k0), lg='';
     if(ltr&&k0==='@fn:نق'){ k='r'; label='r'; } else if(ltr&&k0.startsWith('@fn:')){ k=ltrM(k0); label=LT_FN[label]||label; } if(ltr&&k0==='@lim') label='lim';
     let sh=KP_SH[k0], al=KP_AL[k0]; if(ltr){ const lat=t=>t&&String(t).replace(/^السابق$/,'Prev').replace(/[٠-٩]/g,d=>AR_DIG.indexOf(d)).replace(/س/g,'x').replace(/ص/g,'y').replace(/أ/g,'a').replace(/د/g,'b').replace(/،/g,','); if(sh) sh=[lat(sh[0]),lat(sh[1])].filter(x=>x!=null); if(al) al=[lat(al[0]),lat(al[1])].filter(x=>x!=null); if(sh&&sh[0].startsWith('@fx:')) sh=null; if(al&&al[0].startsWith('@fx:')) al=null; }
@@ -10286,6 +10324,97 @@ function wsEqDigApply(val){ const to=val.slice(-2)==='ar'?'ar':'en', all=val.ind
   { const c=$('btnCalc'); if(c){ c.style.marginInlineStart='0'; grp.appendChild(c); } }   // the calculator joins the working buttons
   Object.keys(IC).forEach(k=>{ const b=$(k)||document.querySelector('.mb-prom #'+k); if(!b) return; icoPut(b,k); new MutationObserver(()=>icoPut(b,k)).observe(b,{childList:true}); });
   const vb=$('viewBar'); if(vb) vb.hidden=true; })();
+
+
+/* ---- «خصّص الواجهة»: hide/reorder ribbon groups, choose the main-row buttons, edit the phone keys, named layouts, export/import ---- */
+(function(){
+  const PROM=[['mbLib','مكتبتي'],['mbBoard','السبورة'],['btnPen','القلم'],['btnWs','ورقة العمل'],['btnToWs','أدرج'],['btnText','وضع النص'],['btnMic','الإملاء الصوتي'],['btnCalc','الحاسبة']];
+  const isPh=()=>document.documentElement.getAttribute('data-dev')==='phone';
+  const en=()=>uiLang==='en', pn=n=>en()?String(n):numTxt(n), hasAr=t=>/[؀-ۿ]/.test(t||'');
+  const lockedK=e=>{ const k=e[0]; return /\bfn\b/.test(e[2]||'')||/^[0-9]$/.test(k)||'+−×÷.()=،'.includes(k)||k===' '; };
+  const prom=()=>PROM.forEach(([id])=>{ const e=document.getElementById(id); if(e) e.classList.toggle('ui-off',UIP.d.prom.includes(id)); });
+  const apply=()=>{ uiSave(); try{ mtRender(); }catch(e){} prom(); try{ renderKeypad(); }catch(e){} };
+  const setsGet=()=>{ try{ const o=JSON.parse(load(LAY_SET)||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } };
+  const fxl=v=>{ try{ return iconSVG(null,false,parseFx(v.slice(4))); }catch(e){ return '?'; } };
+  const LAT={'س':'x','ص':'y','أ':'a','ب':'b','ج':'c','ع':'z','ط':'ℕ','ن':'ℚ','ح':'ℝ','@sg:m2605':'e','@sg:m1001':'y'};
+  function keyFace(e){ let k=KP_BASE[e[0]]||e[0];
+    if(en()&&LAT[e[0]]) return esc(LAT[e[0]]);
+    if(k[0]==='@'&&!e[1]&&!/^@(sg|fx):/.test(k)) return k==='@col'?'A':k==='@dpad'?'✥':'•';
+    let h=e[1]||(k.startsWith('@sg:')?iconSVG(()=>Object.assign(C('ـ','var'),{sg:k.slice(4)})):k.startsWith('@fx:')?fxl(k):esc(k));
+    if(en()&&hasAr(h.replace(/<[^>]*>/g,''))) h=L(h); if(en()&&hasAr(h.replace(/<[^>]*>/g,''))) h='•';
+    return h.replace(/<sup[^>]*>.*?<\/sup>/g,''); }
+  function chipFace(v){ return v.startsWith('@fx:')?fxl(v):v.startsWith('@sg:')?iconSVG(()=>Object.assign(C('ـ','var'),{sg:v.slice(4)})):esc(v); }
+  const clean=t=>String(t||'').trim().split(/[\s,،]+/).filter(x=>x&&x.length<=3&&x[0]!=='@');
+
+  function draw(box,done){
+    const st=box._st||(box._st={kp:0,sel:null,swap:false,open:{g:1,m:0,k:1,s:0}}), top=box.scrollTop, ph=isPh();
+    box.querySelectorAll('details').forEach(d=>{ st.open[d.dataset.s]=d.open; });
+    const ord=uiOrd(MT_G.length), sets=setsGet(), nm=Object.keys(sets);
+    let h=`<p class="ui-mdl-t"><b>${L('خصّص الواجهة')}</b></p><p class="ui-cu-n">${L('كل ما تغيّره يُحفظ على هذا الجهاز، وزر «إعادة الضبط» يعيد الأصل.')}</p>`;
+    if(!ph){
+      h+=`<details data-s="g"${st.open.g?' open':''}><summary>${L('مجموعات الشريط')}</summary><div>`+ord.map((gi,pos)=>`<div class="ui-cu-r"><label><input type="checkbox" data-a="gshow" data-g="${gi}"${UIP.d.hide.includes(gi)?'':' checked'}> ${esc(mtName(MT_G[gi]))}</label><span><button type="button" class="btn sm" data-a="gup" data-g="${gi}"${pos?'':' disabled'} aria-label="${L('أعلى')}">▲</button> <button type="button" class="btn sm" data-a="gdn" data-g="${gi}"${pos<ord.length-1?'':' disabled'} aria-label="${L('أسفل')}">▼</button></span></div>`).join('')+`</div></details>`;
+      h+=`<details data-s="m"${st.open.m?' open':''}><summary>${L('أزرار الصف الرئيسي')}</summary><div>`+PROM.map(([id,n])=>`<div class="ui-cu-r"><label><input type="checkbox" data-a="pshow" data-id="${id}"${UIP.d.prom.includes(id)?'':' checked'}> ${L(n)}</label></div>`).join('')+`</div></details>`;
+    } else {
+      const lst=kpList(st.kp), sel=st.sel;
+      h+=`<details data-s="k"${st.open.k?' open':''}><summary>${L('لوحة مفاتيح الجوال')}</summary><div><div class="ui-cu-tabs"><button type="button" class="btn sm${st.kp===0?' on':''}" data-a="kpg" data-p="0">${L('الصفحة')} ${pn(1)}</button><button type="button" class="btn sm${st.kp===1?' on':''}" data-a="kpg" data-p="1">${L('الصفحة')} ${pn(2)}</button></div><p class="ui-cu-n">${L('اضغط مفتاحًا لتعديله. المفاتيح الباهتة أساسية وثابتة.')}</p><div class="ui-kg">`+lst.map((e,i)=>`<button type="button" class="ui-k${lockedK(e)?' lock':''}${sel&&sel.p===st.kp&&sel.i===i?' sel':''}" data-a="kpk" data-i="${i}">${keyFace(e)}</button>`).join('')+`</div>`;
+      if(sel){ const e=kpList(sel.p)[sel.i], lk=lockedK(e), k0=e[0];
+        h+=`<div class="ui-cu-ed"><b>${L('المفتاح المحدد')}: <span class="ui-chip">${keyFace(e)}</span> — ${L('الصفحة')} ${pn(sel.p+1)}</b>`;
+        if(lk) h+=`<p class="ui-cu-n">${L('هذا مفتاح أساسي ثابت.')}</p>`;
+        else{
+          const alts=kpAlts(k0,sel.p?'p2':'n',state.dir==='ltr')||[];
+          h+=`<div class="ui-cu-r"><span>${L('استبدال برمز')}</span><span><input type="text" id="uiKr" class="ui-mdl-in" maxlength="3" style="width:5em"> <button type="button" class="btn sm" data-a="krep">${L('طبّق')}</button></span></div>`
+           +`<div class="ui-cu-r"><button type="button" class="btn sm${st.swap?' primary':''}" data-a="kswap">${L(st.swap?'اضغط المفتاح الآخر…':'بدّل مكانه مع مفتاح آخر')}</button><button type="button" class="btn sm" data-a="kunmod">${L('الأصل')}</button></div>`
+           +`<div><b>${L('الضغط الطويل')}</b><div class="ui-chips">`+alts.map((v,j)=>`<span class="ui-chip">${chipFace(v)}<button type="button" data-a="lpdel" data-j="${j}" aria-label="${L('حذف')}">✕</button></span>`).join('')+(alts.length?'':`<span class="ui-cu-n">${L('لا توجد قائمة')}</span>`)+`</div></div>`
+           +`<div class="ui-cu-r"><span><input type="text" id="uiLa" class="ui-mdl-in" style="width:9em" placeholder="${L('رموز مفصولة بمسافة')}"> <button type="button" class="btn sm" data-a="lpadd">${L('أضف')}</button></span><span><button type="button" class="btn sm" data-a="lpclr">${L('امسح الكل')}</button> <button type="button" class="btn sm" data-a="lpdef">${L('الافتراضي')}</button></span></div>`;
+        }
+        h+=`</div>`; }
+      h+=`</div></details>`;
+    }
+    h+=`<details data-s="s"${st.open.s?' open':''}><summary>${L('التخطيطات والمشاركة')}</summary><div>`
+      +`<div class="ui-cu-r"><span><input type="text" id="uiNm" class="ui-mdl-in" style="width:11em" placeholder="${L('اسم التخطيط')}"> <button type="button" class="btn sm" data-a="lsave">${L('احفظ الحالي')}</button></span></div>`
+      +nm.map(n=>`<div class="ui-cu-r"><span>${esc(n)}</span><span><button type="button" class="btn sm" data-a="lapply" data-n="${esc(n)}">${L('طبّق')}</button> <button type="button" class="btn sm" data-a="ldel" data-n="${esc(n)}">${L('حذف')}</button></span></div>`).join('')
+      +`<div class="ui-cu-r"><button type="button" class="btn sm" data-a="lexp">${L('تصدير إلى ملف')}</button><button type="button" class="btn sm" data-a="limp">${L('استيراد من ملف')}</button></div><input type="file" id="uiFile" accept=".json,application/json" hidden></div></details>`
+      +`<div class="ui-mdl-r"><button type="button" class="btn" data-a="reset">${L('إعادة الضبط')}</button><button type="button" class="btn primary" data-a="close">${L('تم')}</button></div>`;
+    box.innerHTML=h; box.scrollTop=top;
+  }
+  window.uiCustOpen=function(){
+    uiModal((box,done)=>{ box.classList.add('ui-cust'); box.dataset.ui='cust'; draw(box,done);
+      const st=()=>box._st, redo=()=>draw(box,done);
+      box.addEventListener('change',e=>{ const t=e.target;
+        if(t.dataset.a==='gshow'){ const g=+t.dataset.g, h=UIP.d.hide; if(t.checked){ const i=h.indexOf(g); if(i>=0) h.splice(i,1); } else if(!h.includes(g)) h.push(g); apply(); }
+        else if(t.dataset.a==='pshow'){ const h=UIP.d.prom, id=t.dataset.id; if(t.checked){ const i=h.indexOf(id); if(i>=0) h.splice(i,1); } else if(!h.includes(id)) h.push(id); apply(); }
+        else if(t.id==='uiFile'&&t.files&&t.files[0]){ const f=t.files[0]; const r=new FileReader(); r.onload=()=>{ try{ const o=JSON.parse(r.result); if(!o||o.kind!=='layout'||o.v!==1) throw 0; uiRead(o); apply(); setStatus(L('استُورد التخطيط.')); }catch(x){ setStatus(L('الملف ليس تخطيطًا صالحًا.')); } redo(); }; r.readAsText(f); } });
+      box.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b||b.tagName==='INPUT') return; const a=b.dataset.a, S=st();
+        if(a==='close'){ done(null); return; }
+        if(a==='gup'||a==='gdn'){ const o=uiOrd(MT_G.length), g=+b.dataset.g, i=o.indexOf(g), j=a==='gup'?i-1:i+1; if(j>=0&&j<o.length){ [o[i],o[j]]=[o[j],o[i]]; UIP.d.ord=o; apply(); redo(); } return; }
+        if(a==='reset'){ uiConfirm(L('إعادة الواجهة كلها إلى الأصل؟'),L('إعادة الضبط')).then(ok=>{ if(!ok) return; uiRead({}); apply(); redo(); }); return; }
+        if(a==='kpg'){ S.kp=+b.dataset.p; S.sel=null; S.swap=false; redo(); return; }
+        if(a==='kpk'){ const i=+b.dataset.i, e0=kpList(S.kp)[i];
+          if(S.swap&&S.sel){ if(lockedK(e0)){ setStatus(L('هذا مفتاح أساسي ثابت.')); return; } const A=S.sel, e1=kpList(A.p)[A.i]; UIP.k.p[A.p][A.i]=e0; UIP.k.p[S.kp][i]=e1; S.swap=false; S.sel={p:S.kp,i}; apply(); redo(); return; }
+          S.sel={p:S.kp,i}; S.swap=false; redo(); return; }
+        const sel=S.sel; if(!sel) { if(a==='lsave'||a==='lapply'||a==='ldel'||a==='lexp'||a==='limp'){} else return; }
+        const e1=sel?kpList(sel.p)[sel.i]:null;
+        if(a==='kswap'){ S.swap=!S.swap; redo(); return; }
+        if(a==='kunmod'){ delete UIP.k.p[sel.p][sel.i]; apply(); redo(); return; }
+        if(a==='krep'){ const v=clean(box.querySelector('#uiKr').value); if(v.length){ UIP.k.p[sel.p][sel.i]=[v[0]]; apply(); } redo(); return; }
+        if(a==='lpdel'){ const cur=(kpAlts(e1[0],sel.p?'p2':'n',state.dir==='ltr')||[]).slice(); cur.splice(+b.dataset.j,1); UIP.k.lp[e1[0]]=cur; apply(); redo(); return; }
+        if(a==='lpadd'){ const add=clean(box.querySelector('#uiLa').value); if(add.length){ const cur=(kpAlts(e1[0],sel.p?'p2':'n',state.dir==='ltr')||[]).slice(); UIP.k.lp[e1[0]]=cur.concat(add).slice(0,40); apply(); } redo(); return; }
+        if(a==='lpclr'){ UIP.k.lp[e1[0]]=[]; apply(); redo(); return; }
+        if(a==='lpdef'){ delete UIP.k.lp[e1[0]]; apply(); redo(); return; }
+        if(a==='lsave'){ const n=(box.querySelector('#uiNm').value||'').trim().slice(0,40); if(!n){ setStatus(L('اكتب اسمًا للتخطيط.')); return; } const s=setsGet(); s[n]={d:UIP.d,k:UIP.k}; store(LAY_SET,JSON.stringify(s)); redo(); return; }
+        if(a==='lapply'){ const s=setsGet()[b.dataset.n]; if(s){ uiRead(s); apply(); redo(); } return; }
+        if(a==='ldel'){ const s=setsGet(); delete s[b.dataset.n]; store(LAY_SET,JSON.stringify(s)); redo(); return; }
+        if(a==='lexp'){ const blob=new Blob([JSON.stringify({app:'arabic-math-editor',kind:'layout',v:1,d:UIP.d,k:UIP.k},null,1)],{type:'application/json'}); const l=document.createElement('a'); l.href=URL.createObjectURL(blob); l.download='my-editor-layout.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(l.href),2000); return; }
+        if(a==='limp'){ box.querySelector('#uiFile').click(); return; }
+      });
+    });
+  };
+  prom();
+  if(!isPh()){ const nav=$('menubar'), grp=nav&&nav.querySelector('.mb-prom');
+    if(grp){ const b=document.createElement('button'); b.type='button'; b.className='btn'; b.id='btnCust'; b.title=L('خصّص الواجهة'); b.setAttribute('aria-label',L('خصّص الواجهة')); b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.4" style="fill:var(--icf,none)"/><circle cx="8" cy="17" r="2.4" style="fill:var(--icf,none)"/></svg>'; b.style.marginInlineEnd='0'; b.querySelector('.ic').style.margin='0'; b.addEventListener('click',()=>window.uiCustOpen()); grp.appendChild(b); } }
+  const ENX={'خصّص الواجهة':'Customize the interface','خصّص الواجهة…':'Customize the interface…','كل ما تغيّره يُحفظ على هذا الجهاز، وزر «إعادة الضبط» يعيد الأصل.':'Your changes are kept on this device. “Reset” brings back the original.','مجموعات الشريط':'Ribbon groups','أزرار الصف الرئيسي':'Main row buttons','لوحة مفاتيح الجوال':'Phone keypad','الصفحة':'Page','اضغط مفتاحًا لتعديله. المفاتيح الباهتة أساسية وثابتة.':'Tap a key to edit it. Dimmed keys are fixed.','المفتاح المحدد':'Selected key','هذا مفتاح أساسي ثابت.':'This key is fixed.','استبدال برمز':'Replace with symbol','طبّق':'Apply','اضغط المفتاح الآخر…':'Tap the other key…','بدّل مكانه مع مفتاح آخر':'Swap places with another key','الأصل':'Original','الضغط الطويل':'Long press','لا توجد قائمة':'No list','رموز مفصولة بمسافة':'Symbols separated by spaces','أضف':'Add','امسح الكل':'Clear all','الافتراضي':'Default','التخطيطات والمشاركة':'Layouts and sharing','اسم التخطيط':'Layout name','احفظ الحالي':'Save current','حذف':'Delete','تصدير إلى ملف':'Export to a file','استيراد من ملف':'Import from a file','إعادة الضبط':'Reset','تم':'Done','أعلى':'Up','أسفل':'Down','استُورد التخطيط.':'Layout imported.','الملف ليس تخطيطًا صالحًا.':'That file is not a valid layout.','اكتب اسمًا للتخطيط.':'Type a name for the layout.','إعادة الواجهة كلها إلى الأصل؟':'Reset the whole interface to the original?','مكتبتي':'My library','السبورة':'Whiteboard','القلم':'Pen','ورقة العمل':'Worksheet','أدرج':'Insert','وضع النص':'Text mode','الإملاء الصوتي':'Voice dictation','الحاسبة':'Calculator'};
+  Object.keys(ENX).forEach(k=>{ EN[k]=ENX[k]; });
+})();
 
 
 /* ---- interface mode: automatic (screen size + touch), or chosen by the user ---- */
