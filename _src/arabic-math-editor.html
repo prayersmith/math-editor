@@ -561,6 +561,13 @@ html[data-dev="phone"] #ws .ws-top #wsClose,html[data-dev="phone"] #ws .ws-top #
 /* phone: the «⋯» sheet no longer repeats what the top bar already has (معادلاتي، طباعة)، and the file section is always open */
 html[data-dev="phone"] #wsLibTop,html[data-dev="phone"] #wsPrint,html[data-dev="phone"] #wsFileBtn{display:none!important}
 html[data-dev="phone"] #wsFileMenu[hidden]{display:block!important}
+/* phone: «الملف» و«حفظ» و«⋯» كل واحدة تفتح قسمها فقط */
+html[data-dev="phone"] #wsMyLib,html[data-dev="phone"] #wsSaveBtn,html[data-dev="phone"] #wsImport{display:none!important}
+html[data-dev="phone"] #wsMore[data-mode="file"]>:not([data-sec="file"]),html[data-dev="phone"] #wsMore[data-mode="save"]>:not([data-sec="save"]){display:none!important}
+html[data-dev="phone"] #wsMore[data-mode="more"]>[data-sec]{display:none!important}
+html[data-dev="phone"] #wsSaveMenu[hidden]{display:flex!important;flex-direction:column;gap:6px;position:static;box-shadow:none;border:0;padding:0}
+html[data-dev="phone"] #wsSaveMenu .btn{width:100%;text-align:start}
+html[data-dev="phone"] #wsSaveMenu #wsPng{order:9}
 html[data-dev="phone"] #wsFileMenu #wsImpMenu[hidden]{display:grid!important}
 html[data-dev="phone"] #ws .ws-top #wsUndo,html[data-dev="phone"] #ws .ws-top #wsRedo{padding-inline:8px;min-width:0}
 html[data-dev="phone"] #ws .ws-top #wsListBtn{display:none}
@@ -9180,7 +9187,7 @@ async function wsSaveImg(copy){
   const pdf=$('wsPdf'); pdf.parentNode.insertBefore(wrap,pdf); const menu=$('wsSaveMenu');
   const sa=$('wsSaveAs'); sa.textContent='💾 '+L('حفظ في أوراقي (باسم)'); menu.appendChild(sa);
   const mk=(t,fn)=>{ const b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent=t; b.addEventListener('click',fn); menu.appendChild(b); };
-  mk('📄 '+L('حفظ PDF'),()=>$('wsPdf').click()); mk('📝 '+L('حفظ Word'),()=>$('wsDocx').click()); mk('🖼 '+L('حفظ كصورة PNG'),()=>wsSaveImg(false)); mk('📋 '+L('نسخ كصورة للصق'),()=>wsSaveImg(true));
+  mk('📄 '+L('حفظ PDF'),()=>$('wsPdf').click()); mk('📝 '+L('حفظ Word'),()=>$('wsDocx').click()); mk('🖼 '+L('كل الصفحات في صورة واحدة'),()=>wsSaveImg(false)); mk('📋 '+L('نسخ كصورة للصق'),()=>wsSaveImg(true));
   $('wsPdf').hidden=true; $('wsDocx').hidden=true;
   $('wsSaveBtn').addEventListener('click',e=>{ e.stopPropagation(); menu.hidden=!menu.hidden; });
   menu.addEventListener('click',e=>{ if(e.target.closest('button')) menu.hidden=true; });
@@ -9292,7 +9299,7 @@ document.addEventListener('click',e=>{ if(wsIp&&e.target.closest('#wsFmtBar butt
   menu.addEventListener('click',e=>{ if(e.target.closest('button.btn')&&e.target.id!=='wsLibDel') setTimeout(()=>setO(false),0); });
   lib.addEventListener('change',()=>setTimeout(()=>setO(false),0));
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!menu.hidden) setO(false); }); })();
-[['📁 الملف','📁 File'],['استيراد','Import'],['استيراد ملف جاهز للتعديل','Import a ready file to edit'],['إعادة الهامش','Reset margins'],['يعيد الجدول إلى عرضه ومكانه الافتراضيين','Restores the default width and position']].forEach(([a,b])=>{ if(!EN[a]) EN[a]=b; });
+[['📁 الملف','📁 File'],['استيراد','Import'],['استيراد ملف جاهز للتعديل','Import a ready file to edit'],['إعادة الهامش','Reset margins'],['كل الصفحات في صورة واحدة','All pages in one image'],['كل صفحة بصورة مستقلة','Each page as a separate image'],['يعيد الجدول إلى عرضه ومكانه الافتراضيين','Restores the default width and position']].forEach(([a,b])=>{ if(!EN[a]) EN[a]=b; });
 
 // digits of the equations: switch between Arabic ١٢٣ and English 123 for one item, or the whole sheet, without rewriting them
 function wsEqDig(eq,to){ if(!eq||!eq.j) return eq; let o; try{ o=JSON.parse(eq.j); }catch(e){ return eq; }
@@ -9787,15 +9794,16 @@ window.addEventListener('orientationchange',()=>setTimeout(()=>{ if((load(DEV_KE
     $('wsClose').textContent='🏠 '+L('المحرر'); $('wsClose').setAttribute('aria-label',L('رجوع إلى المحرر')); $('wsClose').classList.add('primary');
     const quick=(id,txt,tgt)=>{ const q=document.createElement('button'); q.type='button'; q.className='btn'; q.id=id; q.textContent=txt; q.addEventListener('click',()=>{ more.hidden=false; const t=$(tgt); if(t) setTimeout(()=>t.click(),30); }); top.insertBefore(q,mb); };
     { const ql=document.createElement('button'); ql.type='button'; ql.className='btn primary'; ql.id='wsQLib'; ql.textContent='📚 '+L('معادلاتي'); ql.addEventListener('click',()=>{ if(window.wsPickLib) window.wsPickLib(); else $('wsMyLib').click(); }); top.insertBefore(ql,mb); }
-    quick('wsQFile','📁 '+L('الملف'),'wsFileBtn'); quick('wsQSave','💾 '+L('حفظ'),'wsSaveBtn');
-    $('wsQFile').addEventListener('click',e=>{ e.stopImmediatePropagation(); more.hidden=false; const m=$('wsFileMenu'); if(m){ m.hidden=false; setTimeout(()=>m.scrollIntoView({block:'start'}),60); } },true);
+    const openMore=mode=>{ if(!more.hidden&&more.dataset.mode===mode){ more.hidden=true; return; } more.dataset.mode=mode; more.hidden=false; more.scrollTop=0; if(mode==='file') $('wsFileMenu').hidden=false; if(mode==='save') $('wsSaveMenu').hidden=false; };
+    more.dataset.mode='more'; $('wsFileBtn').parentNode.dataset.sec='file'; $('wsSaveBtn').parentNode.dataset.sec='save'; $('wsSaveMenu').prepend($('wsSaveAs'));
+    [['wsQFile','📁 '+L('الملف'),'file'],['wsQSave','💾 '+L('حفظ'),'save']].forEach(([id,txt,mode])=>{ const q=document.createElement('button'); q.type='button'; q.className='btn'; q.id=id; q.textContent=txt; q.addEventListener('click',()=>openMore(mode)); top.insertBefore(q,mb); });
     const qp=document.createElement('button'); qp.type='button'; qp.className='btn'; qp.id='wsQPrint'; qp.textContent='🖨 '+L('طباعة'); qp.addEventListener('click',()=>$('wsPrint').click()); top.insertBefore(qp,mb);
-    mb.addEventListener('click',()=>{ more.hidden=!more.hidden; });
-    document.addEventListener('pointerdown',e=>{ if(!more.hidden&&!e.target.closest('#wsMore,#wsMoreBtn,.ui-mdl')) more.hidden=true; },true);
+    mb.addEventListener('click',()=>openMore('more'));
+    document.addEventListener('pointerdown',e=>{ if(!more.hidden&&!e.target.closest('#wsMore,#wsMoreBtn,#wsQFile,#wsQSave,.ui-mdl')) more.hidden=true; },true);
     more.addEventListener('click',e=>{ const b=e.target.closest('button.btn'); if(b&&!b.hasAttribute('aria-haspopup')) setTimeout(()=>{ more.hidden=true; },120); });
     zb.addEventListener('click',()=>{ zi=(zi+1)%ZS.length; const v=ZS[zi]; $('wsPrev').style.setProperty('--wsz',v+'%'); $('wsPrev').classList.toggle('wsz',v>100); zb.textContent='🔍 '+numTxt(v)+'%'; setTimeout(()=>{ try{ wsPhOverlay(); wsIpPlace(); wsPopHighlight(); }catch(e){} },60); });
     const lb=document.createElement('button'); lb.type='button'; lb.className='btn primary'; lb.id='wsPickBtn'; lb.textContent='📚 '+L('محفوظاتي'); lb.addEventListener('click',()=>pick());
-    const pngB=document.createElement('button'); pngB.type='button'; pngB.className='btn'; pngB.id='wsPng'; pngB.textContent='🖼 '+L('صور الصفحات'); pngB.addEventListener('click',()=>exportPng()); more.appendChild(pngB);
+    const pngB=document.createElement('button'); pngB.type='button'; pngB.className='btn'; pngB.id='wsPng'; pngB.textContent='🖼 '+L('كل صفحة بصورة مستقلة'); pngB.addEventListener('click',()=>exportPng()); $('wsSaveMenu').appendChild(pngB);
     { const tabsEl=$('wsTabs'), ar=$('wsAddRow'); more.appendChild(zb);
       top.insertBefore(tabsEl,$('wsQFile')); wsEl.style.setProperty('--wsdock','0px');
       more.appendChild($('wsTpl')); $('wsUndo').textContent='↶'; $('wsRedo').textContent='↷'; $('wsUndo').setAttribute('aria-label',L('تراجع')); $('wsRedo').setAttribute('aria-label',L('إعادة'));
