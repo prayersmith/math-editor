@@ -1866,6 +1866,7 @@ function norm(ch){
 }
 function typeChar(ch){
   if(ch==='\n'||ch==='\r'||ch==='\t') return;
+  if(/^[\u064B-\u0652]$/.test(ch)&&!hasSel()){ const pv=cur.i>0?cur.row.items[cur.i-1]:null; if(pv&&pv.t==='ch'&&(pv.k==='var'||pv.k==='txt')&&/^[\u0621-\u064A\u0671-\u06D3]/.test(pv.v)){ const m=/[\u064B-\u0652]+$/.exec(pv.v), old=m?m[0]:''; pv.v=pv.v.slice(0,pv.v.length-old.length)+tshMix(old,ch); return; } }
   if(state.textMode){ if(hasSel()) deleteSel(); ins(C(ch,'txt')); return; }
   ch=norm(ch);
   const p=cur.row._p, atEnd=cur.i===cur.row.items.length;
@@ -3943,6 +3944,10 @@ const FX_PHYS=[
 
 /* ---------------- palette ---------------- */
 const box=()=>({t:'box'});
+/* Arabic diacritics (tashkeel) and Arabic punctuation: the keys (the functions are below, after the palette) */
+const TSH_RE=/[\u064B-\u0652]/, TSH_LET=/[\u0621-\u064A\u0671-\u06D3\u0640]/;
+const TSH_KEYS=[['فتحة','\u064E'],['ضمة','\u064F'],['كسرة','\u0650'],['سكون','\u0652'],['تنوين فتح','\u064B'],['تنوين ضم','\u064C'],['تنوين كسر','\u064D'],['شدّة','\u0651'],['شدّة وفتحة','\u0651\u064E'],['شدّة وضمة','\u0651\u064F'],['شدّة وكسرة','\u0651\u0650'],['شدّة وتنوين فتح','\u0651\u064B'],['شدّة وتنوين ضم','\u0651\u064C'],['شدّة وتنوين كسر','\u0651\u064D']];
+const TSH_PUNC=[['،','فاصلة'],['؛','فاصلة منقوطة'],['؟','علامة استفهام'],['«','علامة تنصيص فاتحة'],['»','علامة تنصيص مغلقة'],['…','نقاط الحذف'],['ـ','مطّة (تطويل)']];
 const TABS = [
   {id:'tpl', name:'القوالب', items:[
     {tip:'كسر', node:()=>N.frac()},
@@ -4184,6 +4189,7 @@ const TABS = [
     {qt:['gtab',{}],name:'أكمل الجدول'},{qt:['gtab',{heads:'أعداد نسبية، أعداد غير نسبية',num:'n',w:'7',n:'3'}],name:'صنّف في جدول'}]},
   {id:'stat', name:'رسوم إحصائية', cards:true, items:[{dlg:['ftab'],name:'جدول تكراري ذو فئات'},{dlg:['ftab','g'],name:'جدول تكراري مع رسمه'},{dlg:['freq','h'],name:'المدرج التكراري'},{dlg:['freq','p'],name:'المضلع التكراري'},{dlg:['freq','c'],name:'المنحنى التكراري'},{dlg:['freq','ca'],name:'المتجمع الصاعد'},{dlg:['freq','cd'],name:'المتجمع الهابط'},{dlg:['freq','cb'],name:'المتجمع الصاعد والهابط'},{dlg:['bars'],name:'التمثيل بالأعمدة'},{dlg:['bars','2'],name:'الأعمدة المزدوجة'},{dlg:['lines'],name:'التمثيل بالخطوط'},{dlg:['lines','2'],name:'الخطوط المزدوجة'},{dlg:['pie'],name:'القطاعات الدائرية'},{dlg:['box'],name:'الصندوق ذو العارضتين'},{dlg:['box','2'],name:'صندوقان ذوا العارضتين'},{dlg:['stem'],name:'الساق والأوراق'},{dlg:['stem','2'],name:'الساق والأوراق المزدوج'},{dlg:['sdtab','r'],name:'الانحراف المعياري: قيم مفردة'},{dlg:['sdtab','f'],name:'الانحراف المعياري: جدول تكراري'},{dlg:['sdtab','g'],name:'الانحراف المعياري: جدول بفئات'},{dlg:['ctab','a'],name:'جدول المتجمع الصاعد'},{dlg:['ctab','d'],name:'جدول المتجمع الهابط'},{dlg:['corr','d'],name:'معامل الارتباط: بالانحرافات'},{dlg:['corr','r'],name:'معامل الارتباط: بالقيم الخام'},{dlg:['reg'],name:'معادلة خط الانحدار'}]},
   {id:'fig', name:'رسوم وأشكال', cards:true, items:[{dlg:['vtab'],name:'جدول قيم دالة (س وص)'},{dlg:['nline'],name:'خط أعداد'},{dlg:['plane'],name:'مستوى إحداثي (مع التحويلات الهندسية)'},{dlg:['norm'],name:'منحنى التوزيع الطبيعي'},{dlg:['cons','pb'],name:'العمود المنصّف لقطعة مستقيمة'},{dlg:['cons','ab'],name:'تنصيف زاوية'},{dlg:['cons','pp'],name:'عمود من نقطة خارج مستقيم'},{dlg:['cons','tri'],name:'رسم مثلث بمعلومية أضلاعه'},{dlg:['cons','prot'],name:'المنقلة'},{dlg:['graph'],name:'رسم دالة'},{dlg:['arrow'],name:'المخطط السهمي'},{dlg:['arrow','g'],name:'التمثيل البياني للعلاقة'},{dlg:['arrow','ag'],name:'المخطط السهمي مع التمثيل البياني'},{dlg:['trig'],name:'الدوال المثلثية'},{dlg:['intv'],name:'الفترات: تقاطع واتحاد'},{dlg:['ftree'],name:'شجرة العوامل'},{dlg:['ladder'],name:'القسمة المتكررة'},{dlg:['venn'],name:'أشكال فن'},{dlg:['bar'],name:'المخطط الشريطي'},...Object.keys(SHAPES).map(k=>({dlg:['shape',k],name:SHAPES[k].n}))]},
+  {id:'tsh', name:'التشكيل والترقيم', items:[...TSH_KEYS.map(([tip,m])=>({tsh:m,tip})), 'sep', ...TSH_PUNC.map(([c,tip])=>({ch:c,tip}))]},
 ];
 let tab='tpl';
 const ENN=()=>state.dir==='ltr';                         // English notation
@@ -4196,10 +4202,10 @@ function iconSVG(nodeFn,base,items,scale){
 }
 let palOpen=!!load('arabic-eq-palpin'), palPin=!!load('arabic-eq-palpin');
 function palShow(open){ palOpen=open; $('palPanel').classList.toggle('folded',!open); renderTabs(); }
-let simpleMode=load('arabic-eq-simple')==='1'; const SIMPLE_TABS=['tpl','sym','let','fn','geo','qtpl','fig'];
+let simpleMode=load('arabic-eq-simple')==='1'; const SIMPLE_TABS=['tpl','sym','let','fn','geo','qtpl','fig','tsh'];
 function renderTabs(){
   if(simpleMode&&!SIMPLE_TABS.includes(tab)) tab='tpl';
-  $('tabs').innerHTML=TABS.filter(t=>!simpleMode||SIMPLE_TABS.includes(t.id)).map(t=>`<button type="button" role="tab" id="tab-${t.id}" aria-selected="${palOpen&&t.id===tab}" aria-expanded="${palOpen&&t.id===tab}" data-t="${t.id}">${t.name}</button>`).join('')+
+  $('tabs').innerHTML=TABS.filter(t=>(!simpleMode||SIMPLE_TABS.includes(t.id))&&!(t.id==='tsh'&&uiLang==='en')).map(t=>`<button type="button" role="tab" id="tab-${t.id}" aria-selected="${palOpen&&t.id===tab}" aria-expanded="${palOpen&&t.id===tab}" data-t="${t.id}">${t.name}</button>`).join('')+
     `<span class="spacer"></span><button type="button" class="tab-pin" id="tabSimple" aria-pressed="${simpleMode}" title="${L('الوضع المبسّط: يُبقي الأدوات الأساسية فقط، وتجد البقية بالبحث (Ctrl+K) أو بإيقافه')}">${simpleMode?'☰ '+L('الوضع الكامل'):'☰ '+L('وضع مبسّط')}</button><button type="button" class="tab-pin" id="tabPin" aria-pressed="${palPin}" title="${palPin?L('اللوحة مثبتة مفتوحة. اضغط لتظهر عند النقر على التبويب فقط'):L('ثبّت لوحة الرموز مفتوحة دائمًا')}">${palPin?'📌 '+L('مثبتة'):'📌'}</button>${palOpen&&!palPin?`<button type="button" class="tab-pin" id="tabFold" title="${L('أخفِ اللوحة')}">▴</button>`:''}`;
   $('palPanel').classList.toggle('folded',!palOpen);
 }
@@ -4221,6 +4227,7 @@ function renderPal(){
     if(it.fn) return `<button type="button" class="key wide" data-i="${i}" title="${it.tip||it.fn}">${iconSVG(()=>N.fn(it.fn))}</button>`;
     if(it.sg) return `<button type="button" class="key" data-i="${i}" title="${esc(it.tip||'')}">${iconSVG(()=>Object.assign(C('ـ','var'),{sg:it.sg}))}</button>`;
     if(it.k==='var'&&/^[\u0621-\u064A]/.test(it.ch)&&state.dir==='rtl') return `<button type="button" class="key" data-i="${i}" title="${esc(it.tip||it.ch)}">${iconSVG(()=>it.mg?Object.assign(C(it.ch,'var'),{mg:1}):C(it.ch,'var'))}</button>`;
+    if(it.tsh) return `<button type="button" class="key" data-i="${i}" title="${esc(it.tip)}" aria-label="${esc(it.tip)}"><bdi dir="rtl" style="font-size:1.5em;line-height:1">\u0640${it.tsh}</bdi></button>`;
     const shown=disp(it.ch,kindOf(it.ch));
     return `<button type="button" class="key" data-i="${i}" title="${esc(it.tip||shown)}"><bdi dir="ltr" style="unicode-bidi:isolate">${esc(shown)}</bdi></button>`; // ltr: the browser must not mirror < > ≤ ≥ in the key face
   }).join('')+(T.cards?'':myKeysHTML(T.id));
@@ -4297,6 +4304,7 @@ $('pal').addEventListener('click',e=>{
   if(it.qt){ const nd=qtNode(it); act(()=>{ if(hasSel()) deleteSel(); ins(nd); }); focusEd(); setStatus(L('أُدرج القالب. انقر عليه مرتين لتكتب الأسئلة أو تغيّر عدد الصفوف، ثم انسخه إلى Word ليصير جدولًا تكتب فيه.')); return; }
   if(it.mdim){ askMatrix(); return; }
   if(it.dlg){ const tid=it.dlg[0]==='shape'?'sh-'+it.dlg[1]:it.dlg[0]==='freq'||it.dlg[0]==='bars'||it.dlg[0]==='lines'||it.dlg[0]==='pie'||it.dlg[0]==='box'||it.dlg[0]==='stem'||it.dlg[0]==='sdtab'||it.dlg[0]==='ctab'||it.dlg[0]==='corr'||it.dlg[0]==='reg'||it.dlg[0]==='ftab'?'st-'+it.dlg.join('-'):it.dlg[0]; const t=typeof toolById==='function'&&toolById(tid); if(t){ const r=recentIds().filter(x=>x!==tid); r.unshift(tid); store(RECENT_KEY,JSON.stringify(r.slice(0,8))); } openFigDialog(it.dlg[0],null,it.dlg[1]); return; }
+  if(it.tsh){ tshEd(it.tsh); focusEd(); return; }
   act(()=>{
     if(it.node) placeNode(it.node());
     else if(it.logb){ if(hasSel()) deleteSel(); const f=N.fn(it.logb), b=N.sub(); cur.row.items.splice(cur.i,0,f,b); link(); cur={row:b.c[0],i:0}; }
@@ -4305,6 +4313,47 @@ $('pal').addEventListener('click',e=>{
   });
   focusEd();
 });
+
+/* ---------------- diacritics: applied to the letter before the caret ---------------- */
+function tshMix(old,add){   // the marks a letter has + the key pressed → the marks it gets (shadda first, then the vowel; the same key again removes it)
+  let sh=old.includes('\u0651'), vo=old.replace('\u0651',''); const as=add.includes('\u0651'), av=add.replace('\u0651','');
+  if(old===add) return '';
+  if(as&&!av) sh=!sh; else if(!as) vo=(av===vo)?'':av; else { sh=true; vo=av; }
+  return (sh?'\u0651':'')+vo; }
+function tshAt(T,p){   // the letter before p: its marks are T[j..p2), the letter itself T[j-1]
+  while(p<T.length&&TSH_RE.test(T[p])) p++;
+  let j=p; while(j>0&&TSH_RE.test(T[j-1])) j--;
+  if(j<1||!TSH_LET.test(T[j-1])) return null; return {j,p}; }
+function tshEd(add){   // in the equation editor: the marks live inside the letter's own item, so the letter keeps one shape
+  const pv=cur.i>0?cur.row.items[cur.i-1]:null;
+  if(!(pv&&pv.t==='ch'&&(pv.k==='var'||pv.k==='txt')&&/^[\u0621-\u064A\u0671-\u06D3]/.test(pv.v))){ setStatus(L('ضع المؤشر بعد الحرف الذي تريد تشكيله.')); return false; }
+  const m=/[\u064B-\u0652]+$/.exec(pv.v), old=m?m[0]:'', nm=tshMix(old,add); if(nm===old) return true;
+  act(()=>{ pv.v=pv.v.slice(0,pv.v.length-old.length)+nm; }); return true; }
+function tshCtx(el){   // text, selection and a way to replace a range: for a plain field and for the formatted statement field
+  if(el.classList&&el.classList.contains('rtx')){
+    const sl=window.getSelection(); if(!sl.rangeCount||!el.contains(sl.getRangeAt(0).endContainer)) return null;
+    const rg=sl.getRangeAt(0), w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT), nodes=[]; let T='',n; while((n=w.nextNode())){ nodes.push([n,T.length]); T+=n.nodeValue; }
+    const off=(c,o)=>{ const r=document.createRange(); r.selectNodeContents(el); r.setEnd(c,o); return r.toString().length; };
+    const pos=i=>{ for(let k=nodes.length-1;k>=0;k--){ const nd=nodes[k][0], st=nodes[k][1]; if(i-1>=st&&i-1<st+nd.nodeValue.length) return [nd,i-st]; } return nodes.length?[nodes[0][0],0]:[el,0]; };
+    return {T,s:off(rg.startContainer,rg.startOffset),e:off(rg.endContainer,rg.endOffset),put:(a,b,txt)=>{ const r=document.createRange(), p1=pos(a), p2=pos(b); r.setStart(p1[0],p1[1]); r.setEnd(p2[0],p2[1]); sl.removeAllRanges(); sl.addRange(r); if(txt) document.execCommand('insertText',false,txt); else if(a<b) document.execCommand('delete'); }}; }
+  return {T:el.value,s:el.selectionStart,e:el.selectionEnd,put:(a,b,txt)=>{ el.focus(); el.setSelectionRange(a,b); let ok=false; try{ ok=txt?document.execCommand('insertText',false,txt):(a<b?document.execCommand('delete'):true); }catch(x){} if(!ok){ el.setRangeText(txt,a,b,'end'); el.dispatchEvent(new Event('input',{bubbles:true})); } }}; }
+function tshTarget(){
+  const a=document.activeElement;
+  if(a&&a.id!=='kbd'&&((a.classList&&a.classList.contains('rtx'))||a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&/^(text|search)?$/.test(a.type||'')))) return a;
+  const l=typeof wsLastFld!=='undefined'?wsLastFld:null;
+  if(l&&l.isConnected){ const d=l.__rtx||l; try{ d.focus(); if(d.__rg){ const s=window.getSelection(); s.removeAllRanges(); s.addRange(d.__rg); } }catch(e){} return d; }
+  return null; }
+function tshText(add){ const el=tshTarget(), c=el&&tshCtx(el), r=c&&tshAt(c.T,c.e);
+  if(!r){ wsStatus(L('اضغط داخل النص بعد الحرف الذي تريد تشكيله، ثم اختر العلامة.')); return; }
+  const old=c.T.slice(r.j,r.p), nm=tshMix(old,add); if(nm!==old) c.put(r.j-1,r.p,c.T[r.j-1]+nm); }   // the whole letter with its marks is replaced: a browser cannot select the marks alone
+function tshPunc(ch){ const el=tshTarget(), c=el&&tshCtx(el); if(!c){ wsStatus(L('اضغط داخل النص أولًا.')); return; } c.put(c.s,c.e,ch); }
+function tshClear(){ const el=tshTarget(), c=el&&tshCtx(el); if(!c){ wsStatus(L('حدّد النص أولًا.')); return; }
+  let a=c.s, b=c.e; if(a===b){ while(a>0&&!/\s/.test(c.T[a-1])) a--; while(b<c.T.length&&!/\s/.test(c.T[b])) b++; }
+  for(let i=b-1;i>=a;){ if(!TSH_RE.test(c.T[i])){ i--; continue; } let j=i; while(j>0&&TSH_RE.test(c.T[j-1])) j--; if(j>0) c.put(j-1,i+1,c.T[j-1]); i=j-1; } }
+function tshNav(dir){ const el=tshTarget(), c=el&&tshCtx(el); if(!c) return; const T=c.T; let k;
+  if(dir>0){ k=c.e; while(k<T.length&&TSH_RE.test(T[k])) k++; while(k<T.length&&!TSH_LET.test(T[k])) k++; if(k>=T.length) return; k++; }
+  else { const r=tshAt(T,c.e); k=(r?r.j-1:c.e)-1; while(k>=0&&!TSH_LET.test(T[k])) k--; if(k<0) return; k++; }
+  while(k<T.length&&TSH_RE.test(T[k])) k++; c.put(k,k,''); }
 
 /* ---------------- figure dialog ---------------- */
 const SIZE_OPTS=[['s','صغير'],['m','متوسط'],['l','كبير']];
@@ -5274,11 +5323,11 @@ let lxSkipped=0, lxAr=false, lxLat=false;
 const LX2W=new Set(['في','من','عن','أو','لا','ما','إن','أن','لو','كل','قد','لن','لم','إذ','بل','ثم']), LXLAT={'س':'x','ص':'y','ع':'z','أ':'a','ب':'b','ج':'c','د':'d','ن':'n','م':'m','ل':'l','ك':'k'};
 function lxRow(r){
   const out=[]; let ar=null; const runLen=new Map();
-  if(lxLat){ const it=(r&&r.items)||[], isA=n=>n&&n.t==='ch'&&n.k!=='txt'&&/^[\u0621-\u064A\u0640\u0671-\u06D3]+$/.test(n.v); for(let i=0;i<it.length;){ if(!isA(it[i])){ i++; continue; } let j=i; while(j<it.length&&isA(it[j])) j++; const wd=it.slice(i,j).map(n=>n.v.replace(/\u0640/g,'')).join(''), rl=(j-i<=2&&LX2W.has(wd))?99:j-i; for(let k=i;k<j;k++) runLen.set(it[k],rl); i=j; } }
+  if(lxLat){ const it=(r&&r.items)||[], isA=n=>n&&n.t==='ch'&&n.k!=='txt'&&/^[\u0621-\u064A\u0640\u0671-\u06D3\u064B-\u0652]+$/.test(n.v); for(let i=0;i<it.length;){ if(!isA(it[i])){ i++; continue; } let j=i; while(j<it.length&&isA(it[j])) j++; const wd=it.slice(i,j).map(n=>n.v.replace(/\u0640/g,'')).join(''), rl=(j-i<=2&&LX2W.has(wd))?99:j-i; for(let k=i;k<j;k++) runLen.set(it[k],rl); i=j; } }
   const flush=()=>{ if(ar!==null){ out.push('\\text{'+ar+'}'); ar=null; } };
   for(const n of ((r&&r.items)||[])){
     if(lxLat && runLen.get(n)<=2 && LXLAT[n.v.replace(/\u0640/g,'')]){ flush(); out.push(LXLAT[n.v.replace(/\u0640/g,'')]); continue; }
-    if(n.t==='ch' && n.k!=='sg' && !n.sg && (/^[\u0621-\u064A\u0640\u0671-\u06D3]+$/.test(n.v) || (lxAr && /^[٠-٩۰-۹٫]$/.test(n.v)))){ ar=(ar||'')+n.v; continue; }
+    if(n.t==='ch' && n.k!=='sg' && !n.sg && (/^[\u0621-\u064A\u0640\u0671-\u06D3\u064B-\u0652]+$/.test(n.v) || (lxAr && /^[٠-٩۰-۹٫]$/.test(n.v)))){ ar=(ar||'')+n.v; continue; }
     if(n.t==='ch' && n.k==='sp' && ar!==null){ ar+=' '; continue; }
     flush();
     const x=lxNode(n,out);
@@ -5298,7 +5347,7 @@ function lxNode(n,out){
       if(n.k==='num'||/^[٠-٩۰-۹٫]$/.test(v)){ const i=AR_DIG.indexOf(v), j='۰۱۲۳۴۵۶۷۸۹'.indexOf(v); return v==='٫'?'.':i>=0?String(i):j>=0?String(j):v; }
       if(LX_SYM[v]!==undefined) return LX_SYM[v];
       if(LX_GR[v]) return '\\'+LX_GR[v]+' ';
-      if(/^[\u0621-\u064A\u0640\u0671-\u06D3]+$/.test(v)) return '\\text{'+v+'}';
+      if(/^[\u0621-\u064A\u0640\u0671-\u06D3\u064B-\u0652]+$/.test(v)) return '\\text{'+v+'}';
       return v;
     }
     case 'fn': if(lxLat&&n.v==='نق') return 'r'; return LX_FN[n.v]||('\\operatorname{'+(/[\u0621-\u064A]/.test(n.v)?'':'')+n.v+'}');
@@ -9170,6 +9219,19 @@ wsFmtBar.innerHTML=`<span class="fm-t" id="wsFmtT"></span>
  <select id="wsFmtSh" class="fm-box" aria-label="${L('التظليل')}">${WS_SHADES.map(o=>`<option value="${o[0]}">${L(o[1])}</option>`).join('')}</select>
  <select id="wsFmtBc" class="fm-box" aria-label="${L('لون الإطار')}">${COL_OPTS.map(o=>`<option value="${o[0]}">${L('إطار')+' '+L(o[1])}</option>`).join('')}</select>`;
 $('wsAddRow').appendChild(wsFmtBar);
+if(uiLang!=='en'){ // diacritics + Arabic punctuation for the text being written (statement fields, titles, the inline page editor)
+  const tb=document.createElement('button'); tb.type='button'; tb.className='btn sm'; tb.id='wsTashBtn'; tb.setAttribute('aria-pressed','false'); tb.textContent='تشكيل'; tb.title='شريط التشكيل وعلامات الترقيم: ضع المؤشر بعد الحرف ثم اختر العلامة'; wsFmtBar.appendChild(tb);
+  const bar=document.createElement('div'); bar.id='wsTashBar'; bar.className='ws-fmtbar'; bar.hidden=true;
+  bar.innerHTML=TSH_KEYS.map(([t,m])=>`<button type="button" class="btn sm tsh" data-tsh="${m}" title="${t}" aria-label="${t}">\u0640${m}</button>`).join('')+'<span class="sep" aria-hidden="true"></span>'+
+    '<button type="button" class="btn sm" data-tnav="-1" title="الحرف السابق" aria-label="الحرف السابق">▶</button><button type="button" class="btn sm" data-tnav="1" title="الحرف التالي" aria-label="الحرف التالي">◀</button><button type="button" class="btn sm" data-tclr="1" title="أزل التشكيل من المحدد (أو من الكلمة التي فيها المؤشر)">✕ إزالة التشكيل</button><span class="sep" aria-hidden="true"></span>'+
+    TSH_PUNC.map(([c,t])=>`<button type="button" class="btn sm tsh" data-tp="${c}" title="${t}" aria-label="${t}">${c}</button>`).join('');
+  $('wsAddRow').appendChild(bar);
+  bar.addEventListener('pointerdown',e=>{ if(e.target.closest('button')) e.preventDefault(); });
+  bar.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.tsh) tshText(b.dataset.tsh); else if(b.dataset.tp) tshPunc(b.dataset.tp); else if(b.dataset.tnav) tshNav(+b.dataset.tnav); else if(b.dataset.tclr) tshClear(); });
+  tb.addEventListener('pointerdown',e=>e.preventDefault());
+  tb.addEventListener('click',()=>{ bar.hidden=!bar.hidden; tb.setAttribute('aria-pressed',String(!bar.hidden)); });
+  const css=document.createElement('style'); css.textContent='#wsTashBar[hidden],#wsFmtBar[hidden]~#wsTashBar{display:none!important}#wsTashBar .tsh{font-size:20px;line-height:1.3;min-width:38px}html[data-dev="phone"] #wsTashBar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}html[data-dev="phone"] #wsTashBar>*{flex:0 0 auto}html[data-dev="phone"] #wsFmtBar #wsTashBtn{order:5}'; document.head.appendChild(css);
+}
 function wsFmtItem(){ const t=wsFmtTgt; if(t&&t.i!=null&&ws.items[t.i]) return t.i; if(t&&t.f) return null; return (wsPopI!=null&&ws.items[wsPopI])?wsPopI:null; }
 function wsFmtScopeOf(it){ if(it&&it.eq&&!wsPlain(it.text||'').trim()&&!(it.type==='mcq'||it.type==='mcqset')) return 'it';   // an equation with no words: the colour/size apply to the whole item
   return (wsFmtScope==='ch'&&!(it.type==='mcq'||it.type==='mcqset'))?'':wsFmtScope; }
