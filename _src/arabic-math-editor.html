@@ -558,6 +558,10 @@ html[data-dev="phone"] #ws .ws-top #wsTabs{display:contents}
 html[data-dev="phone"] #ws .ws-top #wsTabs .btn{flex:0 0 auto;white-space:nowrap}
 html[data-dev="phone"] #ws .ws-top #wsTabs .btn{padding-inline:8px}
 html[data-dev="phone"] #ws .ws-top #wsClose,html[data-dev="phone"] #ws .ws-top #wsQLib{padding-inline:11px}
+/* phone: the «⋯» sheet no longer repeats what the top bar already has (معادلاتي، طباعة)، and the file section is always open */
+html[data-dev="phone"] #wsLibTop,html[data-dev="phone"] #wsPrint,html[data-dev="phone"] #wsFileBtn{display:none!important}
+html[data-dev="phone"] #wsFileMenu[hidden]{display:block!important}
+html[data-dev="phone"] #wsFileMenu #wsImpMenu[hidden]{display:grid!important}
 html[data-dev="phone"] #ws .ws-top #wsUndo,html[data-dev="phone"] #ws .ws-top #wsRedo{padding-inline:8px;min-width:0}
 html[data-dev="phone"] #ws .ws-top #wsListBtn{display:none}
 #wsViewBar{display:flex;gap:6px;align-items:center}
@@ -9121,15 +9125,20 @@ $('wsModel').addEventListener('change',async()=>{ const sel=$('wsModel'), to=sel
 // ---- table format range: every table setting in one place on the bar ----
 const wsFmtTbl=document.createElement('div'); wsFmtTbl.className='fm-tbl'; wsFmtTbl.id='wsFmtTbl'; wsFmtTbl.hidden=true;
 const WS_TBLF=[['tw','عرض الجدول',[[100,'بعرض السطر'],[85,'٨٥٪'],[70,'٧٠٪'],[55,'٥٥٪']]],['tal','مكان الجدول',[['','بداية السطر'],['c','وسط السطر'],['e','نهاية السطر']]],['ca','محاذاة النص في الخانات',[['','بداية الخانة'],['c','وسط الخانة'],['e','نهاية الخانة']]],['rhm','ارتفاع الصفوف',[['','عادي'],['1.3','مريح'],['1.7','واسع']]],['bd','حدود الجدول',[['','كاملة'],['o','إطار خارجي فقط'],['h','خطوط أفقية فقط'],['n','بلا حدود']]],['bk','سماكة الإطار',[['','عادية'],['1','سميكة']]],['cv','المحاذاة الرأسية للمحتوى',[['','تلقائي'],['t','أعلى الخانة'],['c','وسط الخانة'],['e','أسفل الخانة']]],['pd','هوامش الخانات',[['','عادية'],['3','ضيقة'],['16','واسعة']]],['nv','مكان رقم العبارة',[['','تلقائي'],['t','أعلى الخانة'],['m','وسط الخانة']]],['ly','شكل جدول الاختيار',[['f','عبارة وبدائل'],['','فقاعات الإجابة']]],['hs','تظليل صف العناوين',[['','فاتح'],['d','أغمق'],['n','بدون']]]];
-wsFmtTbl.innerHTML=`<b class="fm-t">${L('الجدول كله:')}</b>`+WS_TBLF.map(([k,t,o])=>`<label class="ws-lines" data-tl="${k}">${L(t)} <select data-tk="${k}">${o.map(x=>`<option value="${x[0]}">${L(x[1])}</option>`).join('')}</select></label>`).join('')+`<button type="button" class="btn sm" data-tblall="1" title="${L('اجعل كل جداول الورقة بنفس مكان هذا الجدول وعرضه')}">${L('طبّق على كل الجداول')}</button><button type="button" class="btn sm" data-eqreset="1" title="${L('اسحب أي معادلة داخل خانتها بالماوس لتضبط مكانها. هذا الزر يعيد معادلات هذا الجدول إلى أماكنها التلقائية')}">${L('إعادة مواضع المعادلات')}</button>`;
+wsFmtTbl.innerHTML=`<b class="fm-t">${L('الجدول كله:')}</b>`+WS_TBLF.map(([k,t,o])=>`<label class="ws-lines" data-tl="${k}">${L(t)} <select data-tk="${k}">${o.map(x=>`<option value="${x[0]}">${L(x[1])}</option>`).join('')}</select></label>`).join('')+`<label class="ws-lines" data-tl="mg"><span class="no-tr">${uiLang==='en'?'Left margin (cm)':'هامش اليمين (سم)'}</span> <input type="number" inputmode="decimal" step="0.1" min="0" max="15" data-mg="s" style="width:64px"></label><label class="ws-lines" data-tl="mg"><span class="no-tr">${uiLang==='en'?'Right margin (cm)':'هامش اليسار (سم)'}</span> <input type="number" inputmode="decimal" step="0.1" min="0" max="15" data-mg="e" style="width:64px"></label><button type="button" class="btn sm" data-mgreset="1" title="${L('يعيد الجدول إلى عرضه ومكانه الافتراضيين')}">${L('إعادة الهامش')}</button><button type="button" class="btn sm" data-tblall="1" title="${L('اجعل كل جداول الورقة بنفس مكان هذا الجدول وعرضه')}">${L('طبّق على كل الجداول')}</button><button type="button" class="btn sm" data-eqreset="1" title="${L('اسحب أي معادلة داخل خانتها بالماوس لتضبط مكانها. هذا الزر يعيد معادلات هذا الجدول إلى أماكنها التلقائية')}">${L('إعادة مواضع المعادلات')}</button>`;
 $('wsAddRow').appendChild(wsFmtTbl);
 wsFmtTbl.addEventListener('change',e=>{ const t=e.target; if(!t.dataset||!t.dataset.tk) return; const i=wsFmtItem(); if(i==null) return; const it=ws.items[i]; if(!it||(it.type!=='tfset'&&it.type!=='mcqset')) return; const k=t.dataset.tk;
   it[k]=t.value; if(k==='tw'||k==='tal'){ delete it.tsi; delete it.tei; } wsRefresh(true); });
+wsFmtTbl.addEventListener('change',e=>{ const t=e.target; if(!t.dataset||!t.dataset.mg) return; const i=wsFmtItem(), it=i!=null?ws.items[i]:null; if(!it||(it.type!=='tfset'&&it.type!=='mcqset')) return;
+  const G=wsTblGeo.get(it)||{s:0,e:0}, cur=k=>{ const v=k==='s'?it.tsi:it.tei; return (v!=null&&v!=='')?Math.max(0,+v||0):Math.round((k==='s'?G.s:G.e)/37.795*10)/10; };
+  const v=Math.max(0,Math.min(15,parseFloat(t.value)||0)), o={s:cur('s'),e:cur('e')}; o[t.dataset.mg]=v; it.tsi=String(o.s); it.tei=String(o.e); wsRefresh(true); });
+wsFmtTbl.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.mg){ e.preventDefault(); e.target.blur(); } });
+wsFmtTbl.addEventListener('click',e=>{ const b=e.target.closest('[data-mgreset]'); if(!b) return; const i=wsFmtItem(), it=i!=null?ws.items[i]:null; if(!it) return; delete it.tsi; delete it.tei; wsRefresh(true); setTimeout(()=>{ try{ wsFmtSync(); }catch(er){} },60); });
 wsFmtTbl.addEventListener('click',e=>{ const b=e.target.closest('[data-tblall]'); if(!b) return; const i=wsFmtItem(), src=i!=null&&ws.items[i]; if(!src) return; let n=0;
   ws.items.forEach(o=>{ if(o===src||(o.type!=='tfset'&&o.type!=='mcqset')) return; ['tsi','tei','tw','tal','ca','cv','pd','nv','rhm','bd','bk','hs'].forEach(k=>{ if(src[k]==null) delete o[k]; else o[k]=src[k]; }); n++; });
   wsRefresh(true); wsStatus(n?L('صارت كل الجداول بنفس المكان والعرض.'):L('لا توجد جداول أخرى في الورقة.'),!!n); });
-(function(){ const sy=wsFmtSync; wsFmtSync=function(){ sy(); const i=wsFmtItem(), it=i!=null?ws.items[i]:null, tb=!!it&&(it.type==='tfset'||it.type==='mcqset'); wsFmtTbl.querySelectorAll('select,button').forEach(x=>{ x.disabled=!tb; }); $('wsRbTblBtn').classList.toggle('dim',!tb); wsFmtTbl.querySelector('.fm-t').textContent=tb?L('الجدول كله:'):L('انقر داخل جدول (صح وخطأ أو أسئلة موضوعية) لتنسّقه');
-  if(tb){ WS_TBLF.forEach(([k])=>{ const sel=wsFmtTbl.querySelector('[data-tk="'+k+'"]'); if(sel) sel.value=k==='tw'?String(+it.tw||100):String(it[k]||''); }); wsFmtTbl.querySelector('[data-tl="hs"]').hidden=it.type==='mcqset'; wsFmtTbl.querySelector('[data-tl="ly"]').hidden=it.type!=='mcqset'; } try{ wsTopSet(); }catch(e){} }; })();
+(function(){ const sy=wsFmtSync; wsFmtSync=function(){ sy(); const i=wsFmtItem(), it=i!=null?ws.items[i]:null, tb=!!it&&(it.type==='tfset'||it.type==='mcqset'); wsFmtTbl.querySelectorAll('select,button,input').forEach(x=>{ x.disabled=!tb; }); $('wsRbTblBtn').classList.toggle('dim',!tb); wsFmtTbl.querySelector('.fm-t').textContent=tb?L('الجدول كله:'):L('انقر داخل جدول (صح وخطأ أو أسئلة موضوعية) لتنسّقه');
+  if(tb){ WS_TBLF.forEach(([k])=>{ const sel=wsFmtTbl.querySelector('[data-tk="'+k+'"]'); if(sel) sel.value=k==='tw'?String(+it.tw||100):String(it[k]||''); }); { const G=wsTblGeo.get(it)||{s:0,e:0}, ru=it.tsi!=null&&it.tsi!=='', f=(k,px)=>{ const el=wsFmtTbl.querySelector('[data-mg="'+k+'"]'); if(el&&document.activeElement!==el) el.value=String(ru?Math.max(0,+(k==='s'?it.tsi:it.tei)||0):Math.round(px/37.795*10)/10); }; f('s',G.s); f('e',G.e); } wsFmtTbl.querySelector('[data-tl="hs"]').hidden=it.type==='mcqset'; wsFmtTbl.querySelector('[data-tl="ly"]').hidden=it.type!=='mcqset'; } try{ wsTopSet(); }catch(e){} }; })();
 
 // ---- the list of items hides, so the page you type on takes the screen; click again to bring it back ----
 (function(){ let on=false; try{ on=localStorage.getItem('arabic-ws-list')==='1'; }catch(e){}
@@ -9283,7 +9292,7 @@ document.addEventListener('click',e=>{ if(wsIp&&e.target.closest('#wsFmtBar butt
   menu.addEventListener('click',e=>{ if(e.target.closest('button.btn')&&e.target.id!=='wsLibDel') setTimeout(()=>setO(false),0); });
   lib.addEventListener('change',()=>setTimeout(()=>setO(false),0));
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!menu.hidden) setO(false); }); })();
-[['📁 الملف','📁 File'],['استيراد','Import'],['استيراد ملف جاهز للتعديل','Import a ready file to edit']].forEach(([a,b])=>{ if(!EN[a]) EN[a]=b; });
+[['📁 الملف','📁 File'],['استيراد','Import'],['استيراد ملف جاهز للتعديل','Import a ready file to edit'],['إعادة الهامش','Reset margins'],['يعيد الجدول إلى عرضه ومكانه الافتراضيين','Restores the default width and position']].forEach(([a,b])=>{ if(!EN[a]) EN[a]=b; });
 
 // digits of the equations: switch between Arabic ١٢٣ and English 123 for one item, or the whole sheet, without rewriting them
 function wsEqDig(eq,to){ if(!eq||!eq.j) return eq; let o; try{ o=JSON.parse(eq.j); }catch(e){ return eq; }
@@ -9779,6 +9788,7 @@ window.addEventListener('orientationchange',()=>setTimeout(()=>{ if((load(DEV_KE
     const quick=(id,txt,tgt)=>{ const q=document.createElement('button'); q.type='button'; q.className='btn'; q.id=id; q.textContent=txt; q.addEventListener('click',()=>{ more.hidden=false; const t=$(tgt); if(t) setTimeout(()=>t.click(),30); }); top.insertBefore(q,mb); };
     { const ql=document.createElement('button'); ql.type='button'; ql.className='btn primary'; ql.id='wsQLib'; ql.textContent='📚 '+L('معادلاتي'); ql.addEventListener('click',()=>{ if(window.wsPickLib) window.wsPickLib(); else $('wsMyLib').click(); }); top.insertBefore(ql,mb); }
     quick('wsQFile','📁 '+L('الملف'),'wsFileBtn'); quick('wsQSave','💾 '+L('حفظ'),'wsSaveBtn');
+    $('wsQFile').addEventListener('click',e=>{ e.stopImmediatePropagation(); more.hidden=false; const m=$('wsFileMenu'); if(m){ m.hidden=false; setTimeout(()=>m.scrollIntoView({block:'start'}),60); } },true);
     const qp=document.createElement('button'); qp.type='button'; qp.className='btn'; qp.id='wsQPrint'; qp.textContent='🖨 '+L('طباعة'); qp.addEventListener('click',()=>$('wsPrint').click()); top.insertBefore(qp,mb);
     mb.addEventListener('click',()=>{ more.hidden=!more.hidden; });
     document.addEventListener('pointerdown',e=>{ if(!more.hidden&&!e.target.closest('#wsMore,#wsMoreBtn,.ui-mdl')) more.hidden=true; },true);
