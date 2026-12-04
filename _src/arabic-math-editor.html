@@ -165,18 +165,6 @@ select,input[type=range]{font:inherit;font-size:14px;color:var(--ink);background
 html[data-dev="phone"] .nudge{flex-wrap:nowrap;gap:4px;padding:4px 6px}html[data-dev="phone"] .nudge .ng-t{display:none}html[data-dev="phone"] .nudge button{flex:1;min-width:0;height:38px;padding:0}
 .pal{display:flex;flex-wrap:wrap;gap:6px;padding:10px}
 /* ===== desktop skin: raised / engraved, colour by role (the phone keeps its own look) ===== */
-html[data-dev="phone"] #menuTools{display:none!important}
-html:not([data-dev="phone"]) .wrap{grid-template-columns:max-content minmax(0,1fr)}
-html:not([data-dev="phone"]) .wrap>*{grid-column:1/-1}
-html:not([data-dev="phone"]) .wrap>#menubar{grid-column:1}
-html:not([data-dev="phone"]) .wrap>#menuTools{grid-column:2}
-.menu-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 8px}
-.menu-tools:empty{display:none}
-.menu-tools .edgrp{border:0;background:none;padding:0}
-.menu-tools .zoomgrp input{width:70px}.menu-tools .sep{width:1px;align-self:stretch;background:var(--line);margin:3px 2px}
-html:not([data-dev="phone"]) .viewbar{padding:3px 10px;gap:4px 10px}
-html:not([data-dev="phone"]) .viewbar .seg button{padding:2px 8px}
-html:not([data-dev="phone"]) .viewbar .spacer{display:none}
 html:not([data-dev="phone"]) .panel{box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 2px 7px rgba(20,30,50,.08)}
 html:not([data-dev="phone"]) .btn{background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 100%,#fff),color-mix(in srgb,var(--panel) 84%,var(--line)));border-color:color-mix(in srgb,var(--line) 70%,#000);box-shadow:0 1px 0 rgba(255,255,255,.85) inset,0 1px 2px rgba(0,0,0,.2);text-shadow:0 1px 0 rgba(255,255,255,.55);transition:filter .1s}
 html:not([data-dev="phone"]) .btn:hover{filter:brightness(1.04);border-color:var(--accent)}
@@ -191,10 +179,9 @@ html:not([data-dev="phone"]) .btn.danger,html:not([data-dev="phone"]) .edgrp .bt
 html:not([data-dev="phone"]) #btnClear{background:linear-gradient(180deg,#fff3e3,#f7d9ae);border-color:#c98a2e;color:#7a4a00}
 html:not([data-dev="phone"]) #btnNewLine,html:not([data-dev="phone"]) #btnPickEl,html:not([data-dev="phone"]) #btnSelAll{background:linear-gradient(180deg,#f2f7ff,#d6e4fa);border-color:#8aa7d6;color:#17407a}
 /* text mode and handwriting: first and loud, side by side */
-html:not([data-dev="phone"]) #btnPen{order:-2;background:linear-gradient(180deg,#9a7ee0,#6a4bb0 55%,#523792);color:#fff;border-color:#43307b;font-weight:700;font-size:15px;padding:6px 14px;text-shadow:0 -1px 0 rgba(0,0,0,.35)}
-html:not([data-dev="phone"]) #btnText{order:-1;background:linear-gradient(180deg,#ffb457,#e8892a 55%,#c26a14);color:#fff;border-color:#a35a10;font-weight:700;font-size:15px;padding:6px 14px;text-shadow:0 -1px 0 rgba(0,0,0,.35)}
+html:not([data-dev="phone"]) #btnPen{background:linear-gradient(180deg,#9a7ee0,#6a4bb0 55%,#523792);color:#fff;border-color:#43307b;font-weight:700;font-size:15px;padding:6px 14px;text-shadow:0 -1px 0 rgba(0,0,0,.35)}
+html:not([data-dev="phone"]) #btnText{background:linear-gradient(180deg,#ffb457,#e8892a 55%,#c26a14);color:#fff;border-color:#a35a10;font-weight:700;font-size:15px;padding:6px 14px;text-shadow:0 -1px 0 rgba(0,0,0,.35)}
 html:not([data-dev="phone"]) #btnText[aria-pressed="true"]{background:linear-gradient(180deg,#c26a14,#e8892a);box-shadow:0 2px 6px rgba(0,0,0,.4) inset,0 0 0 3px rgba(232,137,42,.35)}
-html:not([data-dev="phone"]) #btnMic{order:-1}
 /* groove for the segmented switches, raised when chosen */
 html:not([data-dev="phone"]) .seg{background:color-mix(in srgb,var(--line) 55%,var(--panel));box-shadow:0 1px 3px rgba(0,0,0,.2) inset;border-color:color-mix(in srgb,var(--line) 70%,#000)}
 html:not([data-dev="phone"]) .seg button[aria-pressed="true"]{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent) 60%,color-mix(in srgb,var(--accent) 82%,#000));color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 1px 3px rgba(0,0,0,.35);text-shadow:0 -1px 0 rgba(0,0,0,.3)}
@@ -221,16 +208,14 @@ html:not([data-dev="phone"]) #palPanel .tabs button,html:not([data-dev="phone"])
 html:not([data-dev="phone"]) .mt-row{box-shadow:0 2px 5px rgba(0,0,0,.14) inset}
 html:not([data-dev="phone"]) #btnText,html:not([data-dev="phone"]) #btnPen{margin-inline-end:2px;box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 3px 6px rgba(0,0,0,.3)}
 /* desktop type: Tajawal (bundled, free) is bolder and clearer for the names on the ribbon, the tabs and the menus */
-html:not([data-dev="phone"]) .mb,html:not([data-dev="phone"]) .mt-n,html:not([data-dev="phone"]) #palPanel .tabs button,html:not([data-dev="phone"]) .mt-l,html:not([data-dev="phone"]) .menu-tools .btn,html:not([data-dev="phone"]) #btnText,html:not([data-dev="phone"]) #btnPen{font-family:"Tajawal","IBM Plex Sans Arabic","Segoe UI",sans-serif}
+html:not([data-dev="phone"]) .mb,html:not([data-dev="phone"]) .mt-n,html:not([data-dev="phone"]) #palPanel .tabs button,html:not([data-dev="phone"]) .mt-l,html:not([data-dev="phone"]) #btnText,html:not([data-dev="phone"]) #btnPen{font-family:"Tajawal","IBM Plex Sans Arabic","Segoe UI",sans-serif}
 html:not([data-dev="phone"]) .mb{font-size:16px;font-weight:700;padding:6px 10px;letter-spacing:.2px;text-shadow:0 1px 0 rgba(255,255,255,.7)}
 html:not([data-dev="phone"]) .mb:hover,html:not([data-dev="phone"]) .mb[aria-expanded="true"]{background:linear-gradient(180deg,#fff,var(--accent-soft));box-shadow:0 1px 3px rgba(0,0,0,.25) inset}
-html:not([data-dev="phone"]) .menubar{align-items:center;align-content:center;flex-wrap:nowrap;align-self:start}
-html:not([data-dev="phone"]) .menu-tools{align-self:start}
+html:not([data-dev="phone"]) .menubar{align-items:center;align-content:center}
 html[lang="en"] .mb,html:not([data-dev="phone"]) .menubar .mb{white-space:nowrap}
 html:not([data-dev="phone"]) .menubar{background:linear-gradient(180deg,#fff,color-mix(in srgb,var(--panel) 88%,var(--line)));gap:3px;padding:5px 8px}
-html:not([data-dev="phone"]) .mt-n{font-size:12.5px;font-weight:800;color:#124a3a}
+html:not([data-dev="phone"]) .mt-n{font-size:12.5px;font-weight:800;color:var(--ink)}
 html:not([data-dev="phone"]) #palPanel .tabs button{font-size:14px;font-weight:700}
-html:not([data-dev="phone"]) .menu-tools .btn{font-size:14px;font-weight:700}
 /* the writing sheet looks engraved */
 html:not([data-dev="phone"]) .paper{box-shadow:0 3px 9px rgba(0,0,0,.14) inset,0 1px 0 rgba(255,255,255,.8)}
 .mt-top{display:flex;align-items:stretch;gap:6px;margin:8px 8px 0}
@@ -830,6 +815,55 @@ html[data-dev="phone"].ph-set .phws,html[data-dev="phone"].ph-pal.ph-set .phws{d
 .edgrp .btn.danger{color:#b3261e;border-color:#e3a8a4;background:#fff5f4;font-weight:700}
 #btnNewLine{font-weight:700}
 .dsep{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.dsep b{font-size:14px;line-height:1}.dsep small{font-size:12px;font-weight:700;color:#444;margin-top:3px;line-height:1}
+/* ===== desktop v2: real raised keys on a recessed tray, one working group in the menu row ===== */
+html:not([data-dev="phone"]){--rz:linear-gradient(180deg,color-mix(in srgb,var(--panel) 30%,#fff) 0%,var(--panel) 48%,color-mix(in srgb,var(--panel) 84%,var(--ink)) 100%);--rz-sh:0 1px 0 rgba(255,255,255,.8) inset,0 -1px 0 rgba(0,0,0,.1) inset,0 1px 1px rgba(0,0,0,.3),0 3px 5px rgba(0,0,0,.08);--rz-bd:color-mix(in srgb,var(--line) 70%,#000);--tray:color-mix(in srgb,var(--line) 60%,var(--panel));--tray-sh:0 2px 5px rgba(0,0,0,.2) inset,0 1px 0 rgba(255,255,255,.7)}
+html:not([data-dev="phone"]) .menubar{flex-wrap:wrap;gap:2px;padding:5px 8px;background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 30%,#fff),var(--panel) 55%,color-mix(in srgb,var(--panel) 90%,var(--ink)));box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 2px 6px rgba(0,0,0,.12)}
+html:not([data-dev="phone"]) .mb{border-radius:8px;border:1px solid transparent}
+html:not([data-dev="phone"]) .mb:hover{border-color:var(--rz-bd);background:var(--rz);box-shadow:var(--rz-sh);color:var(--accent)}
+html:not([data-dev="phone"]) .mb[aria-expanded="true"]{background:linear-gradient(180deg,color-mix(in srgb,var(--accent-soft) 70%,var(--line)),var(--accent-soft));border-color:var(--rz-bd);box-shadow:0 2px 5px rgba(0,0,0,.25) inset;color:var(--accent)}
+.mb-prom{display:flex;align-items:center;gap:6px;margin-inline-start:auto;padding-inline-start:12px;border-inline-start:1px solid var(--line);flex-wrap:wrap}
+.mb-prom>*{height:34px;box-sizing:border-box}
+html:not([data-dev="phone"]) .mb-prom .btn,html:not([data-dev="phone"]) .mb-prom .mb{font-family:"Tajawal","IBM Plex Sans Arabic",sans-serif;font-size:15px;font-weight:800;padding:0 14px;display:inline-flex;align-items:center;gap:5px;border-radius:9px}
+html:not([data-dev="phone"]) #mbBoard,html:not([data-dev="phone"]) #mbLib{border:1px solid rgba(0,0,0,.35)}
+html:not([data-dev="phone"]) #mbBoard{background:linear-gradient(180deg,#7fa7f0,#3f6fd1 55%,#2c52a6)}
+html:not([data-dev="phone"]) #mbLib{background:linear-gradient(180deg,#ffd27a,#f0a52e 55%,#c9801a)}
+html:not([data-dev="phone"]) #btnWs{background:linear-gradient(180deg,#5fc5a8,#23a07f 55%,#17785f);border-color:#136650;color:#fff;text-shadow:0 -1px 0 rgba(0,0,0,.35)}
+html:not([data-dev="phone"]) #btnToWs{background:linear-gradient(180deg,#e8faf4,#bfe9db);border-color:#5eae96;color:#0f5a46;text-shadow:none;padding:0 10px}
+html:not([data-dev="phone"]) #btnMic{width:38px;padding:0;justify-content:center;font-size:17px;border-radius:50%}
+/* the 20 groups, the rows and the tabs: separate keys, each one raised */
+html:not([data-dev="phone"]) .mt-bar{gap:4px;padding:5px;overflow:visible;background:var(--tray);box-shadow:var(--tray-sh);border-color:var(--rz-bd)}
+html:not([data-dev="phone"]) .mt-g{height:56px;border:1px solid var(--rz-bd);border-radius:9px;background:var(--rz);box-shadow:var(--rz-sh);transition:transform .08s,box-shadow .08s}
+html:not([data-dev="phone"]) .mt-g:hover{transform:translateY(-1px);border-color:var(--accent);background:var(--rz);box-shadow:var(--rz-sh),0 4px 8px rgba(0,0,0,.14)}
+html:not([data-dev="phone"]) .mt-g:active,html:not([data-dev="phone"]) .mt-g[aria-expanded="true"]{transform:none;background:linear-gradient(180deg,color-mix(in srgb,var(--accent-soft) 60%,var(--line)),var(--accent-soft));box-shadow:0 2px 6px rgba(0,0,0,.3) inset}
+html:not([data-dev="phone"]) .mt-row{gap:4px;padding:4px;overflow-x:auto;background:var(--tray);box-shadow:var(--tray-sh);border-color:var(--rz-bd)}
+html:not([data-dev="phone"]) .mt-row .key{height:34px;border:1px solid var(--rz-bd);border-radius:8px;background:var(--rz);box-shadow:var(--rz-sh)}
+html:not([data-dev="phone"]) .mt-row .key:hover{border-color:var(--accent);box-shadow:var(--rz-sh),0 3px 6px rgba(0,0,0,.14)}
+html:not([data-dev="phone"]) .mt-row .key.slot{background:transparent;border-style:dashed;box-shadow:none}
+html:not([data-dev="phone"]) .mt-row .mt-l{border-radius:8px;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 25%,#fff),var(--accent-soft));border:1px solid var(--rz-bd);box-shadow:var(--rz-sh)}
+html:not([data-dev="phone"]) #palPanel .tabs{gap:4px;padding:5px;overflow:visible;background:var(--tray);box-shadow:var(--tray-sh);border-color:var(--rz-bd)}
+html:not([data-dev="phone"]) #palPanel .tabs button{border:1px solid var(--rz-bd);border-radius:8px;background:var(--rz);box-shadow:var(--rz-sh);font-weight:700;font-size:13.5px}
+html:not([data-dev="phone"]) #palPanel .tabs button:hover{border-color:var(--accent);background:var(--rz)}
+html:not([data-dev="phone"]) #palPanel .tabs button[aria-selected="true"]{background:linear-gradient(180deg,color-mix(in srgb,var(--accent-soft) 60%,var(--line)),var(--accent-soft));box-shadow:0 2px 6px rgba(0,0,0,.28) inset;color:var(--accent)}
+/* format row: compact tool keys */
+html:not([data-dev="phone"]) .fmtbar{align-items:center;gap:5px;background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 30%,#fff),var(--panel))}
+html:not([data-dev="phone"]) .fmtbar .btn,html:not([data-dev="phone"]) .fmtbar select,html:not([data-dev="phone"]) .fmtbar input{height:34px;box-sizing:border-box;border-radius:8px}
+html:not([data-dev="phone"]) .fmbar .btn.ico{width:36px;padding:0;justify-content:center;font-size:17px;font-weight:800;font-family:"Tajawal",sans-serif}
+html:not([data-dev="phone"]) .fmbar #fmGrow,html:not([data-dev="phone"]) .fmbar #fmB,html:not([data-dev="phone"]) .fmbar #fmH{margin-inline-start:6px}
+html:not([data-dev="phone"]) .fmbar #fmB b{font-weight:900}
+html:not([data-dev="phone"]) .fmbar #fmH,html:not([data-dev="phone"]) .fmbar #fmC{width:auto;min-width:54px;padding:0 8px}
+html:not([data-dev="phone"]) .fmbar .btn.ico[aria-pressed="true"]{background:linear-gradient(180deg,#bfe3d6,#dff3ec);border-color:var(--accent);box-shadow:0 2px 6px rgba(0,0,0,.3) inset;color:var(--accent)}
+html:not([data-dev="phone"]) #fmSize,html:not([data-dev="phone"]) #fmFont{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.2) inset}
+html:not([data-dev="phone"]) #fmSize{width:60px}
+html:not([data-dev="phone"]) .mt-pb{font-weight:700;font-family:"Tajawal",sans-serif;padding:0 11px}
+html:not([data-dev="phone"]) #btnCalc{margin-inline-start:4px;background:linear-gradient(180deg,#6b7a90,#46546b 55%,#2f3b50);color:#fff;border-color:#222c3d;font-weight:800;font-family:"Tajawal",sans-serif;padding:0 14px;text-shadow:0 -1px 0 rgba(0,0,0,.45)}
+html:not([data-dev="phone"]) .fmtbar .zoomgrp{padding:0 6px;border:1px solid var(--rz-bd);border-radius:8px;height:34px;background:var(--tray);box-shadow:0 1px 3px rgba(0,0,0,.18) inset}
+html:not([data-dev="phone"]) .fmtbar .zoomgrp input{width:80px}
+.mt-pop{position:fixed;inset-inline-start:auto}
+/* writing window corners */
+.stage .sc{position:absolute;top:8px;z-index:6;display:flex;gap:6px}
+.stage .sc-l{left:10px}.stage .sc-r{right:10px}
+.stage .sc .btn{height:30px;padding:0 12px;font-size:13.5px;font-weight:800;font-family:"Tajawal",sans-serif;border-radius:8px}
+html:not([data-dev="phone"]) .mode{top:46px}
 </style>
 </head>
 <body>
@@ -846,7 +880,6 @@ html[data-dev="phone"].ph-set .phws,html[data-dev="phone"].ph-pal.ph-set .phws{d
   </header>
 
   <nav class="panel menubar" id="menubar" aria-label="القوائم"></nav>
-  <div class="panel menu-tools" id="menuTools" role="toolbar" aria-label="أدوات التحرير"></div>
 
   <div class="panel bar" id="themeBar" aria-label="المظهر"><b>المظهر</b><span id="themeChips"></span></div>
   <div class="panel bar fmtbar" id="settingsBar" role="toolbar" aria-label="إعدادات الكتابة">
@@ -919,7 +952,7 @@ html[data-dev="phone"].ph-set .phws,html[data-dev="phone"].ph-pal.ph-set .phws{d
         </span>
         <span class="sep" aria-hidden="true"></span>
         <button type="button" class="btn sm primary" id="btnWs" title="صفحات A4 بترويسة وأسئلة، تُصدَّر PDF أو Word">ورقة العمل</button>
-        <button type="button" class="btn sm" id="btnToWs" title="يضيف ما في المحرر إلى آخر ورقة العمل">↳ أدرج في ورقة العمل</button>
+        <button type="button" class="btn sm" id="btnToWs" title="يضيف ما في المحرر إلى آخر ورقة العمل">↳ أدرج</button>
 
       </div>
       <div class="stage">
@@ -4536,31 +4569,6 @@ function mtRender(){ const bar=$('mtBar'); if(!bar) return; const en=uiLang==='e
   srcs.forEach(([t])=>(mk[t]||[]).forEach((_,j)=>{ const r=myRow(t,j); if(!r) return; ks.push(1); let svg=''; try{ svg=iconSVG(null,false,r.items); }catch(e){ svg='?'; } h+=`<button type="button" class="key mine${r.items.length>1?' wide':''}" data-ft="${t}" data-fj="${j}" title="${esc(en?'Your key: right-click to remove':'زر أضفته أنت: اضغط بالزر الأيمن لحذفه')}">${svg}</button>`; }));
   const slots=Math.max(0,10-ks.length); for(let q=0;q<slots;q++) h+=`<button type="button" class="key slot" data-fadd="1" aria-label="${esc(en?'Add a key':'أضف زرًا')}"></button>`;
   $('mtFav').innerHTML=h+`<button type="button" class="key addk${hasSel()?' hot':''}" data-fadd="1" title="${esc(en?'Add a key: select something in the equation first, or press with no selection to type a symbol':'أضف زرًا: حدّد شيئًا في المعادلة ثم اضغط هنا، أو اضغط بلا تحديد لتكتب رمزًا')}">＋</button>`; }
-(function(){ if(document.documentElement.getAttribute('data-dev')==='phone') return;   // desktop: the edit buttons live beside the menus, so the sheet row can be thin
-  const mt=$('menuTools'); if(!mt) return;
-  const sepi=()=>{ const x=document.createElement('span'); x.className='sep'; x.setAttribute('aria-hidden','true'); mt.appendChild(x); };
-  ['btnWs','btnToWs'].forEach(i=>{ const e=$(i); if(e) mt.appendChild(e); }); sepi();
-  { const t=$('btnToWs'); if(t){ t.title=L('يضيف ما في المحرر إلى آخر ورقة العمل'); t.textContent=L('↳ أدرج'); } }
-  // numbering and alignment: one button each, the real controls open in a small panel
-  const pops=[];
-  const mkPop=(id,label,nodes,title)=>{ const w=document.createElement('span'); w.className='mt-pw';
-    const b=document.createElement('button'); b.type='button'; b.className='btn sm mt-pb'; b.id=id; b.setAttribute('aria-expanded','false'); b.title=title; b.innerHTML=L(label)+' <small>▾</small>';
-    const d=document.createElement('div'); d.className='mt-pop'; d.hidden=true; nodes.forEach(n=>{ if(n) d.appendChild(n); });
-    w.appendChild(b); w.appendChild(d); mt.appendChild(w); pops.push([b,d]);
-    b.addEventListener('click',e=>{ e.stopPropagation(); const o=d.hidden; pops.forEach(([bb,dd])=>{ dd.hidden=true; bb.setAttribute('aria-expanded','false'); }); d.hidden=!o; b.setAttribute('aria-expanded',String(o)); }); };
-  const ls=$('lnSet'); if(ls) ls.hidden=false;
-  mkPop('mtLn','ترقيم',[$('segLnum'),ls],'ترقيم الأسطر: بدون، أرقام، أو حروف، مع الصيغة ورقم البداية');
-  mkPop('mtAl','محاذاة',[$('segAlign')],'محاذاة الأسطر: يمين، وسط، يسار');
-  document.addEventListener('pointerdown',e=>{ if(e.target.closest('.mt-pw')) return; pops.forEach(([bb,dd])=>{ dd.hidden=true; bb.setAttribute('aria-expanded','false'); }); });
-  document.addEventListener('keydown',e=>{ if(e.key==='Escape') pops.forEach(([bb,dd])=>{ dd.hidden=true; bb.setAttribute('aria-expanded','false'); }); });
-  const lf=$('lnFmt'), lt=$('lnStart');
-  lf&&lf.addEventListener('change',()=>{ state.lnFmt=lf.value; render(); });
-  lt&&lt.addEventListener('input',()=>{ state.lnStart=Math.max(1,Math.min(99,parseInt(lt.value,10)||1)); render(); });
-  sepi();
-  const bg=$('btnBig'); if(bg) mt.appendChild(bg); sepi();
-  const eg=document.querySelector('.edgrp'); if(eg) mt.appendChild(eg);
-  const zm=document.querySelector('.zoomgrp'); if(zm){ sepi(); mt.appendChild(zm); }
-  const vb=$('viewBar'); if(vb) vb.hidden=true; })();   // nothing is left in the sheet row, so it goes: the writing area rises
 (function(){ const P=$('palPanel'), f=$('mtFold'); const set=m=>{ P.classList.toggle('mt-min',m); f.textContent=m?'▾':'▴'; f.setAttribute('aria-expanded',m?'false':'true'); try{ localStorage.setItem('arabic-eq-ribbon',m?'1':'0'); }catch(e){} };
   let m0=false; try{ m0=localStorage.getItem('arabic-eq-ribbon')==='1'; }catch(e){} set(m0); f.addEventListener('click',()=>set(!P.classList.contains('mt-min'))); })();
 (function(){ let pop=null; const close=()=>{ if(pop){ pop.remove(); pop=null; } document.querySelectorAll('#mtBar .mt-g[aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false')); };
@@ -10193,6 +10201,32 @@ function wsEqDigApply(val){ const to=val.slice(-2)==='ar'?'ar':'en', all=val.ind
   const mic=document.getElementById('btnMic'); if(mic){ const b=document.createElement('button'); b.type='button'; b.className='btn'; b.id='btnCalc'; b.setAttribute('aria-pressed','false'); b.title='آلة حاسبة علمية تظهر في الثلث الأيسر من الشاشة'; b.textContent='🖩 حاسبة'; mic.parentNode.insertBefore(b,mic.nextSibling); b.addEventListener('click',()=>window.calcToggle()); }
   document.addEventListener('keydown',e=>{ if(e.altKey&&!e.ctrlKey&&(e.key==='c'||e.key==='C'||e.key==='ؤ')){ e.preventDefault(); window.calcToggle(); } });
 })();
+(function(){ if(document.documentElement.getAttribute('data-dev')==='phone') return;   // desktop: the working buttons sit together in the menu row; the sheet row is gone
+  const nav=$('menubar'), bar=$('settingsBar'), stage=document.querySelector('.stage'); if(!nav||!bar||!stage) return;
+  const grp=document.createElement('div'); grp.className='mb-prom'; grp.setAttribute('role','group');
+  ['mbLib','mbBoard','btnPen','btnWs','btnToWs','btnText','btnMic'].forEach(i=>{ const e=$(i); if(e) grp.appendChild(e); });
+  nav.appendChild(grp);
+  // numbering and alignment: one button each beside the font, the real controls open in a small panel
+  const pops=[]; let anchor=document.querySelector('#fmBar .fav-btn')||$('fmFont');
+  const shut=()=>pops.forEach(([bb,dd])=>{ dd.hidden=true; bb.setAttribute('aria-expanded','false'); });
+  const mkPop=(id,label,nodes,title)=>{ const w=document.createElement('span'); w.className='mt-pw';
+    const b=document.createElement('button'); b.type='button'; b.className='btn mt-pb'; b.id=id; b.setAttribute('aria-expanded','false'); b.title=L(title); b.innerHTML=L(label)+' <small>▾</small>';
+    const d=document.createElement('div'); d.className='mt-pop'; d.hidden=true; nodes.forEach(n=>{ if(n) d.appendChild(n); });
+    w.appendChild(b); w.appendChild(d); anchor.after(w); anchor=w; pops.push([b,d]);
+    b.addEventListener('click',e=>{ e.stopPropagation(); const o=d.hidden; shut(); if(o){ d.hidden=false; const r=b.getBoundingClientRect(); d.style.top=(r.bottom+6)+'px'; d.style.left=Math.max(8,Math.min(r.left,innerWidth-d.offsetWidth-8))+'px'; b.setAttribute('aria-expanded','true'); } }); };
+  const ls=$('lnSet'); if(ls) ls.hidden=false;
+  mkPop('mtLn','ترقيم',[$('segLnum'),ls],'ترقيم الأسطر: بدون، أرقام، أو حروف، مع الصيغة ورقم البداية');
+  mkPop('mtAl','محاذاة',[$('segAlign')],'محاذاة الأسطر: يمين، وسط، يسار');
+  document.addEventListener('pointerdown',e=>{ if(!e.target.closest('.mt-pw')) shut(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') shut(); });
+  const lf=$('lnFmt'), lt=$('lnStart');
+  lf&&lf.addEventListener('change',()=>{ state.lnFmt=lf.value; render(); });
+  lt&&lt.addEventListener('input',()=>{ state.lnStart=Math.max(1,Math.min(99,parseInt(lt.value,10)||1)); render(); });
+  const zm=document.querySelector('.zoomgrp'); if(zm){ const c=$('btnCalc'); if(c) bar.insertBefore(zm,c); else bar.appendChild(zm); }
+  // writing window corners: bigger area on the left, delete and clear-all on the right
+  const corner=(c,ids)=>{ const d=document.createElement('div'); d.className='sc '+c; ids.forEach(i=>{ const e=$(i); if(e) d.appendChild(e); }); stage.appendChild(d); };
+  corner('sc-l',['btnBig']); corner('sc-r',['btnClear','btnDelSel']);
+  const vb=$('viewBar'); if(vb) vb.hidden=true; })();
 
 
 /* ---- interface mode: automatic (screen size + touch), or chosen by the user ---- */
