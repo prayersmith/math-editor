@@ -4292,7 +4292,9 @@ const TABS = [
   {id:'fig', name:'رسوم وأشكال', cards:true, items:[{dlg:['vtab'],name:'جدول قيم دالة (س وص)'},{dlg:['nline'],name:'خط أعداد'},{dlg:['plane'],name:'مستوى إحداثي (مع التحويلات الهندسية)'},{dlg:['norm'],name:'منحنى التوزيع الطبيعي'},{dlg:['cons','pb'],name:'العمود المنصّف لقطعة مستقيمة'},{dlg:['cons','ab'],name:'تنصيف زاوية'},{dlg:['cons','pp'],name:'عمود من نقطة خارج مستقيم'},{dlg:['cons','tri'],name:'رسم مثلث بمعلومية أضلاعه'},{dlg:['cons','prot'],name:'المنقلة'},{dlg:['graph'],name:'رسم دالة'},{dlg:['arrow'],name:'المخطط السهمي'},{dlg:['arrow','g'],name:'التمثيل البياني للعلاقة'},{dlg:['arrow','ag'],name:'المخطط السهمي مع التمثيل البياني'},{dlg:['trig'],name:'الدوال المثلثية'},{dlg:['intv'],name:'الفترات: تقاطع واتحاد'},{dlg:['ftree'],name:'شجرة العوامل'},{dlg:['ladder'],name:'القسمة المتكررة'},{dlg:['venn'],name:'أشكال فن'},{dlg:['bar'],name:'المخطط الشريطي'},...Object.keys(SHAPES).map(k=>({dlg:['shape',k],name:SHAPES[k].n}))]},
   {id:'tsh', name:'التشكيل والترقيم', items:[...TSH_KEYS.map(([tip,m])=>({tsh:m,tip})), 'sep', ...TSH_PUNC.map(([c,tip])=>({ch:c,tip}))]},
 ];
-let tab='tpl';
+/* desktop: these tabs are completely covered by the 20 group cells, so they are not drawn; keys the teacher added inside them show in «My favourites» */
+const DESK_HIDE=['tpl','sym','fn','tool','geo'], deskHide=id=>DESK_HIDE.includes(id)&&document.documentElement.getAttribute('data-dev')!=='phone';
+let tab=document.documentElement.getAttribute('data-dev')==='phone'?'tpl':'let';
 const ENN=()=>state.dir==='ltr';                         // English notation
 const V=it=>it&&ENN()&&it.en?{...it,...it.en}:it;      // an item's English-notation form
 function iconSVG(nodeFn,base,items,scale){
@@ -4306,7 +4308,7 @@ function palShow(open){ palOpen=open; $('palPanel').classList.toggle('folded',!o
 let simpleMode=load('arabic-eq-simple')==='1'; const SIMPLE_TABS=['tpl','sym','let','fn','geo','qtpl','fig','tsh'];
 function renderTabs(){
   if(simpleMode&&!SIMPLE_TABS.includes(tab)) tab='tpl';
-  $('tabs').innerHTML=TABS.filter(t=>(!simpleMode||SIMPLE_TABS.includes(t.id))&&!(t.id==='tsh'&&uiLang==='en')).map(t=>`<button type="button" role="tab" id="tab-${t.id}" aria-selected="${palOpen&&t.id===tab}" aria-expanded="${palOpen&&t.id===tab}" data-t="${t.id}">${t.name}</button>`).join('')+
+  $('tabs').innerHTML=TABS.filter(t=>(!simpleMode||SIMPLE_TABS.includes(t.id))&&!(t.id==='tsh'&&uiLang==='en')&&!deskHide(t.id)).map(t=>`<button type="button" role="tab" id="tab-${t.id}" aria-selected="${palOpen&&t.id===tab}" aria-expanded="${palOpen&&t.id===tab}" data-t="${t.id}">${t.name}</button>`).join('')+
     `<span class="spacer"></span><button type="button" class="tab-pin" id="tabSimple" aria-pressed="${simpleMode}" title="${L('الوضع المبسّط: يُبقي الأدوات الأساسية فقط، وتجد البقية بالبحث (Ctrl+K) أو بإيقافه')}">${simpleMode?'☰ '+L('الوضع الكامل'):'☰ '+L('وضع مبسّط')}</button><button type="button" class="tab-pin" id="tabPin" aria-pressed="${palPin}" title="${palPin?L('اللوحة مثبتة مفتوحة. اضغط لتظهر عند النقر على التبويب فقط'):L('ثبّت لوحة الرموز مفتوحة دائمًا')}">${palPin?'📌 '+L('مثبتة'):'📌'}</button>${palOpen&&!palPin?`<button type="button" class="tab-pin" id="tabFold" title="${L('أخفِ اللوحة')}">▴</button>`:''}`;
   $('palPanel').classList.toggle('folded',!palOpen);
 }
@@ -4458,8 +4460,8 @@ function mtRender(){ const bar=$('mtBar'); if(!bar) return; const en=uiLang==='e
   bar.innerHTML=MT_G.map((g,gi)=>{ if(!mtRefs(g[3]).some(mtVis)) return ''; const face=(en&&({9:'x',16:'sin'})[gi])||mtKey(g[2]).replace(/^<button[^>]*>/,'').replace(/<\/button>$/,'');
     return `<button type="button" class="mt-g" data-g="${gi}" aria-haspopup="true" aria-expanded="false" title="${esc(mtName(g))}"><span class="mt-f">${face}</span><span class="mt-n">${esc(mtShort(g))}</span></button>`; }).join('');
   $('mtFreq').innerHTML='<span class="mt-l">★ '+(en?'Most used':'الأكثر استخدامًا')+'</span>'+mtFreqRefs().map(mtKey).join('');
-  const ks=myKeys().fav||[]; let h='<span class="mt-l">♥ '+(en?'My favourites':'رموزي المفضلة')+'</span>';
-  ks.forEach((s,j)=>{ const r=myRow('fav',j); if(!r) return; let svg=''; try{ svg=iconSVG(null,false,r.items); }catch(e){ svg='?'; } h+=`<button type="button" class="key mine${r.items.length>1?' wide':''}" data-fj="${j}" title="${esc(en?'Your key: right-click to remove':'زر أضفته أنت: اضغط بالزر الأيمن لحذفه')}">${svg}</button>`; });
+  const mk=myKeys(), srcs=[['fav']].concat(DESK_HIDE.map(t=>[t])).filter(a=>(mk[a[0]]||[]).length), ks=[]; let h='<span class="mt-l">♥ '+(en?'My favourites':'رموزي المفضلة')+'</span>';
+  srcs.forEach(([t])=>(mk[t]||[]).forEach((_,j)=>{ const r=myRow(t,j); if(!r) return; ks.push(1); let svg=''; try{ svg=iconSVG(null,false,r.items); }catch(e){ svg='?'; } h+=`<button type="button" class="key mine${r.items.length>1?' wide':''}" data-ft="${t}" data-fj="${j}" title="${esc(en?'Your key: right-click to remove':'زر أضفته أنت: اضغط بالزر الأيمن لحذفه')}">${svg}</button>`; }));
   const slots=Math.max(0,10-ks.length); for(let q=0;q<slots;q++) h+=`<button type="button" class="key slot" data-fadd="1" aria-label="${esc(en?'Add a key':'أضف زرًا')}"></button>`;
   $('mtFav').innerHTML=h+`<button type="button" class="key addk${hasSel()?' hot':''}" data-fadd="1" title="${esc(en?'Add a key: select something in the equation first, or press with no selection to type a symbol':'أضف زرًا: حدّد شيئًا في المعادلة ثم اضغط هنا، أو اضغط بلا تحديد لتكتب رمزًا')}">＋</button>`; }
 (function(){ const P=$('palPanel'), f=$('mtFold'); const set=m=>{ P.classList.toggle('mt-min',m); f.textContent=m?'▾':'▴'; f.setAttribute('aria-expanded',m?'false':'true'); try{ localStorage.setItem('arabic-eq-ribbon',m?'1':'0'); }catch(e){} };
@@ -4481,9 +4483,9 @@ function mtRender(){ const bar=$('mtBar'); if(!bar) return; const en=uiLang==='e
   $('mtFreq').addEventListener('click',e=>{ const k=e.target.closest('.key[data-ref]'); if(k) mtUse(k.dataset.ref); });
   $('mtFav').addEventListener('pointerdown',e=>{ if(e.target.closest('.key')) e.preventDefault(); });
   $('mtFav').addEventListener('click',e=>{ const a=e.target.closest('.key[data-fadd]'); if(a){ addMyKeyFromEditor('fav'); return; }
-    const k=e.target.closest('.key[data-fj]'); if(!k) return; const r=myRow('fav',+k.dataset.fj); if(!r) return;
+    const k=e.target.closest('.key[data-fj]'); if(!k) return; const r=myRow(k.dataset.ft||'fav',+k.dataset.fj); if(!r) return;
     act(()=>{ if(hasSel()) deleteSel(); cur.row.items.splice(cur.i,0,...r.items); cur={row:cur.row,i:cur.i+r.items.length}; }); focusEd(); });
-  $('mtFav').addEventListener('contextmenu',e=>{ const k=e.target.closest('.key[data-fj]'); if(!k) return; e.preventDefault(); delMyKey('fav',+k.dataset.fj); });
+  $('mtFav').addEventListener('contextmenu',e=>{ const k=e.target.closest('.key[data-fj]'); if(!k) return; e.preventDefault(); delMyKey(k.dataset.ft||'fav',+k.dataset.fj); });
 })();
 try{ mtRender(); }catch(e){ console.error(e); }
 
