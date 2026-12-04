@@ -7913,37 +7913,83 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const vNorm=t=>String(t||'').replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة(?=\s|$)/g,'ه').replace(/[٠-٩]/g,d=>AR_DIG.indexOf(d)).replace(/٫/g,'.').replace(/\s+/g,' ').trim();
 const V_NUM={'صفر':0,'واحد':1,'واحده':1,'اثنان':2,'اثنين':2,'اتنين':2,'ثلاث':3,'ثلاثه':3,'اربع':4,'اربعه':4,'خمس':5,'خمسه':5,'ست':6,'سته':6,'سبع':7,'سبعه':7,'ثمان':8,'ثماني':8,'ثمانيه':8,'تسع':9,'تسعه':9,'عشر':10,'عشره':10,'عشرين':20,'عشرون':20,'ثلاثين':30,'اربعين':40,'خمسين':50,'مئه':100,'ميه':100,
   'zero':0,'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,'eight':8,'nine':9,'ten':10};
+Object.assign(V_NUM,{'ستين':60,'ستون':60,'سبعين':70,'سبعون':70,'ثمانين':80,'ثمانون':80,'تسعين':90,'تسعون':90,'ثلاثون':30,'اربعون':40,'خمسون':50,'مائه':100,'مئتين':200,'مئتان':200,'مائتين':200,'ميتين':200,
+  'ثلاثمئه':300,'ثلاثمائه':300,'ثلاثميه':300,'اربعمئه':400,'اربعمائه':400,'اربعميه':400,'خمسمئه':500,'خمسمائه':500,'خمسميه':500,'ستمئه':600,'ستمائه':600,'ستميه':600,'سبعمئه':700,'سبعمائه':700,'سبعميه':700,'ثمانمئه':800,'ثمانمائه':800,'ثمانميه':800,'تسعمئه':900,'تسعمائه':900,'تسعميه':900,'الف':1000,'الفين':2000});
+// a spoken number: single words, teens (ثلاثة عشر), and compounds joined by «و» (خمسة وعشرين، مئة وخمسة وعشرين)
 function vNumAt(words,i){ const w=words[i]; if(w==null) return null; if(/^\d+([.,]\d+)?$/.test(w)) return {v:+w.replace(',','.'),n:1};
-  const c=(w in V_NUM)?w:w.replace(/^و/,''), c2=c.replace(/^ب/,''); if(c in V_NUM) return {v:V_NUM[c],n:1}; if(c2 in V_NUM) return {v:V_NUM[c2],n:1}; if(c==='احدى'||c==='احد'){ return {v:11,n:2}; } return null; }
+  const base=x=>{ if(x==null) return null; const c=(x in V_NUM)?x:x.replace(/^و/,''), c2=c.replace(/^ب/,''); return (c in V_NUM)?V_NUM[c]:(c2 in V_NUM)?V_NUM[c2]:null; };
+  const comp=j=>{ const x=words[j]; if(x==null) return null; const c0=(x in V_NUM)?x:x.replace(/^و/,''), nx=words[j+1]||'';
+    if((c0==='احد'||c0==='احدي'||c0==='احدى')&&/^عشر/.test(nx)) return {v:11,n:2,k:'t'};
+    if((c0==='اثنا'||c0==='اثني')&&/^عشر/.test(nx)) return {v:12,n:2,k:'t'};
+    const b=base(x); if(b==null) return null;
+    if(b>=1&&b<=9){ if(nx==='عشر'||nx==='عشره') return {v:10+b,n:2,k:'t'}; if(nx==='مئه'||nx==='مائه'||nx==='ميه') return {v:b*100,n:2,k:'h'}; if(nx==='الف'||nx==='الاف') return {v:b*1000,n:2,k:'th'}; return {v:b,n:1,k:'u'}; }
+    if(b===0) return {v:0,n:1,k:'u'}; if(b<100) return {v:b,n:1,k:b===10?'t':'t'}; if(b<1000) return {v:b,n:1,k:'h'}; return {v:b,n:1,k:'th'}; };
+  const f=comp(i); if(!f) return null; let v=f.v, n=f.n, pk=f.k;
+  for(;;){ let j=i+n, cj=j; if(words[j]==='و') cj=j+1; else if(!(words[j]||'').startsWith('و')||(words[j] in V_NUM)) break;
+    const q=comp(cj); if(!q) break; const rank={u:1,t:2,h:3,th:4};
+    const ok=(rank[q.k]<rank[pk]&&!(pk==='t'&&v>=20&&q.k==='t'))||(pk==='u'&&q.k==='t'&&q.v>=20)||(pk==='t'&&v>=20&&q.k==='u'); if(!ok) break;
+    v+=q.v; n=cj-i+q.n; pk=(q.k==='t'&&pk==='u')?'t':pk; }
+  return {v,n}; }
 function vFirstNum(t){ const w=vNorm(t).split(' '); for(let i=0;i<w.length;i++){ const m=vNumAt(w,i); if(m) return m.v; } return null; }
 // spoken mathematics: س تربيع زائد ٣ س يساوي صفر · ١ على ٢ · جذر ٢٥ · x squared plus 3x equals 0
 const V_VAR={'س':'س','سين':'س','ص':'ص','صاد':'ص','ع':'ع','عين':'ع','ل':'ل','لام':'ل','م':'م','ميم':'م','ن':'ن','نون':'ن','ك':'ك','كاف':'ك','ا':'أ','الف':'أ','ب':'ب','باء':'ب','بي':'ب','ج':'ج','جيم':'ج','د':'د','دال':'د','ه':'ه','هاء':'ه','ط':'π','باي':'π','pi':'π','x':'x','ex':'x','y':'y','why':'y','z':'z','a':'a','b':'b','c':'c','n':'n'};
-const V_OP=[['اكبر من او يساوي','≥'],['اصغر من او يساوي','≤'],['اكبر من','>'],['اصغر من','<'],['لا يساوي','≠'],['يساوي','='],['تساوي','='],['زائد','+'],['زايد','+'],['ناقص','−'],['سالب','−'],['مضروب في','×'],['ضرب','×'],['مقسوم علي','÷'],['قسمه','÷'],
+const V_OP=[['اكبر من او يساوي','≥'],['اصغر من او يساوي','≤'],['اقل من او يساوي','≤'],['اكبر او يساوي','≥'],['اصغر او يساوي','≤'],['اقل او يساوي','≤'],['اكبر من','>'],['اصغر من','<'],['اقل من','<'],['لا يساوي','≠'],['يساوي','='],['تساوي','='],['تقريبا','≈'],['زائد','+'],['زايد','+'],['ناقص','−'],['سالب','−'],['مضروب في','×'],['مضروبا في','×'],['ضرب','×'],['مقسوم علي','÷'],['مقسوما علي','÷'],['قسمه','÷'],
   ['plus','+'],['minus','−'],['times','×'],['multiplied by','×'],['divided by','÷'],['equals','='],['is equal to','='],['greater than','>'],['less than','<']];
+// function words: Arabic and English names → the editor's function names (جيب تمام = جتا, ظل تمام = ظتا, قاطع تمام = قتا)
+const V_FN={'جيب':'جا','جا':'جا','جتا':'جتا','ظل':'ظا','ظا':'ظا','ظتا':'ظتا','قا':'قا','قاطع':'قا','قتا':'قتا','لو':'لو','لوغاريتم':'لو','لن':'لن','sin':'جا','sine':'جا','cos':'جتا','cosine':'جتا','tan':'ظا','tangent':'ظا','log':'لو','ln':'لن'};
+const V_FNCO={'جا':'جتا','جيب':'جتا','ظا':'ظتا','ظل':'ظتا','قا':'قتا','قاطع':'قتا'};
+const V_FR={'نصف':[1,2],'ثلث':[1,3],'ربع':[1,4],'ثلثين':[2,3],'ثلثان':[2,3]}, V_FRD={'ارباع':4,'اثلاث':3,'اخماس':5,'اسداس':6};
 function vDictate(text){
   let t=' '+vNorm(text).toLowerCase()+' ';
   V_OP.forEach(([w,o])=>{ t=t.split(' '+w+' ').join(' \u0001'+o+' '); });
   t=t.replace(/(\d)([^\d\s.,])/g,'$1 $2');
   const words=t.trim().split(' ').filter(Boolean); if(!words.length) return false;
-  const pend=[]; let opStart=null, did=false;
+  const pend=[], parStarts=[]; let opStart=null, did=false, bg=null;
   const exitNode=()=>{ const p=cur.row._p; if(p) cur={row:p._pr,i:idxOf(p)+1}; };
-  const closeAll=()=>{ while(pend.length){ pend.pop(); exitNode(); } };
+  const closeAll=()=>{ while(pend.length&&pend[pend.length-1]!=='p'&&pend[pend.length-1]!=='F'){ pend.pop(); exitNode(); } };
   const operand=()=>{ if(opStart==null||opStart.row!==cur.row) opStart={row:cur.row,i:cur.i}; };
+  const typeNum=v=>{ for(const ch of String(v)) typeChar(ch); };
+  const fracIns=(n,d)=>{ operand(); const f=N.frac(), row=cur.row; row.items.splice(cur.i,0,f); link(); cur={row:f.c[0],i:0}; typeNum(n); cur={row:f.c[1],i:0}; typeNum(d); cur={row:row,i:idxOf(f)+1}; };
+  const bigDone=()=>{ if(bg&&bg.stage==='hi'&&bg.done){ closeAll(); cur={row:bg.n._pr,i:idxOf(bg.n)+1}; bg=null; opStart=null; } };
   act(()=>{
-    for(let i=0;i<words.length;i++){ const w=words[i];
+    for(let i=0;i<words.length;i++){ bigDone(); const w=words[i];
       if(w[0]==='\u0001'){ closeAll(); typeChar(w.slice(1)); opStart=null; did=true; continue; }
-      const m=vNumAt(words,i); if(m){ operand(); for(const ch of String(m.v)) typeChar(ch); i+=m.n-1; did=true; continue; }
-      if(w in V_VAR){ operand(); typeChar(V_VAR[w]); did=true; continue; }
+      if(bg&&bg.stage==='lo'&&w==='الي'){ closeAll(); cur={row:bg.n.c[1],i:0}; bg.stage='hi'; opStart=null; continue; }
+      const m=vNumAt(words,i);
+      if(m){ operand(); const nx=words[i+m.n];
+        if(nx in V_FRD&&Number.isInteger(m.v)){ fracIns(m.v,V_FRD[nx]); i+=m.n; did=true; continue; }
+        typeNum(m.v); i+=m.n-1; did=true;
+        if(words[i+1]==='فاصله'||words[i+1]==='فاصلة'){ let k=i+2, ds=''; while(k<words.length&&/^\d$|^(صفر|واحد|اثنين|اثنان|ثلاثه|اربعه|خمسه|سته|سبعه|ثمانيه|تسعه)$/.test(words[k])){ const q=vNumAt(words,k); if(!q||q.v>9) break; ds+=q.v; k++; } if(ds){ typeChar('.'); typeNum(ds); i=k-1; } }
+        if(bg&&bg.stage==='hi') bg.done=true; continue; }
+      if(w in V_FR){ fracIns(V_FR[w][0],V_FR[w][1]); did=true; continue; }
+      if(w in V_FN&&!(w==='لو'&&false)){ let nm=V_FN[w]; if(words[i+1]==='تمام'&&V_FNCO[w]){ nm=V_FNCO[w]; i++; } else if(w==='cosine'||w==='cos'){ } operand(); ins(N.fn(ltrM('@fn:'+nm).slice(4))); did=true;
+        if(nm==='لو'&&(words[i+1]==='اساس'||words[i+1]==='للاساس'||words[i+1]==='base')){ const b=vNumAt(words,i+2); if(b){ placeNode(N.sub()); typeNum(b.v); exitNode(); i+=1+b.n; } }
+        continue; }
+      if(w in V_VAR){ operand(); typeChar(V_VAR[w]); did=true; if(bg&&bg.stage==='hi') bg.done=true; continue; }
+      if(w==='مالانهايه'||w==='لانهايه'||w==='infinity'){ operand(); typeChar('∞'); did=true; if(bg&&bg.stage==='hi') bg.done=true; continue; }
       if(w==='تربيع'||w==='squared'){ placeNode(N.sup()); typeChar('2'); exitNode(); did=true; continue; }
       if(w==='تكعيب'||w==='cubed'){ placeNode(N.sup()); typeChar('3'); exitNode(); did=true; continue; }
-      if(w==='اس'||w==='power'){ const n=vNumAt(words,i+1); if(n){ placeNode(N.sup()); for(const ch of String(n.v)) typeChar(ch); exitNode(); i+=n.n; did=true; } continue; }
-      if(w==='جذر'||w==='root'||w==='sqrt'){ placeNode(N.sqrt()); pend.push('r'); opStart=null; if(['تربيعي','square','of'].includes(words[i+1])) i++; if(words[i+1]==='of') i++; did=true; continue; }
+      if(w==='اس'||w==='power'||w==='للقوه'){ let k=i+1, neg=false; if(words[k]==='\u0001−'){ neg=true; k++; } const n=vNumAt(words,k), vv=words[k] in V_VAR?words[k]:null;
+        if(n||vv){ placeNode(N.sup()); if(neg) typeChar('−'); if(n){ typeNum(n.v); i=k+n.n-1; } else { typeChar(V_VAR[vv]); i=k; } exitNode(); did=true; } continue; }
+      if(w==='جذر'||w==='root'||w==='sqrt'){ operand(); placeNode(N.sqrt()); pend.push('r'); opStart=null; if(['تربيعي','square','of'].includes(words[i+1])) i++; if(words[i+1]==='of') i++; did=true; continue; }
       if(w==='علي'||w==='over'){ // the operand just written becomes the numerator
         const row=cur.row, a=opStart&&opStart.row===row?opStart.i:cur.i, items=row.items.splice(a,cur.i-a), f=N.frac(); f.c[0].items.push(...items); row.items.splice(a,0,f); link(); cur={row:f.c[1],i:0}; pend.push('f'); opStart=null; did=true; continue; }
-      if(w==='قوس'||w==='بين'){ closeAll(); typeChar('('); opStart=null; did=true; continue; }
-      if(w==='اغلق'||w==='close'){ const p=cur.row._p; if(p&&p.t==='par') exitNode(); continue; }
+      if(w==='كسر'||w==='fraction'){ operand(); placeNode(N.frac()); pend.push('F'); cur={row:cur.row,i:0}; did=true; continue; }
+      if(w==='بسطه'||w==='بسطها'||w==='numerator'){ continue; }
+      if(w==='مقامه'||w==='مقامها'||w==='denominator'){ const top=pend[pend.length-1]; let f=cur.row._p; while(f&&f.t!=='frac') f=f._pr&&f._pr._p; if(f){ closeAll(); cur={row:f.c[1],i:0}; opStart=null; } continue; }
+      if(w==='ثم'||w==='then'){ closeAll(); if(pend[pend.length-1]==='F'){ pend.pop(); exitNode(); opStart=null; } continue; }
+      if(w==='مجموع'||w==='تكامل'||w==='جداء'||w==='sum'||w==='integral'){ operand(); const n=N.big(w==='تكامل'||w==='integral'?'∫':w==='جداء'?'∏':'∑'); placeNode(n); did=true;
+        if(words[i+1]==='من'||words[i+1]==='from'){ cur={row:n.c[0],i:0}; bg={n,stage:'lo',done:false}; i++; } else { cur={row:n._pr,i:idxOf(n)+1}; } opStart=null; continue; }
+      if(w==='تفاضل'||w==='differential'){ typeChar('د'); did=true; continue; }
+      if(w==='افتح'||w==='open'){ continue; }
+      if(w==='قوس'||w==='بين'||w==='bracket'){ if(words[i-1]==='اغلق'||words[i-1]==='close') continue; parStarts.push(opStart&&opStart.row===cur.row?opStart:{row:cur.row,i:cur.i}); typeChar('('); pend.push('p'); opStart=null; did=true; continue; }
+      if(w==='اغلق'||w==='close'||w==='الكل'||w==='الكلمه'){ closeAll();
+        if(pend[pend.length-1]==='p'){ pend.pop(); typeChar(')'); opStart=parStarts.pop()||null; if(opStart&&opStart.row!==cur.row) opStart={row:cur.row,i:cur.i}; }
+        else if(w==='الكل'){ const row=cur.row; let a0=0; for(let q=cur.i-1;q>=0;q--){ const it=row.items[q]; if(it&&it.t==='ch'&&'=<>≤≥≠≈'.includes(it.v)){ a0=q+1; break; } }   // «س زائد واحد الكل تربيع»: everything since the last = or inequality goes in brackets
+          if(cur.i>a0){ const its=row.items.splice(a0,cur.i-a0), pr=N.par('('); pr.c[0].items.push(...its); row.items.splice(a0,0,pr); link(); cur={row:row,i:a0+1}; opStart={row:row,i:a0}; } }
+        continue; }
     }
-    closeAll();
+    bigDone(); while(pend.length){ const k=pend.pop(); if(k==='p'){ typeChar(')'); parStarts.pop(); } else exitNode(); }
   });
   return did;
 }
