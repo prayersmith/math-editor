@@ -941,6 +941,12 @@ html[data-dev="phone"] .phbar{gap:6px;padding:6px}html[data-dev="phone"] .phbar 
 .kp-grip{position:absolute;top:0;left:50%;transform:translateX(-50%);width:90px;height:20px;touch-action:none;cursor:pointer;z-index:3}.kp-grip::after{content:'';position:absolute;top:7px;left:50%;transform:translateX(-50%);width:42px;height:5px;border-radius:3px;background:light-dark(#b3bfcc,#52606f)}
 html[data-dev="phone"] #keypad{position:relative;padding-top:18px}
 #keypad.kp-fold button[data-k0]:not([data-f]){display:none}
+@media (orientation:portrait){
+html[data-dev="phone"] #status{position:fixed;top:62px;left:12px;right:12px;z-index:140;padding:8px 12px;border-radius:12px;background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;text-align:center;font-size:13px;line-height:1.5}
+html[data-dev="phone"] #status.ok{border-color:#2fa675}
+html[data-dev="phone"] .phbar{margin-bottom:-6px;border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
+html[data-dev="phone"] #keypad{padding-top:12px;border-top-left-radius:0;border-top-right-radius:0}
+}
 .ui-kg{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;direction:rtl}
 .ui-k{min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:18px;padding:2px;display:flex;align-items:center;justify-content:center}
 .ui-k svg{max-height:24px;max-width:100%}
@@ -5621,7 +5627,8 @@ $('btnDelSel').addEventListener('click',()=>{
 $('btnClear').addEventListener('click',()=>{ sel=null; act(()=>{ doc={lines:[R()]}; link(); cur={row:doc.lines[0],i:0}; }); setStatus(document.documentElement.dataset.dev==='phone'?'مُسحت المعادلة. اضغط «تراجع» لاسترجاعها.':'مُسحت المعادلة. تستطيع التراجع بـ Ctrl+Z.'); focusEd(); });
 
 /* ---------------- export ---------------- */
-function setStatus(msg,ok){ const s=$('status'); s.textContent=msg; s.className='status'+(ok?' ok':''); }
+let stTimer=0;
+function setStatus(msg,ok){ const s=$('status'); s.textContent=msg; s.className='status'+(ok?' ok':''); clearTimeout(stTimer); if(msg&&document.documentElement.getAttribute('data-dev')==='phone') stTimer=setTimeout(()=>{ if(s.textContent===msg) s.textContent=''; },6000); }
 function hasContent(){ return doc.lines.some(r=>!emptyDeep(r)); }
 function targetLines(){ return hasSel()?selectedLines():doc.lines.map(clone); }
 const linesHaveContent=lines=>lines.some(r=>!emptyDeep(r));
