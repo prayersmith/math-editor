@@ -50,6 +50,8 @@
 :root[data-theme="sea"]{--f-ui:"IBM Plex Sans Arabic","Tajawal","Segoe UI",sans-serif;--grad:linear-gradient(180deg,#2f74da,#1a54a8)}
 :root[data-theme="plum"]{--f-ui:"Tajawal","IBM Plex Sans Arabic",sans-serif;--f-display:"Aref Ruqaa","Amiri",serif;--grad:linear-gradient(180deg,#7d5cc4,#5a3d9c)}
 :root[data-theme="light"]{--grad:linear-gradient(180deg,#16806f,#0c5a4d)}
+:root[data-theme="emerald"]{--ink:#10261f;--muted:#4d6b61;--bg:#e3f1ea;--panel:#fff;--line:#bfdccf;--accent:#0f8a5f;--accent-ink:#fff;--accent-soft:#d0ecdf;color-scheme:light;--grad:linear-gradient(180deg,#1aa56f,#0b7a50)}
+:root[data-theme="navy"]{--ink:#eef0f6;--muted:#9aa6c0;--bg:#0d1530;--panel:#152045;--line:#2a3866;--accent:#d8aa3c;--accent-ink:#1a1300;--accent-soft:#3a3115;color-scheme:dark;--grad:linear-gradient(180deg,#e6bb4d,#b88a1f)}
 html[data-theme] .btn.primary,html[data-theme] .ph-btn.on{background-image:var(--grad,none)}
 html[data-theme="sepia"] .panel,html[data-theme="plum"] .panel,html[data-theme="sea"] .panel{box-shadow:0 2px 10px rgba(40,30,60,.07)}
 html[data-theme="oled"] .panel,html[data-theme="dark"] .panel{box-shadow:0 2px 14px rgba(0,0,0,.45)}
@@ -947,6 +949,21 @@ html[data-dev="phone"] #status.ok{border-color:#2fa675}
 html[data-dev="phone"] .phbar{margin-bottom:-6px;border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
 html[data-dev="phone"] #keypad{padding-top:12px;border-top-left-radius:0;border-top-right-radius:0}
 }
+/* phone look 2: themes accent, pattern, deeper keys, motion, header */
+html[data-dev="phone"]:is([data-theme=emerald],[data-theme=navy]) .keypad .kp-tab.on{background:var(--grad)!important;color:var(--accent-ink)!important}
+html[data-dev="phone"]:is([data-theme=emerald],[data-theme=navy]) .keypad .kp-cx{background:var(--accent)!important;color:var(--accent-ink)!important}
+html[data-dev="phone"]:is([data-theme=emerald],[data-theme=navy]) #keypad button[aria-pressed=true]{background:var(--grad);color:var(--accent-ink)}
+html[data-dev="phone"] #keypad{isolation:isolate}
+html[data-dev="phone"] #keypad::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:var(--accent);opacity:.07;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cg fill='none' stroke='%23000' stroke-width='1'%3E%3Crect x='10' y='10' width='20' height='20'/%3E%3Crect x='10' y='10' width='20' height='20' transform='rotate(45 20 20)'/%3E%3Ccircle cx='20' cy='20' r='3'/%3E%3C/g%3E%3C/svg%3E") 0 0/40px 40px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cg fill='none' stroke='%23000' stroke-width='1'%3E%3Crect x='10' y='10' width='20' height='20'/%3E%3Crect x='10' y='10' width='20' height='20' transform='rotate(45 20 20)'/%3E%3Ccircle cx='20' cy='20' r='3'/%3E%3C/g%3E%3C/svg%3E") 0 0/40px 40px}
+.kp-top{border-bottom:1px solid transparent;border-image:linear-gradient(90deg,transparent,var(--accent),transparent) 1;padding-bottom:3px}
+html[data-dev="phone"] #keypad button[data-c]{box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.7),rgba(255,255,255,.12)),0 1px 0 light-dark(rgba(15,40,70,.14),rgba(0,0,0,.55)),0 3px 6px -3px light-dark(rgba(15,40,70,.25),rgba(0,0,0,.5))}
+html[data-dev="phone"] #keypad button[data-c]:active{box-shadow:inset 0 2px 4px light-dark(rgba(15,40,70,.25),rgba(0,0,0,.6)),0 0 0 2px color-mix(in srgb,currentColor 35%,transparent)}
+@keyframes kpIn{from{opacity:0;transform:translateX(var(--sl,12px))}to{opacity:1;transform:none}}
+#keypad.kp-sl button[data-k0]{animation:kpIn .18s ease-out both}
+.kp-ctx{animation:kpIn .18s ease-out both;--sl:0}
+@media (prefers-reduced-motion:reduce){#keypad.kp-sl button[data-k0],.kp-ctx{animation:none}}
+html[data-dev="phone"] h1{font-family:var(--f-display)}
+html[data-dev="phone"] h1::before{content:'\2211';display:inline-grid;place-items:center;width:22px;height:22px;margin-inline-end:5px;border-radius:7px;background:var(--grad,linear-gradient(135deg,#1aa383,#0e6658));color:var(--accent-ink,#fff);font:700 14px/1 serif;vertical-align:middle}
 .ui-kg{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;direction:rtl}
 .ui-k{min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:18px;padding:2px;display:flex;align-items:center;justify-content:center}
 .ui-k svg{max-height:24px;max-width:100%}
@@ -9738,8 +9755,8 @@ wsFmtTbl.addEventListener('click',e=>{ const b=e.target.closest('[data-tblall]')
 
 // ---- themes (phone settings): saved on this device
 (function(){
-  const TH=[['','تلقائي','linear-gradient(90deg,#fff 50%,#141a21 50%)'],['light','فاتح','#edf0f3'],['dark','ليلي','#141a21'],['oled','أسود','#000'],['sepia','ورقي','#f1e7d3'],['sea','بحري','#bcd3f2'],['plum','بنفسجي','#d9cff0']];
-  const BG={light:'#edf0f3',dark:'#141a21',oled:'#000',sepia:'#f1e7d3',sea:'#e6eef8',plum:'#eeeaf6'};
+  const TH=[['','تلقائي','linear-gradient(90deg,#fff 50%,#141a21 50%)'],['light','فاتح','#edf0f3'],['dark','ليلي','#141a21'],['oled','أسود','#000'],['sepia','ورقي','#f1e7d3'],['sea','بحري','#bcd3f2'],['plum','بنفسجي','#d9cff0'],['emerald','زمردي','#bfe3d2'],['navy','كحلي وذهبي','linear-gradient(90deg,#0d1530 60%,#d8aa3c 60%)']];
+  const BG={light:'#edf0f3',dark:'#141a21',oled:'#000',sepia:'#f1e7d3',sea:'#e6eef8',plum:'#eeeaf6',emerald:'#e3f1ea',navy:'#0d1530'};
   const get=()=>{ try{ return localStorage.getItem('ame-theme')||''; }catch(e){ return ''; } };
   const apply=t=>{ const de=document.documentElement; if(t&&BG[t]) de.setAttribute('data-theme',t); else de.removeAttribute('data-theme'); try{ const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content',t&&BG[t]?BG[t]:(matchMedia('(prefers-color-scheme: dark)').matches?'#141a21':'#edf0f3')); }catch(e){} const box=$('themeChips'); if(box) box.querySelectorAll('.th-chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.th===t))); };
   const box=$('themeChips'); if(box){ box.innerHTML=TH.map(([k,n,c])=>'<button type="button" class="th-chip" data-th="'+k+'"><i style="background:'+c+'"></i>'+n+'</button>').join(''); box.addEventListener('click',e=>{ const b=e.target.closest('.th-chip'); if(!b) return; try{ if(b.dataset.th) localStorage.setItem('ame-theme',b.dataset.th); else localStorage.removeItem('ame-theme'); }catch(x){} apply(b.dataset.th); }); }
@@ -10504,7 +10521,9 @@ function wsEqDigApply(val){ const to=val.slice(-2)==='ar'?'ar':'en', all=val.ind
         else if(a==='dc'){ if(cols>1){ for(let k=n.r-1;k>=0;k--) n.c.splice(k*cols+c,1); n.cols--; cur={row:n.c[r*n.cols+Math.min(c,n.cols-1)],i:0}; } } } });
     focusEd(); }
   const rk0=renderKeypad;
+  let lastPg=0;
   renderKeypad=function(){ rk0(); const el=$('keypad'); if(el.hidden) return; const l=kpList(kpPage);
+    if(kpPage!==lastPg&&isPh()){ el.style.setProperty('--sl',kpPage>lastPg?'-14px':'14px'); el.classList.add('kp-sl'); setTimeout(()=>el.classList.remove('kp-sl'),240); } lastPg=kpPage;
     el.querySelectorAll('button').forEach((b,i)=>{ const e=l[i]; if(!e) return; b.dataset.i=i; b.dataset.c=CAT(e); if(i<6&&!kpPage) b.dataset.f='1';
       if(isEmpty(e)){ b.classList.add('kp-empty'); b.innerHTML=kpEd?'+':''; b.tabIndex=-1; }
       else if(kpEd&&!lockedK(e)) b.insertAdjacentHTML('beforeend','<span class="kp-x" aria-hidden="true">−</span>'); });

@@ -22,7 +22,7 @@ with sync_playwright() as p:
     # short tap still works
     pg.screenshot(path=SH+'/lp2.png')
     # page 2
-    pg.click('#keypad [data-k="@more"]'); pg.wait_for_timeout(300)
+    pg.click('#keypad .kp-tab[data-t="1"]'); pg.wait_for_timeout(300)
     n2=pg.evaluate("document.querySelectorAll('#keypad button.lp').length"); print('p2 keys with dot',n2)
     pg.screenshot(path=SH+'/lp3.png')
     lp('#keypad button.lp'); print('p2 popup',pg.evaluate("document.querySelector('.kp-lp')?document.querySelector('.kp-lp').children.length:0")); pg.screenshot(path=SH+'/lp4.png'); tp('touchEnd',0,0)
