@@ -964,6 +964,9 @@ html[data-dev="phone"] #keypad button[data-c]:active{box-shadow:inset 0 2px 4px 
 @media (prefers-reduced-motion:reduce){#keypad.kp-sl button[data-k0],.kp-ctx{animation:none}}
 html[data-dev="phone"] h1{font-family:var(--f-display)}
 html[data-dev="phone"] h1::before{content:'\2211';display:inline-grid;place-items:center;width:22px;height:22px;margin-inline-end:5px;border-radius:7px;background:var(--grad,linear-gradient(135deg,#1aa383,#0e6658));color:var(--accent-ink,#fff);font:700 14px/1 serif;vertical-align:middle}
+.rp{max-height:88dvh;overflow:auto}.rp h3{margin:0;font-size:18px}.rp h4{margin:6px 0 0;font-size:15px}.rp .rp-n{margin:0;color:var(--muted);font-size:13px;line-height:1.6}.rp-sec{display:flex;flex-wrap:wrap;gap:6px}
+.rp-res{display:grid;gap:6px}.rp-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;border:1px solid var(--line);font-size:14px;line-height:1.5}.rp-r>span{flex:1;min-width:150px}.rp-r>b{width:20px;text-align:center}
+.rp-ok>b{color:#1a8f5c}.rp-warn{border-color:#e0a030}.rp-warn>b{color:#b97800}.rp-bad{border-color:#c62828;background:light-dark(#fff1f0,#3a1d1b)}.rp-bad>b{color:#c62828}
 .ui-kg{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;direction:rtl}
 .ui-k{min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:18px;padding:2px;display:flex;align-items:center;justify-content:center}
 .ui-k svg{max-height:24px;max-width:100%}
@@ -1255,7 +1258,7 @@ html[data-dev="phone"] h1::before{content:'\2211';display:inline-grid;place-item
 (function(){
 'use strict';
 const APP_VER = '1.6.0';
-const WEB_BUILD = 'v85';   // = VERSION in sw.js; shown in «عن المحرر» so we can tell which web/phone build a device has
+const WEB_BUILD = 'v100';   // = VERSION in sw.js; shown in «عن المحرر» so we can tell which web/phone build a device has
 let uiLang=(()=>{ try{ return localStorage.getItem('arabic-eq-ui')==='en'?'en':'ar'; }catch(e){ return 'ar'; } })();
 let MFK=''; let MF = '"MF Two", Amiri, "Noto Sans Math", "Cambria Math", "Times New Roman", serif';
 let MF_SVG = "'MF Two', Amiri, 'Noto Sans Math', 'Cambria Math', 'Times New Roman', serif";
@@ -5562,6 +5565,7 @@ const MENUS=[
     ['الجولة التعريفية',()=>startTour()],
     ['خصّص الواجهة…',()=>window.uiCustOpen&&window.uiCustOpen()],
     ['تحرير المفاتيح مباشرة…',()=>window.kpEditOn&&window.kpEditOn(),()=>document.documentElement.getAttribute('data-dev')==='phone'],
+    ['وضع الإصلاح…',()=>window.repairOpen&&window.repairOpen()],
     ['English / العربية',()=>$('btnLang').click()],
     ['تواصل معي',()=>contactOpen(),()=>CONTACT.length>0],
     ['اختصارات لوحة المفاتيح',()=>document.querySelector('.help').scrollIntoView({behavior:'smooth'})],
@@ -10574,6 +10578,202 @@ function wsEqDigApply(val){ const to=val.slice(-2)==='ar'?'ar':'en', all=val.ind
   handApply(); try{ renderKeypad(); }catch(e){}
   const ENX={'خصّص الواجهة':'Customize the interface','خصّص الواجهة…':'Customize the interface…','كل ما تغيّره يُحفظ على هذا الجهاز، وزر «إعادة الضبط» يعيد الأصل.':'Your changes are kept on this device. “Reset” brings back the original.','مجموعات الشريط':'Ribbon groups','أزرار الصف الرئيسي':'Main row buttons','لوحة مفاتيح الجوال':'Phone keypad','الصفحة':'Page','اضغط مفتاحًا لتعديله. المفاتيح الباهتة (التنسيق والاتجاهات والإدخال) تتحرك فقط.':'Tap a key to edit it. Dimmed keys are fixed.','المفتاح المحدد':'Selected key','هذا مفتاح أساسي ثابت.':'This key is fixed.','استبدال برمز':'Replace with symbol','طبّق':'Apply','اضغط المفتاح الآخر…':'Tap the other key…','بدّل مكانه مع مفتاح آخر':'Swap places with another key','الأصل':'Original','الضغط الطويل':'Long press','لا توجد قائمة':'No list','رموز مفصولة بمسافة':'Symbols separated by spaces','أضف':'Add','امسح الكل':'Clear all','الافتراضي':'Default','التخطيطات والمشاركة':'Layouts and sharing','اسم التخطيط':'Layout name','احفظ الحالي':'Save current','حذف':'Delete','تصدير إلى ملف':'Export to a file','استيراد من ملف':'Import from a file','إعادة الضبط':'Reset','تم':'Done','أعلى':'Up','أسفل':'Down','استُورد التخطيط.':'Layout imported.','الملف ليس تخطيطًا صالحًا.':'That file is not a valid layout.','اكتب اسمًا للتخطيط.':'Type a name for the layout.','إعادة الواجهة كلها إلى الأصل؟':'Reset the whole interface to the original?','مكتبتي':'My library','السبورة':'Whiteboard','القلم':'Pen','ورقة العمل':'Worksheet','أدرج':'Insert','وضع النص':'Text mode','الإملاء الصوتي':'Voice dictation','الحاسبة':'Calculator'};
   Object.keys(ENX).forEach(k=>{ EN[k]=ENX[k]; });
+})();
+
+/* ---- repair mode: a self-check with safe fixes, a backup of the user's work, and a short report for support ---- */
+(function(){
+  const KEYRE=/^(arabic-|ame[-_]|ph-)/, SNAP='ame-snap', SNAP_MAX=200000;
+  const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  const ENR={'وضع الإصلاح':'Repair mode','وضع الإصلاح…':'Repair mode…',
+    'يفحص المحرر ويصلح الأعطال الشائعة. عملك لا يُمسح: تُحفظ نسخة منه قبل أي إصلاح.':'Checks the editor and fixes common faults. Your work is not erased: a copy is kept before any fix.',
+    'افحص الآن':'Check now','جارٍ الفحص…':'Checking…','نسخة احتياطية لعملك':'Back up your work',
+    'نزّل نسخة احتياطية':'Download a backup','استعد من ملف':'Restore from a file','استعد آخر نسخة تلقائية':'Restore the last automatic copy',
+    'لا توجد نسخة تلقائية بعد.':'No automatic copy yet.','آخر نسخة تلقائية':'Last automatic copy','تقرير للدعم':'Report for support','انسخ التقرير':'Copy the report',
+    'نُسخ التقرير. الصقه في رسالة لمطوّر المحرر.':'Report copied. Paste it in a message to the editor developer.','تعذّر النسخ. حدّد النص وانسخه يدويًا.':'Could not copy. Select the text and copy it by hand.',
+    'تعذّر الفحص.':'The check could not run.','إغلاق':'Close',
+    'التخزين المحلي معطّل أو ممتلئ: لن تُحفظ إعداداتك ومعادلاتك. اسمح للموقع بالتخزين، ونزّل نسخة احتياطية.':'Local storage is off or full: your settings and equations will not be saved. Allow storage for the site and download a backup.',
+    'مساحة التخزين المستعملة':'Storage used','قاربت المساحة على الامتلاء: نزّل نسخة احتياطية.':'Storage is nearly full: download a backup.','التخزين سليم.':'Storage is fine.',
+    'تعذّر تحميل الخطوط':'These fonts did not load','الخطوط تعمل.':'Fonts work.',
+    'نسختك':'Your version','والأحدث':'and the newest is','أحدث إصدار':'Newest version','تعمل داخل Claude: التحديث تلقائي.':'Running inside Claude: updates are automatic.',
+    'نسخة المراجعة':'Review copy','الإصدار':'Version',
+    'العمل بلا إنترنت غير مفعّل: لم تُحفظ نسخة للمحرر في الجهاز.':'Offline use is not ready: no saved copy of the editor on this device.',
+    'تعذّر الاتصال لمعرفة أحدث إصدار.':'Could not connect to learn the newest version.',
+    'النسخة التلقائية تُحفظ في هذا الجهاز فقط، والملف هو الأضمن.':'The automatic copy stays on this device only; the file is the safest.','الواجهة على أصلها.':'The interface is the original.','الواجهة المخصّصة سليمة.':'Your customized interface is fine.',
+    'في واجهتك المخصّصة مفاتيح أساسية ناقصة (مسح أو إدخال).':'Your customized interface is missing a basic key (delete or enter).',
+    'في واجهتك المخصّصة مفاتيح مكررة أو فارغة كثيرة.':'Your customized interface has duplicate or many empty keys.',
+    'ملف نموذج القلم (بخط اليد) لم يُحمَّل.':'The handwriting model file did not load.','القلم (بخط اليد) جاهز.':'Handwriting is ready.',
+    'الميكروفون ممنوع: اسمح به من إعدادات الموقع في المتصفح.':'The microphone is blocked: allow it in the browser site settings.','الميكروفون مسموح أو لم يُطلب بعد.':'Microphone is allowed or not asked yet.',
+    'لم يُعثر على Word على هذا الجهاز: الربط غير ممكن.':'Word was not found on this device: linking is not possible.','المحرر غير مربوط بـ Word.':'The editor is not linked to Word.','الربط بـ Word سليم.':'The link to Word is fine.',
+    'نسخة المتجر: تُحدَّث من متجر Microsoft.':'Store edition: updated by the Microsoft Store.','إصدار البرنامج':'Program version',
+    'حدّث وأعد التحميل':'Update and reload','أعد ضبط الواجهة':'Reset the interface','اربط بـ Word':'Link to Word','ابحث عن تحديث':'Check for updates',
+    'سيُنزَّل أحدث إصدار ثم تُعاد الصفحة. تُحفظ نسخة من عملك قبل ذلك. المتابعة؟':'The newest version will download and the page will reload. A copy of your work is kept first. Continue?',
+    'تُعاد الواجهة إلى الأصل. المتابعة؟':'The interface goes back to the original. Continue?','متابعة':'Continue',
+    'بدأ ربط Word. أغلق Word ثم افتحه من جديد.':'Linking to Word started. Close Word and open it again.',
+    'استعادة النسخة التلقائية تستبدل مسودتك وورقة عملك الحاليتين. المتابعة؟':'Restoring the automatic copy replaces your current draft and worksheet. Continue?',
+    'الاستعادة من الملف تستبدل بياناتك الحالية. المتابعة؟':'Restoring from the file replaces your current data. Continue?',
+    'الملف ليس نسخة احتياطية صالحة.':'That file is not a valid backup.','حُفظت النسخة الاحتياطية في ملف.':'The backup was saved to a file.',
+    'تقرير إصلاح — محرر المعادلات العربي':'Repair report — Arabic Math Editor','البناء':'Build','المنصة':'Platform','الشاشة':'Screen','الاتصال':'Connection','متصل':'online','غير متصل':'offline','النتائج':'Results','المفاتيح المحفوظة':'Saved keys','العناصر في المكتبة':'Library items',
+    'الجوال':'Phone','التابلت':'Tablet','الحاسوب':'Computer','برنامج ويندوز':'Windows program'};
+  Object.keys(ENR).forEach(k=>{ EN[k]=ENR[k]; });
+
+  // ---- a rolling safe copy of the draft and the worksheet (kept small so it can never crowd out the real saves)
+  function snapTake(force){
+    try{
+      const d=load('arabic-eq-draft')||'', w=load(WS_KEY)||'';
+      if(!d&&!w) return;
+      if(d.length>SNAP_MAX||w.length>SNAP_MAX) return;
+      try{ if(d) JSON.parse(d); if(w) JSON.parse(w); }catch(e){ return; }   // never keep a broken copy
+      let old=null; try{ old=JSON.parse(load(SNAP)||'null'); }catch(e){}
+      if(old&&old.d===d&&old.w===w) return;
+      if(old&&!force&&(d.length+w.length)<0.3*((old.d||'').length+(old.w||'').length)&&Date.now()-old.t<3600000) return;   // a sudden emptiness is not saved over a good copy
+      localStorage.setItem(SNAP,JSON.stringify({t:Date.now(),d,w}));
+    }catch(e){}
+  }
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) snapTake(); });
+  window.addEventListener('pagehide',()=>snapTake());
+  setInterval(()=>{ if(!document.hidden) snapTake(); },300000);
+  setTimeout(()=>snapTake(),20000);
+  const snapGet=()=>{ try{ const s=JSON.parse(load(SNAP)||'null'); return s&&s.t?s:null; }catch(e){ return null; } };
+
+  async function backupObj(){
+    const keys={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(KEYRE.test(k)&&k!==SNAP) keys[k]=localStorage.getItem(k); } }catch(e){}
+    let lib=[]; try{ lib=await mlAll(); }catch(e){}
+    return {kind:'ame-backup',v:1,t:Date.now(),app:APP_VER,keys,lib};
+  }
+  function download(name,text){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'application/json'})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); }
+
+  async function refreshApp(){
+    snapTake(true);
+    try{ if('serviceWorker' in navigator){ for(const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } }catch(e){}
+    try{ if(window.caches){ for(const k of await caches.keys()) if(/^arabic-eq-/.test(k)) await caches.delete(k); } }catch(e){}
+    location.replace(location.href.split('#')[0].split('?')[0]+'?r='+Date.now());
+  }
+
+  // ---- the checks: each gives {st:'ok'|'warn'|'bad', msg, fix?} or null when it does not apply here
+  const FIXES={refresh:'حدّث وأعد التحميل',resetui:'أعد ضبط الواجهة',linkword:'اربط بـ Word',checkupd:'ابحث عن تحديث'};
+  async function chStorage(){
+    let ok=true; try{ localStorage.setItem('ame-rp-t','1'); ok=localStorage.getItem('ame-rp-t')==='1'; localStorage.removeItem('ame-rp-t'); }catch(e){ ok=false; }
+    if(!ok) return {st:'bad',msg:L('التخزين المحلي معطّل أو ممتلئ: لن تُحفظ إعداداتك ومعادلاتك. اسمح للموقع بالتخزين، ونزّل نسخة احتياطية.')};
+    let est=null; try{ est=await navigator.storage.estimate(); }catch(e){}
+    if(est&&est.quota){ const p=Math.round(est.usage/est.quota*100); const m=L('مساحة التخزين المستعملة')+': '+p+'%';
+      return p>80?{st:'warn',msg:m+'. '+L('قاربت المساحة على الامتلاء: نزّل نسخة احتياطية.')}:{st:'ok',msg:m+'.'}; }
+    return {st:'ok',msg:L('التخزين سليم.')};
+  }
+  async function chFonts(){
+    if(!document.fonts||!document.fonts.load) return null;
+    const bad=[];
+    for(const fam of ['Aref Ruqaa','IBM Plex Sans Arabic']){
+      try{ const r=await Promise.race([document.fonts.load('16px "'+fam+'"','ابتثجح'),new Promise(res=>setTimeout(()=>res(null),6000))]);
+        if(!r||!r.length||r.some(f=>f.status!=='loaded')) bad.push(fam); }catch(e){ bad.push(fam); } }
+    return bad.length?{st:'bad',msg:L('تعذّر تحميل الخطوط')+': '+bad.join(', '),fix:DESK?null:'refresh'}:{st:'ok',msg:L('الخطوط تعمل.')};
+  }
+  async function chUpdate(){
+    if(DESK) return null;
+    if(!ALONE) return {st:'ok',msg:L('تعمل داخل Claude: التحديث تلقائي.')};
+    if(/review-/.test(location.pathname)) return {st:'ok',msg:L('نسخة المراجعة')+' — '+L('الإصدار')+' '+WEB_BUILD+'.'};
+    let net=null; try{ const r=await fetch('sw.js?'+Date.now(),{cache:'no-store'}); if(r.ok){ const m=(await r.text()).match(/VERSION='(v\d+)'/); if(m) net=m[1]; } }catch(e){}
+    const reg=('serviceWorker' in navigator)?await navigator.serviceWorker.getRegistration().catch(()=>null):null;
+    let cached=false; try{ cached=!!window.caches&&(await caches.keys()).some(k=>/^arabic-eq-/.test(k)); }catch(e){}
+    if(net&&net!==WEB_BUILD) return {st:'bad',msg:L('نسختك')+' '+WEB_BUILD+' '+L('والأحدث')+' '+net+'.',fix:'refresh'};
+    if(location.protocol==='https:'&&(!reg||!cached)) return {st:'warn',msg:L('العمل بلا إنترنت غير مفعّل: لم تُحفظ نسخة للمحرر في الجهاز.'),fix:'refresh'};
+    return net?{st:'ok',msg:L('أحدث إصدار')+' ('+WEB_BUILD+').'}:{st:'warn',msg:L('تعذّر الاتصال لمعرفة أحدث إصدار.')+' '+WEB_BUILD};
+  }
+  function chUI(){
+    const kp=UIP.k.p||[], custom=kp.some(o=>o&&Object.keys(o).length)||(UIP.d.hide&&UIP.d.hide.length)||(UIP.d.ord&&UIP.d.ord.length)||(UIP.d.prom&&UIP.d.prom.length);
+    if(!custom) return {st:'ok',msg:L('الواجهة على أصلها.')};
+    const keys=[].concat(kpList(0),kpList(1)).map(e=>e[0]);
+    if(!keys.includes('@Backspace')||!keys.includes('@Enter')) return {st:'bad',msg:L('في واجهتك المخصّصة مفاتيح أساسية ناقصة (مسح أو إدخال).'),fix:'resetui'};
+    const SP=new Set(['@Backspace','@Enter',' ','@dpad','@Tab','@szu','@szd','@col','@fnt','@more','@empty']), cnt={}; keys.forEach(k=>{ cnt[k]=(cnt[k]||0)+1; });
+    let dup=0, empty=keys.filter(k=>k==='@empty').length;   // a key put by the user that is now on the pad twice
+    kp.forEach(o=>Object.keys(o||{}).forEach(i=>{ const k=o[i]&&o[i][0]; if(k&&!SP.has(k)&&cnt[k]>1){ dup++; cnt[k]=0; } }));
+    if(dup||empty>8) return {st:'warn',msg:L('في واجهتك المخصّصة مفاتيح مكررة أو فارغة كثيرة.'),fix:'resetui'};
+    return {st:'ok',msg:L('الواجهة المخصّصة سليمة.')};
+  }
+  async function chPen(){
+    if(DESK||!ALONE||location.protocol==='file:') return null;
+    try{ const r=await fetch('hw/hw-model.bin',{method:'HEAD',cache:'no-store'}); if(!r.ok) throw 0; return {st:'ok',msg:L('القلم (بخط اليد) جاهز.')}; }
+    catch(e){ return {st:'bad',msg:L('ملف نموذج القلم (بخط اليد) لم يُحمَّل.'),fix:'refresh'}; }
+  }
+  async function chMic(){
+    try{ if(!navigator.permissions) return null; const s=await navigator.permissions.query({name:'microphone'});
+      return s.state==='denied'?{st:'warn',msg:L('الميكروفون ممنوع: اسمح به من إعدادات الموقع في المتصفح.')}:{st:'ok',msg:L('الميكروفون مسموح أو لم يُطلب بعد.')}; }catch(e){ return null; }
+  }
+  async function chWord(){
+    if(!DESK||!DESK.info) return null;
+    const i=await DESK.info();
+    if(!i.hasWord) return {st:'warn',msg:L('لم يُعثر على Word على هذا الجهاز: الربط غير ممكن.')};
+    if(!i.linked) return {st:'bad',msg:L('المحرر غير مربوط بـ Word.'),fix:'linkword'};
+    return {st:'ok',msg:L('الربط بـ Word سليم.')};
+  }
+  async function chDesk(){
+    if(!DESK||!DESK.version) return null;
+    let v=''; try{ v=await DESK.version(); }catch(e){}
+    let store=false; try{ store=!!(await DESK.info()).store; }catch(e){}
+    return store?{st:'ok',msg:L('نسخة المتجر: تُحدَّث من متجر Microsoft.')+' '+v}:{st:'ok',msg:L('إصدار البرنامج')+' '+v,fix:'checkupd'};
+  }
+  async function runChecks(){
+    const list=[[chStorage],[chFonts],[chUpdate],[chUI],[chPen],[chMic],[chWord],[chDesk]], out=[];
+    for(const [f] of list){ try{ const r=await f(); if(r) out.push(r); }catch(e){ out.push({st:'warn',msg:L('تعذّر الفحص.')}); } }
+    return out;
+  }
+
+  function reportText(res){
+    const de=document.documentElement.getAttribute('data-dev')||'', plat=DESK?L('برنامج ويندوز'):(de==='phone'?L('الجوال'):de==='tablet'?L('التابلت'):L('الحاسوب'));
+    let nk=0; try{ for(let i=0;i<localStorage.length;i++) if(KEYRE.test(localStorage.key(i))) nk++; }catch(e){}
+    const mark={ok:'[OK]',warn:'[!]',bad:'[X]'};
+    return [L('تقرير إصلاح — محرر المعادلات العربي'),
+      L('الإصدار')+': '+APP_VER+' / '+L('البناء')+': '+WEB_BUILD,
+      L('المنصة')+': '+plat+' ('+de+')',
+      L('الشاشة')+': '+innerWidth+'x'+innerHeight+' @'+(window.devicePixelRatio||1),
+      L('الاتصال')+': '+(navigator.onLine?L('متصل'):L('غير متصل')),
+      'UA: '+navigator.userAgent,
+      L('المفاتيح المحفوظة')+': '+nk,
+      '',L('النتائج')+':'].concat(res.map(r=>mark[r.st]+' '+r.msg)).join('\n');
+  }
+
+  window.repairOpen=function(){
+    uiModal((box,done)=>{
+      box.classList.add('rp');
+      const snapLine=()=>{ const s=snapGet(); return s?L('آخر نسخة تلقائية')+': '+new Date(s.t).toLocaleString(uiLang==='en'?'en-GB':'ar'):L('لا توجد نسخة تلقائية بعد.'); };
+      box.innerHTML=`<h3>${L('وضع الإصلاح')}</h3><p class="rp-n">${L('يفحص المحرر ويصلح الأعطال الشائعة. عملك لا يُمسح: تُحفظ نسخة منه قبل أي إصلاح.')}</p>
+        <div class="rp-sec"><button type="button" class="btn primary" data-a="run">${L('افحص الآن')}</button></div>
+        <div class="rp-res"></div>
+        <h4>${L('نسخة احتياطية لعملك')}</h4><p class="rp-n rp-snap">${esc(snapLine())}<br>${L('النسخة التلقائية تُحفظ في هذا الجهاز فقط، والملف هو الأضمن.')}</p>
+        <div class="rp-sec"><button type="button" class="btn" data-a="bk">${L('نزّل نسخة احتياطية')}</button><button type="button" class="btn" data-a="rs">${L('استعد من ملف')}</button><button type="button" class="btn" data-a="sn">${L('استعد آخر نسخة تلقائية')}</button></div>
+        <input type="file" accept=".json,application/json" hidden id="rpFile">
+        <h4>${L('تقرير للدعم')}</h4><div class="rp-sec"><button type="button" class="btn" data-a="rep">${L('انسخ التقرير')}</button></div>
+        <div class="ui-mdl-r"><button type="button" class="btn" data-a="x">${L('إغلاق')}</button></div>`;
+      const res=box.querySelector('.rp-res'); let last=[];
+      const row=(r,i)=>`<div class="rp-r rp-${r.st}"><b>${r.st==='ok'?'✓':r.st==='warn'?'⚠':'✗'}</b><span>${esc(r.msg)}</span>${r.fix?`<button type="button" class="btn sm" data-fix="${i}">${L(FIXES[r.fix])}</button>`:''}</div>`;
+      const run=async()=>{ res.innerHTML=`<p class="rp-n">${L('جارٍ الفحص…')}</p>`; last=await runChecks(); res.innerHTML=last.map(row).join(''); };
+      const fix=async f=>{
+        if(f==='refresh'){ if(await uiConfirm(L('سيُنزَّل أحدث إصدار ثم تُعاد الصفحة. تُحفظ نسخة من عملك قبل ذلك. المتابعة؟'),L('متابعة'))) await refreshApp(); }
+        else if(f==='resetui'){ if(await uiConfirm(L('تُعاد الواجهة إلى الأصل. المتابعة؟'),L('متابعة'))){ store('ame_ui_prev',load(LAY_CUR)||''); uiRead({}); uiSave(); location.reload(); } }
+        else if(f==='linkword'){ DESK.linkWord(); setStatus(L('بدأ ربط Word. أغلق Word ثم افتحه من جديد.'),true); }
+        else if(f==='checkupd'){ DESK.checkUpdate(); } };
+      box.addEventListener('click',async e=>{
+        const fx=e.target.closest('[data-fix]'); if(fx){ fix(last[+fx.dataset.fix].fix); return; }
+        const b=e.target.closest('[data-a]'); if(!b) return; const a=b.dataset.a;
+        if(a==='x') done(null);
+        else if(a==='run') run();
+        else if(a==='bk'){ const o=await backupObj(); download('arabic-math-editor-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(o)); setStatus(L('حُفظت النسخة الاحتياطية في ملف.'),true); }
+        else if(a==='rs') box.querySelector('#rpFile').click();
+        else if(a==='sn'){ const s=snapGet(); if(!s){ setStatus(L('لا توجد نسخة تلقائية بعد.')); return; }
+          if(await uiConfirm(L('استعادة النسخة التلقائية تستبدل مسودتك وورقة عملك الحاليتين. المتابعة؟'),L('متابعة'))){ if(s.d) store('arabic-eq-draft',s.d); if(s.w) store(WS_KEY,s.w); location.reload(); } }
+        else if(a==='rep'){ const t=reportText(last.length?last:await runChecks());
+          try{ await navigator.clipboard.writeText(t); setStatus(L('نُسخ التقرير. الصقه في رسالة لمطوّر المحرر.'),true); }
+          catch(err){ const ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(x){} ta.remove(); setStatus(ok?L('نُسخ التقرير. الصقه في رسالة لمطوّر المحرر.'):L('تعذّر النسخ. حدّد النص وانسخه يدويًا.'),ok); } } });
+      box.querySelector('#rpFile').addEventListener('change',e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; const r=new FileReader();
+        r.onload=async()=>{ let o=null; try{ o=JSON.parse(r.result); }catch(x){} if(!o||o.kind!=='ame-backup'||o.v!==1||typeof o.keys!=='object'){ setStatus(L('الملف ليس نسخة احتياطية صالحة.')); return; }
+          if(!(await uiConfirm(L('الاستعادة من الملف تستبدل بياناتك الحالية. المتابعة؟'),L('متابعة')))) return;
+          snapTake(true); Object.keys(o.keys).forEach(k=>{ if(KEYRE.test(k)&&k!==SNAP&&typeof o.keys[k]==='string') store(k,o.keys[k]); });
+          if(Array.isArray(o.lib)) for(const it of o.lib){ try{ await mlPut(it); }catch(x){} }
+          location.reload(); };
+        r.readAsText(f); e.target.value=''; });
+      run();
+    });
+  };
+  if(location.hash==='#repair') setTimeout(()=>window.repairOpen(),1500);   // support can send the link …/#repair
 })();
 
 
