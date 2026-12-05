@@ -7,14 +7,14 @@ s,n=re.subn(r'\s*<div class="sup">.*?</ul>\s*</div>','',s,flags=re.S); assert n=
 import base64
 MATHAR=base64.b64encode(open('/home/claude/math-editor/fonts/mathar.otf','rb').read()).decode()
 s=s.replace('</head>','<style>@font-face{font-family:"Mathar";src:url(data:font/otf;base64,'+MATHAR+');font-display:swap}</style></head>',1)
-tag='<script src="hw/pen-v3.js?v=1"></script>'; assert s.count(tag)==1
+tag='<script src="hw/pen-v3.js?v=2"></script>'; assert s.count(tag)==1
 board='''<script>(function(){function add(){var nav=document.getElementById('menubar');if(!nav||document.getElementById('mbBoard'))return;var b=document.createElement('button');b.type='button';b.id='mbBoard';b.className='mb-hwpen';b.title='السبورة الرياضية العربية: تفتح في المتصفح (تحتاج إنترنت)';b.textContent='🖍 السبورة';b.onclick=function(){window.open('https://editor.arabmathlab.com/board/','_blank')};var a=document.getElementById('mbLib');a?a.after(b):nav.appendChild(b)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(add,200)});else setTimeout(add,200)})();</script>
 '''
 s=s.replace('</head>','<style>#btnPen,#penHint{display:none!important}</style></head>',1)
-s=s.replace(tag,board+'<script src="https://prayersmith.github.io/math-editor/hw/pen-v3.js?v=1"></script>')
+s=s.replace(tag,board+'<script src="https://prayersmith.github.io/math-editor/hw/pen-v3.js?v=2"></script>')
 # PHONEOFF: the Windows program never uses the phone interface (it stays a separate version)
-for a,b in [("if(vw<=700||(coarse&&Math.min(vw,vh)<=500)) return 'phone';","if(vw<=700||(coarse&&Math.min(vw,vh)<=500)) return 'desk';"),
+for a,b in [("if(vw<=700||(coarse&&(Math.min(vw,vh)<=500||sc<=500))) return 'phone';","if(vw<=700||(coarse&&(Math.min(vw,vh)<=500||sc<=500))) return 'desk';"),
             ("if(coarse&&vw<=1400) return 'tablet';",""),
             ("const pref=load(DEV_KEY)||'auto';","let pref=load(DEV_KEY)||'auto'; if(pref==='phone') pref='auto';"),
             ("const order=['auto','desk','tablet','phone'];","const order=['auto','desk','tablet'];")]:
