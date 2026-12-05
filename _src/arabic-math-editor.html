@@ -5645,7 +5645,7 @@ $('btnClear').addEventListener('click',()=>{ sel=null; act(()=>{ doc={lines:[R()
 
 /* ---------------- export ---------------- */
 let stTimer=0;
-function setStatus(msg,ok){ const s=$('status'); s.textContent=msg; s.className='status'+(ok?' ok':''); clearTimeout(stTimer); if(msg&&document.documentElement.getAttribute('data-dev')==='phone') stTimer=setTimeout(()=>{ if(s.textContent===msg) s.textContent=''; },6000); }
+function setStatus(msg,ok){ const s=$('status'); s.textContent=msg; s.className='status'+(ok?' ok':''); clearTimeout(stTimer); if(msg&&document.documentElement.getAttribute('data-dev')==='phone') stTimer=setTimeout(()=>{ if(s.textContent===msg) s.textContent=''; },2000); }
 function hasContent(){ return doc.lines.some(r=>!emptyDeep(r)); }
 function targetLines(){ return hasSel()?selectedLines():doc.lines.map(clone); }
 const linesHaveContent=lines=>lines.some(r=>!emptyDeep(r));
