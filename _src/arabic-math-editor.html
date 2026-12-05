@@ -6346,13 +6346,13 @@ const KEYS=[
 const KEYS2=[
   ['@Backspace','⌫','fn'],['@szu','<span class="aa">A<i>+</i></span>','fn'],['@szd','<span class="aa sm">A<i>−</i></span>','fn'],['@col','','fn col'],['@fnt','خط','fn'],['@Tab','التالي','fn'],
   ['∪'],['∩'],['∈'],['∉'],['⊂'],['∅'],
-  ['ب'],['ط'],['ن'],['ح'],['π'],['θ'],
+  ['ب'],['ط'],['%'],['ح'],['π'],['θ'],
   ['@fn:جا','جا','fn'],['@fn:جتا','جتا','fn'],['@fn:ظا','ظا','fn'],['@fn:لو','لو','fn'],['°'],['∴'],
   ['∠'],['△'],['⊥'],['∥'],['⇒'],['∘'],
   ['@sg:m2605'],['ع'],['@dpad','','fn dpad'],['@Enter','↵','fn'],['@big:∫','∫','fn'],
   ['@more','أساسية','fn'],['@fn:نق','نق','fn'],['@big:∑','∑','fn'],['ج']
 ];
-function kpList(p){ const o=UIP.k.p[p]||{}; return [KEYS,KEYS2][p].map((e,i)=>o[i]||e); }   // the keys of a page with the user's changes applied
+function kpList(p){ const o=UIP.k.p[p]||{}, ph=document.documentElement.getAttribute('data-dev')==='phone'; return [KEYS,KEYS2][p].map((e,i)=>o[i]||(ph&&p===0&&e[0]==='@more'?['°']:ph&&p===1&&e[0]==='°'?['|']:e)); }   // phone: the strip's «رموز» tab replaces the «رموز» key, whose place takes °, and ° moves out of page 2 for |   // the keys of a page with the user's changes applied
 // two pages only; the shift and alpha layers are gone (their places hold the limits and calculus groups)
 const KP_SH={}, KP_AL={};
 const KP_IV=[['[','[',false,false],['[','[',true,true],['[','[',false,true],['[','[',true,false],['(','[',false,false],['[','(',false,false]];
@@ -10479,7 +10479,7 @@ function wsEqDigApply(val){ const to=val.slice(-2)==='ar'?'ar':'en', all=val.ind
   function kpEdit(on){ if(!isPh()) return; kpEd=!!on; if(on){ kpSnap=JSON.stringify(UIP.k); kpMode=''; fold=false; } $('keypad').classList.toggle('kp-edit',kpEd); kpBar(); renderKeypad(); }
   window.kpEditOn=()=>kpEdit(true);
   /* ---- phone look and helpers: tabs + recent-symbols strip, context bar, key colours, one-hand mode, swipe, key bubble ---- */
-  const RK='ame_kp_recent', HK='ame_kp_hand', SEED=['∞','≤','≥','π','θ','α','≠','±'];
+  const RK='ame_kp_recent', HK='ame_kp_hand', SEED=['π','∞','@fn:نق','{','}'], SEEDE={'@fn:نق':['@fn:نق','نق','fn']};
   const RECQ=/^[0-9٠-٩\s+\-−×÷=().,،:;\/^_a-zA-Zء-يً-ْ]$/, FNREC=/^@(fn:|big:|sqrt$|lim$|cbrt$|sq$|ssup$|sg:|fx:)/;
   let rec=[], hand=''; try{ rec=JSON.parse(load(RK)||'[]').filter(x=>typeof x==='string'&&x.length<=40).slice(0,10); }catch(e){} try{ hand=load(HK)||''; }catch(e){}
   const recAdd=k=>{ if(rec[0]===k) return false; rec=[k].concat(rec.filter(x=>x!==k)).slice(0,10); store(RK,JSON.stringify(rec)); return true; };
@@ -10488,7 +10488,7 @@ function wsEqDigApply(val){ const to=val.slice(-2)==='ar'?'ar':'en', all=val.ind
   const SRCH='<svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
   function stripHTML(){ const ch=rec.concat(SEED.filter(x=>!rec.includes(x))).slice(0,9);
     return `<div class="kp-top"><div class="kp-seg"><button type="button" class="kp-tab${kpPage?'':' on'}" data-t="0">${L('أساسي')}</button><button type="button" class="kp-tab${kpPage?' on':''}" data-t="1">${L('رموز')}</button></div><button type="button" class="kp-srch" aria-label="${L('بحث')}">${SRCH}</button><div class="kp-rec">`
-      +ch.map(k=>{ const e=[...KEYS,...KEYS2].find(x=>x[0]===k)||[k]; return `<button type="button" class="kp-fv" data-k="${esc(k)}">${keyFace(e)}</button>`; }).join('')
+      +ch.map(k=>{ const e=SEEDE[k]||[...KEYS,...KEYS2].find(x=>x[0]===k)||[k]; return `<button type="button" class="kp-fv" data-k="${esc(k)}">${keyFace(e)}</button>`; }).join('')
       +`</div><button type="button" class="kp-hand" aria-label="${L('وضع اليد الواحدة')}">${hand==='r'?'◨':hand==='l'?'◧':'▣'}</button></div>`; }
   function ctxNode(){ try{ const q=cur.row.items.length===1&&cur.row.items[0].t==='mat'&&!cur.row.items[0].sd?cur.row.items[0]:null; if(q) return q; const p=cur.row._p; return p&&['frac','sqrt','root','mat'].includes(p.t)&&!p.sd?p:null; }catch(e){ return null; } }
   function ctxHTML(){ const n=ctxNode(); if(!n) return ''; const B=(a,t)=>`<button type="button" class="kp-cx" data-x="${a}">${L(t)}</button>`;
@@ -10734,7 +10734,7 @@ try{
     { sel: ['#keypad'], t: 'لوحة المفاتيح', p: 'الأرقام والعمليات والحرفان س وص. ما تحتاجه كثيرًا ظاهر على المفاتيح، وأقاربه تحت الضغطة الطويلة.' },
     { sel: ['#keypad [data-k="≤"]'], t: 'المقارنة', p: 'مفتاح ≤ يعطي بالضغطة الطويلة ≥ < > ≠.' },
     { sel: ['#keypad [data-k="@lim"]', '#keypad [data-k="@big:∫"]'], t: 'النهايات والتفاضل والتكامل', p: '«نها» تحمل صور النهايات واللانهاية، و«∫» تحمل التكامل المحدد والمشتقات.' },
-    { sel: ['#keypad [data-k="@more"]'], t: 'رموز: الصفحة الثانية', p: 'فيها المجموعات ومجموعات الأعداد والمثلثات واللوغاريتم والهندسة والمنطق والحروف اليونانية.' },
+    { sel: ['#keypad [data-k="@more"]','#keypad .kp-tab[data-t="1"]'], t: 'رموز: الصفحة الثانية', p: 'فيها المجموعات ومجموعات الأعداد والمثلثات واللوغاريتم والهندسة والمنطق والحروف اليونانية.' },
     { sel: ['#keypad [data-k="/"]', '#keypad [data-k="^"]', '#keypad [data-k="_"]', '#keypad [data-k="@sqrt"]'], t: 'كسر وأُسس ودليل وجذر', p: 'اضغط «كسر» لبسط ومقام، و«أُسس» لرفع الرقم إلى قوة، و«دليل» لرقم سفلي، و√ للجذر. ثم اكتب داخل الخانة التي تظهر.' },
     { sel: ['#keypad button.lp'], t: 'ضغطة طويلة: رموز وحروف أكثر', p: 'المفاتيح التي في زاويتها نقطة صغيرة تحمل رموزًا وحروفًا أخرى. اضغط عليها مطوّلًا فتظهر قائمة صغيرة، ثم اختر منها، أو اسحب إصبعك إلى الرمز وارفعه.' },
     { sel: ['#keypad [data-k="@dpad"]'], t: 'السهم الأوسط', p: 'تنقّل به بين أجزاء المعادلة: يمينًا ويسارًا، وصعودًا ونزولًا بين البسط والمقام والأس.' },
