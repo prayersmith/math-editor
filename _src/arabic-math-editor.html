@@ -6352,7 +6352,7 @@ const KEYS2=[
   ['@sg:m2605'],['ع'],['@dpad','','fn dpad'],['@Enter','↵','fn'],['@big:∫','∫','fn'],
   ['@more','أساسية','fn'],['@fn:نق','نق','fn'],['@big:∑','∑','fn'],['ج']
 ];
-function kpList(p){ const o=UIP.k.p[p]||{}, ph=document.documentElement.getAttribute('data-dev')==='phone'; return [KEYS,KEYS2][p].map((e,i)=>o[i]||(ph&&p===0&&e[0]==='@more'?['°']:ph&&p===1&&e[0]==='°'?['|']:e)); }   // phone: the strip's «رموز» tab replaces the «رموز» key, whose place takes °, and ° moves out of page 2 for |   // the keys of a page with the user's changes applied
+function kpList(p){ const o=UIP.k.p[p]||{}, ph=document.documentElement.getAttribute('data-dev')==='phone'; return [KEYS,KEYS2][p].map((e,i)=>o[i]||(ph&&p===0&&e[0]==='@more'?['@fn:لو','لو','fn']:ph&&p===1&&e[0]==='@fn:لو'?['|']:e)); }   // phone: the strip's «رموز» tab replaces the «رموز» key, whose place takes لو, and لو moves out of page 2 for |   // the keys of a page with the user's changes applied
 // two pages only; the shift and alpha layers are gone (their places hold the limits and calculus groups)
 const KP_SH={}, KP_AL={};
 const KP_IV=[['[','[',false,false],['[','[',true,true],['[','[',false,true],['[','[',true,false],['(','[',false,false],['[','(',false,false]];
@@ -6372,7 +6372,7 @@ const KP_LP={
      'ص':['@fx:\\tld{ص}','@sg:m1001','@sg:m1004'],'@sg:m1001':['ص','@fx:\\tld{ص}','@sg:m1004'],   // phone: the second sad is the main key, the old one moved into its long press
      '@lim':['@fx:\\lim{س → أ}','@fx:\\lim{س → ∞}','@fx:\\lim{س → 0}','@fx:\\lim{س → أ^{+}}','@fx:\\lim{س → أ^{-}}','∞'],
      '@big:∫':['@fx:\\int{أ}{ب}','∬','@fx:\\int{أ}{ب} \\int{ج}{د}'],
-     '@Tab':['@back']},
+     '@Tab':['@back'],'@fn:لو':['@fn:ln','@fx:\\fn{لو}_{أ}','@fx:\\fn{لو}_{10}','@fx:\\fn{لو}_{2}','@fx:\\fn{لو}_{هـ}','@sg:m2013']},
   p2:{'@big:∫':['@fx:\\int{أ}{ب}','∬','@fx:\\int{أ}{ب} \\int{ج}{د}'],'∴':['∵'],'ب':['@sg:45','@sg:m2602','@sg:m1006',...FAM('ب')],
      '@sg:m2605':['@sg:m1022','@sg:m2604','@sg:m1008','@sg:49'],
      '@fn:نق':['@sg:m2043','@sg:31','@sg:33','@sg:50','@sg:m1016'],
