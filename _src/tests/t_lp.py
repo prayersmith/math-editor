@@ -15,7 +15,7 @@ with sync_playwright() as p:
         bb=pg.locator(sel).first.bounding_box(); x=bb['x']+bb['width']/2;y=bb['y']+bb['height']/2
         tp('touchStart',x,y); pg.wait_for_timeout(hold); return x,y
     n_lp=pg.evaluate("document.querySelectorAll('#keypad button.lp').length"); print('keys with dot',n_lp)
-    lp('#keypad [data-k="≤"]'); print('popup',pg.evaluate("document.querySelector('.kp-lp')?document.querySelector('.kp-lp').children.length:0"))
+    lp('#keypad button[data-k0="≤"]'); print('popup',pg.evaluate("document.querySelector('.kp-lp')?document.querySelector('.kp-lp').children.length:0"))
     pg.screenshot(path=SH+'/lp1.png')
     it=pg.locator('.kp-lp button').first.bounding_box(); tp('touchMove',it['x']+it['width']/2,it['y']+it['height']/2); pg.wait_for_timeout(150); print('hot',pg.evaluate("[...document.querySelectorAll('.kp-lp button')].map(c=>c.className).join(',')")); tp('touchEnd',0,0); pg.wait_for_timeout(300)
     print('hot',pg.evaluate("[...document.querySelectorAll('.kp-lp button')].map(c=>c.className).join(',')")); print('popup closed',pg.evaluate("!document.querySelector('.kp-lp')"),'glyph nodes',pg.evaluate("document.querySelectorAll('#editor svg, #stage svg').length"))

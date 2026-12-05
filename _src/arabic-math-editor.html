@@ -900,11 +900,44 @@ html:not([data-dev="phone"]) .mb-prom .ic{width:17px;height:17px}
 .ui-cu-tabs{display:flex;gap:6px;margin-bottom:8px}
 .ui-cu-tabs .btn.on{background:var(--accent);color:var(--accent-ink)}
 #kpEditBar{position:fixed;inset:6px 6px auto 6px;z-index:150;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:var(--panel,#fff);color:inherit;border:1px solid var(--line,#ccc);border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.25);font-size:13px;line-height:1.5}#kpEditBar span{flex:1 1 100%}
-#keypad.kp-edit{touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}#keypad.kp-edit button{position:relative;animation:kpw .28s ease-in-out infinite alternate}#keypad.kp-edit button:nth-child(2n){animation-delay:-.14s}@keyframes kpw{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
-@media (prefers-reduced-motion:reduce){#keypad.kp-edit button{animation:none;outline:1px dashed currentColor}}
+#keypad.kp-edit{touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}#keypad.kp-edit button[data-k0]{position:relative;animation:kpw .28s ease-in-out infinite alternate}#keypad.kp-edit button[data-k0]:nth-child(2n){animation-delay:-.14s}@keyframes kpw{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+@media (prefers-reduced-motion:reduce){#keypad.kp-edit button[data-k0]{animation:none;outline:1px dashed currentColor}}
 #keypad.kp-edit button.kp-drag{animation:none;opacity:.5;transform:scale(1.08);z-index:3}#keypad.kp-edit button.kp-over{outline:2px solid #1565c0}
 .kp-x{position:absolute;top:-6px;inset-inline-start:-6px;width:22px;height:22px;border-radius:50%;background:#c62828;color:#fff;font-size:16px;line-height:21px;text-align:center;z-index:2}.kp-x::after{content:'';position:absolute;inset:-8px}
 .kp-empty{visibility:hidden}#keypad.kp-edit .kp-empty{visibility:visible;border:2px dashed #888;background:transparent;font-size:22px;opacity:.8}
+/* phone look: coloured key families, strip, context bar, bubble */
+html[data-dev="phone"] #keypad button[data-c]{border-radius:12px;border:1px solid light-dark(rgba(15,40,70,.10),rgba(255,255,255,.08));box-shadow:0 1px 0 light-dark(rgba(15,40,70,.14),rgba(0,0,0,.55)),0 3px 6px -3px light-dark(rgba(15,40,70,.25),rgba(0,0,0,.5));transition:transform .08s,box-shadow .08s;color:var(--ink)}
+html[data-dev="phone"] #keypad button[data-c]:active{transform:translateY(1px) scale(.96);box-shadow:inset 0 2px 4px light-dark(rgba(15,40,70,.25),rgba(0,0,0,.6))}
+html[data-dev="phone"] #keypad button[data-c=n]{background:light-dark(#fff,#2b3541);font-weight:600}
+html[data-dev="phone"] #keypad button[data-c=op]{background:light-dark(linear-gradient(#f2f5f9,#e6ecf3),linear-gradient(#26303b,#212a34));color:light-dark(#1f3a5f,#cfe0ff)}
+html[data-dev="phone"] #keypad button[data-c=st]{background:light-dark(linear-gradient(#dcf5ec,#c2eadc),linear-gradient(#1f4f44,#183c34));color:light-dark(#0b5d4b,#9ff0d6)}
+html[data-dev="phone"] #keypad button[data-c=tr]{background:light-dark(linear-gradient(#e9ecff,#d5dbfb),linear-gradient(#2d3366,#242952));color:light-dark(#2e3a9b,#c7ceff)}
+html[data-dev="phone"] #keypad button[data-c=fn]{background:light-dark(linear-gradient(#fff3dc,#ffe4b0),linear-gradient(#4d3d16,#3d3012));color:light-dark(#7a4a00,#ffd98a)}
+html[data-dev="phone"] #keypad button[data-c=md]{background:light-dark(linear-gradient(#e1f1ff,#c9e4fb),linear-gradient(#1f3d58,#192f45));color:light-dark(#0b4f8a,#a9d6ff)}
+html[data-dev="phone"] #keypad button[data-c=fmt]{background:light-dark(linear-gradient(#e8ecf1,#d9dfe7),linear-gradient(#323d49,#2a343f))}
+html[data-dev="phone"] #keypad button[data-c=del]{background:light-dark(linear-gradient(#fee7e4,#f9cdc8),linear-gradient(#5c2622,#4a1f1c));color:light-dark(#b3261e,#ff9a90)}
+html[data-dev="phone"] #keypad button[data-c=ent]{background:linear-gradient(#2fa675,#1f7d56);color:#fff;border-color:transparent}
+html[data-dev="phone"] #keypad button[data-c=more]{background:light-dark(linear-gradient(#ffeabf,#ffd78a),linear-gradient(#5c4616,#493711));color:light-dark(#6b4500,#ffd98a)}
+html[data-dev="phone"] #keypad button[data-c=sp]{background:light-dark(#f4f6f9,#232c36)}
+html[data-dev="phone"] #keypad.kp-shift button.alt{background:#fff1d6;color:#7a4a00;border-color:#e0a030}
+html[data-dev="phone"] #keypad.kp-alpha button.alt{background:#e3f0ff;color:#0b4f8a;border-color:#6aa2e8}
+html[data-dev="phone"] #keypad button[aria-pressed=true]{background:linear-gradient(135deg,#1aa383,#0e6658);color:#fff;border-color:transparent}
+html[data-dev="phone"] #keypad button.sft[aria-pressed=true]{background:#e0a030}html[data-dev="phone"] #keypad button.alp[aria-pressed=true]{background:#1565c0}
+html[data-dev="phone"] #keypad button.txt[aria-pressed=true]{background:#2e7d32}
+.kp-top{grid-column:1/-1;display:flex;align-items:center;gap:6px;min-height:0;margin-bottom:-6px}
+.kp-seg{display:flex;padding:2px;border-radius:12px;background:light-dark(#e3e9f0,#26303b);flex:0 0 auto}
+.keypad .kp-tab{height:26px!important;padding:0 12px!important;border:0!important;border-radius:10px!important;background:transparent!important;box-shadow:none!important;font:600 13px var(--f-ui)!important;color:var(--muted)!important}
+.keypad .kp-tab.on{background:linear-gradient(135deg,#1aa383,#0e6658)!important;color:#fff!important;box-shadow:0 2px 6px rgba(14,102,88,.4)!important}
+.keypad .kp-srch,.keypad .kp-hand{flex:0 0 30px;width:30px;height:30px!important;padding:0!important;border-radius:15px!important;background:light-dark(#e3e9f0,#26303b)!important;border:0!important;font-size:13px!important;color:var(--ink)!important}
+.kp-rec{display:flex;gap:5px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;direction:rtl}.kp-rec::-webkit-scrollbar{display:none}
+.keypad .kp-fv{flex:0 0 auto;min-width:34px;height:30px!important;padding:0 9px!important;border-radius:15px!important;font-size:17px!important;line-height:1!important;background:light-dark(#fff,#2b3541)!important;border:1px solid light-dark(rgba(15,40,70,.14),rgba(255,255,255,.1))!important;box-shadow:none!important}
+.kp-ctx{grid-column:1/-1;margin-bottom:-6px;display:flex;align-items:center;gap:6px;padding:0 8px;border-radius:12px;overflow-x:auto;scrollbar-width:none;background:linear-gradient(135deg,light-dark(#e3f6f0,#16352f),light-dark(#d2eee5,#12302a));border:1px solid light-dark(#a9dccb,#245b4d)}
+.kp-ctx b{font-size:12px;color:light-dark(#0b5d4b,#9ff0d6);white-space:nowrap}
+.keypad .kp-cx{flex:0 0 auto;height:28px!important;padding:0 11px!important;border-radius:14px!important;background:#0e6658!important;color:#fff!important;font:600 12px var(--f-ui)!important;border:0!important;box-shadow:none!important;white-space:nowrap}
+.kp-bub{position:fixed;z-index:120;min-width:52px;height:52px;padding:0 12px;display:flex;align-items:center;justify-content:center;transform:translateX(-50%);border-radius:14px;background:var(--panel,#fff);color:var(--ink,#111);box-shadow:0 8px 22px rgba(0,0,0,.35);font:28px "MF Two",Amiri,serif;pointer-events:none}.kp-bub svg{max-height:34px}
+@media (orientation:portrait){html[data-dev="phone"].ph-hand-r #keypad{width:86%;margin-left:auto}html[data-dev="phone"].ph-hand-l #keypad{width:86%;margin-right:auto}}
+@media (orientation:landscape) and (max-height:520px){.kp-rec,.kp-hand{display:none}}
+html[data-dev="phone"] .phbar{gap:6px;padding:6px}html[data-dev="phone"] .phbar .btn{border-radius:14px;box-shadow:0 2px 6px -3px rgba(15,40,70,.35)}html[data-dev="phone"] .phbar .btn.primary{background:linear-gradient(135deg,#1aa383,#0e6658);border-color:transparent;color:#fff}
 .ui-kg{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;direction:rtl}
 .ui-k{min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:18px;padding:2px;display:flex;align-items:center;justify-content:center}
 .ui-k svg{max-height:24px;max-width:100%}
@@ -10435,13 +10468,60 @@ function wsEqDigApply(val){ const to=val.slice(-2)==='ar'?'ar':'en', all=val.ind
     b.innerHTML=`<span>${L('تحرير المفاتيح: اسحب مفتاحًا فوق آخر ليتبدّلا، و− تُفرّغه، واضغط مفتاحًا لتعديله.')}</span><button type="button" class="btn sm" data-a="pg">${L('الصفحة')} ${pn(kpPage?2:1)} ⇄</button><button type="button" class="btn sm" data-a="undo">${L('تراجع')}</button><button type="button" class="btn sm primary" data-a="done">${L('تم')}</button>`; }
   function kpEdit(on){ if(!isPh()) return; kpEd=!!on; if(on){ kpSnap=JSON.stringify(UIP.k); kpMode=''; } $('keypad').classList.toggle('kp-edit',kpEd); kpBar(); renderKeypad(); }
   window.kpEditOn=()=>kpEdit(true);
+  /* ---- phone look and helpers: tabs + recent-symbols strip, context bar, key colours, one-hand mode, swipe, key bubble ---- */
+  const RK='ame_kp_recent', HK='ame_kp_hand', SEED=['∞','≤','≥','π','θ','α','≠','±'];
+  const RECQ=/^[0-9٠-٩\s+\-−×÷=().,،:;\/^_a-zA-Zء-يً-ْ]$/, FNREC=/^@(fn:|big:|sqrt$|lim$|cbrt$|sq$|ssup$|sg:|fx:)/;
+  let rec=[], hand=''; try{ rec=JSON.parse(load(RK)||'[]').filter(x=>typeof x==='string'&&x.length<=40).slice(0,10); }catch(e){} try{ hand=load(HK)||''; }catch(e){}
+  const recAdd=k=>{ if(rec[0]===k) return false; rec=[k].concat(rec.filter(x=>x!==k)).slice(0,10); store(RK,JSON.stringify(rec)); return true; };
+  const handApply=()=>{ const c=document.documentElement.classList; c.toggle('ph-hand-r',hand==='r'); c.toggle('ph-hand-l',hand==='l'); };
+  const CAT=e=>{ const k=e[0], c=e[2]||''; return k==='@Backspace'?'del':k==='@Enter'?'ent':['@szu','@szd','@col','@fnt','@Tab','@dpad','@sz'].includes(k)?'fmt':k==='@more'?'more':k===' '?'sp':(/\bnum\b/.test(c)||/^[0-9٠-٩]$/.test(k))?'n':(['/','^','_','@sqrt','@lim','@cbrt','@sq','@ssup','@mixed'].includes(k)||k.startsWith('@big:')||k.startsWith('@fx:'))?'st':k.startsWith('@fn:')?'tr':['@txt','@sel','@kb','@shift','@alpha','@undo','@clear','@back','@del'].includes(k)?'md':/\bfn\b/.test(c)?'fn':'op'; };
+  const SRCH='<svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
+  function stripHTML(){ const ch=rec.concat(SEED.filter(x=>!rec.includes(x))).slice(0,9);
+    return `<div class="kp-top"><div class="kp-seg"><button type="button" class="kp-tab${kpPage?'':' on'}" data-t="0">${L('أساسي')}</button><button type="button" class="kp-tab${kpPage?' on':''}" data-t="1">${L('رموز')}</button></div><button type="button" class="kp-srch" aria-label="${L('بحث')}">${SRCH}</button><div class="kp-rec">`
+      +ch.map(k=>{ const e=[...KEYS,...KEYS2].find(x=>x[0]===k)||[k]; return `<button type="button" class="kp-fv" data-k="${esc(k)}">${keyFace(e)}</button>`; }).join('')
+      +`</div><button type="button" class="kp-hand" aria-label="${L('وضع اليد الواحدة')}">${hand==='r'?'◨':hand==='l'?'◧':'▣'}</button></div>`; }
+  function ctxNode(){ try{ const q=cur.row.items.length===1&&cur.row.items[0].t==='mat'&&!cur.row.items[0].sd?cur.row.items[0]:null; if(q) return q; const p=cur.row._p; return p&&['frac','sqrt','root','mat'].includes(p.t)&&!p.sd?p:null; }catch(e){ return null; } }
+  function ctxHTML(){ const n=ctxNode(); if(!n) return ''; const B=(a,t)=>`<button type="button" class="kp-cx" data-x="${a}">${L(t)}</button>`;
+    return `<div class="kp-ctx"><b>${L(n.t==='frac'?'كسر':n.t==='mat'?'مصفوفة':'جذر')}</b>`+(n.t==='frac'?B('swap','بدّل البسط والمقام')+B('del','احذف الكسر'):n.t==='mat'?B('ar','+ صف')+B('ac','+ عمود')+B('dr','− صف')+B('dc','− عمود'):B('del','احذف الجذر'))+`</div>`; }
+  function ctxAct(a){ const n=ctxNode(); if(!n) return; const pr=n._pr, i=pr.items.indexOf(n);
+    act(()=>{
+      if(a==='swap'){ const t=n.c[0]; n.c[0]=n.c[1]; n.c[1]=t; }
+      else if(a==='del'){ const keep=n.t==='frac'?[]:n.c[n.c.length-1].items; pr.items.splice(i,1,...keep); cur={row:pr,i:i+keep.length}; }
+      else { const cols=n.cols, idx=cur.row._p===n?cur.row._ci:0, r=Math.floor(idx/cols), c=idx%cols;
+        if(a==='ar'){ n.c.splice((r+1)*cols,0,...Array.from({length:cols},()=>R())); n.r++; cur={row:n.c[(r+1)*cols+c],i:0}; }
+        else if(a==='dr'){ if(n.r>1){ n.c.splice(r*cols,cols); n.r--; cur={row:n.c[Math.min(r,n.r-1)*cols+c],i:0}; } }
+        else if(a==='ac'){ for(let k=n.r-1;k>=0;k--) n.c.splice(k*cols+c+1,0,R()); n.cols++; cur={row:n.c[r*n.cols+c+1],i:0}; }
+        else if(a==='dc'){ if(cols>1){ for(let k=n.r-1;k>=0;k--) n.c.splice(k*cols+c,1); n.cols--; cur={row:n.c[r*n.cols+Math.min(c,n.cols-1)],i:0}; } } } });
+    focusEd(); }
   const rk0=renderKeypad;
   renderKeypad=function(){ rk0(); const el=$('keypad'); if(el.hidden) return; const l=kpList(kpPage);
-    el.querySelectorAll('button').forEach((b,i)=>{ const e=l[i]; if(!e) return; b.dataset.i=i;
+    el.querySelectorAll('button').forEach((b,i)=>{ const e=l[i]; if(!e) return; b.dataset.i=i; b.dataset.c=CAT(e);
       if(isEmpty(e)){ b.classList.add('kp-empty'); b.innerHTML=kpEd?'+':''; b.tabIndex=-1; }
-      else if(kpEd&&!lockedK(e)) b.insertAdjacentHTML('beforeend','<span class="kp-x" aria-hidden="true">−</span>'); }); };
+      else if(kpEd&&!lockedK(e)) b.insertAdjacentHTML('beforeend','<span class="kp-x" aria-hidden="true">−</span>'); });
+    if(isPh()) el.insertAdjacentHTML('afterbegin',stripHTML()+ctxHTML()); };
+  let ctxSig=''; const sigNow=()=>{ const n=ctxNode(); return n?n.t+(n.t==='mat'?n.r+'x'+n.cols:''):''; };
+  const rd0=render; render=function(){ const r=rd0.apply(this,arguments); if(isPh()){ const g=sigNow(); if(g!==ctxSig){ ctxSig=g; try{ renderKeypad(); }catch(e){} } } return r; };
+  const tc0=typeChar; typeChar=function(ch){ try{ if(isPh()&&!kpEd&&typeof ch==='string'&&ch.length===1&&!RECQ.test(ch)&&recAdd(ch)) setTimeout(()=>renderKeypad(),0); }catch(e){} return tc0.apply(this,arguments); };
+  document.addEventListener('click',e=>{ if(kpEd||!isPh()||kpPage!==1) return; const b=e.target.closest&&e.target.closest('#keypad button[data-k0]'); const k=b&&b.dataset.k; if(k&&FNREC.test(k)&&recAdd(k)) setTimeout(()=>renderKeypad(),0); });
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#keypad .kp-top button,#keypad .kp-cx'); if(!b) return;
+    if(b.classList.contains('kp-fv')){ if(kpEd){ e.stopPropagation(); e.preventDefault(); } return; }
+    e.stopPropagation(); e.preventDefault();
+    if(b.classList.contains('kp-tab')){ kpPage=+b.dataset.t; renderKeypad(); if(kpEd) kpBar(); }
+    else if(b.classList.contains('kp-srch')){ if(window.openToolSearch) window.openToolSearch(); }
+    else if(b.classList.contains('kp-hand')){ hand=hand===''?'r':hand==='r'?'l':''; store(HK,hand); handApply(); }
+    else if(b.dataset.x) ctxAct(b.dataset.x); },true);
+  let sw=null, swAt=0, bub=null;
+  const bubOff=()=>{ if(bub){ bub.remove(); bub=null; } };
+  document.addEventListener('pointerdown',e=>{ sw=null; bubOff(); if(kpEd||!isPh()) return; const b=e.target.closest&&e.target.closest('#keypad button[data-k0]'); if(!b) return;
+    if(e.pointerType!=='mouse'){ try{ navigator.vibrate&&navigator.vibrate(6); }catch(x){}
+      const r=b.getBoundingClientRect(); bub=document.createElement('div'); bub.className='kp-bub'; bub.innerHTML=b.innerHTML.replace(/<sup[^>]*>.*?<\/sup>/g,'').replace(/<span class="kp-x".*?<\/span>/g,''); document.body.appendChild(bub);
+      const w=bub.offsetWidth; bub.style.left=Math.min(Math.max(r.left+r.width/2,w/2+4),innerWidth-w/2-4)+'px'; bub.style.top=Math.max(4,r.top-60)+'px'; setTimeout(bubOff,380); }
+    if(b.classList.contains('lp')||/^@(Backspace|dpad|sz)/.test(b.dataset.k||'')) return; sw={x:e.clientX,y:e.clientY,t:Date.now()}; },true);
+  document.addEventListener('pointerup',e=>{ bubOff(); const s=sw; sw=null; if(!s) return; const dx=e.clientX-s.x, dy=e.clientY-s.y;
+    if(Math.abs(dx)>70&&Math.abs(dy)<28&&Date.now()-s.t<600){ swAt=Date.now(); kpPage=dx<0?1:0; renderKeypad(); } },true);
+  document.addEventListener('click',e=>{ if(Date.now()-swAt<400&&e.target.closest&&e.target.closest('#keypad')){ e.stopPropagation(); e.preventDefault(); } },true);
   let dr=null;
-  const kbtn=t=>t&&t.closest&&t.closest('#keypad button');
+  const kbtn=t=>t&&t.closest&&t.closest('#keypad button[data-k0]');
   const clr=()=>document.querySelectorAll('#keypad .kp-over,#keypad .kp-drag').forEach(x=>x.classList.remove('kp-over','kp-drag'));
   ['pointerdown','pointermove','pointerup','pointercancel','click','contextmenu'].forEach(t=>document.addEventListener(t,e=>{
     if(!kpEd){ const b=kbtn(e.target); if(b&&b.classList.contains('kp-empty')&&(t==='click'||t==='pointerdown')){ e.stopPropagation(); e.preventDefault(); } return; }
@@ -10456,6 +10536,8 @@ function wsEqDigApply(val){ const to=val.slice(-2)==='ar'?'ar':'en', all=val.ind
       else if(d.rm){ o[d.i]=EMPTY.slice(); apply(); }
       else window.uiCustOpen({p:kpPage,i:d.i}); } },true));
   const ENY={'تحرير المفاتيح مباشرة…':'Edit keys directly…','تحرير المفاتيح: اسحب مفتاحًا فوق آخر ليتبدّلا، و− تُفرّغه، واضغط مفتاحًا لتعديله.':'Edit keys: drag a key onto another to swap, − empties a key, tap a key to edit it.','تراجع':'Undo'}; Object.keys(ENY).forEach(k=>{ EN[k]=ENY[k]; });
+  const ENZ={'أساسي':'Basic','رموز':'Symbols','بحث':'Search','وضع اليد الواحدة':'One-hand mode','مصفوفة':'Matrix','جذر':'Root','بدّل البسط والمقام':'Swap numerator and denominator','احذف الكسر':'Delete fraction','احذف الجذر':'Delete root','+ صف':'+ Row','+ عمود':'+ Column','− صف':'− Row','− عمود':'− Column'}; Object.keys(ENZ).forEach(k=>{ if(!EN[k]) EN[k]=ENZ[k]; });
+  handApply(); try{ renderKeypad(); }catch(e){}
   const ENX={'خصّص الواجهة':'Customize the interface','خصّص الواجهة…':'Customize the interface…','كل ما تغيّره يُحفظ على هذا الجهاز، وزر «إعادة الضبط» يعيد الأصل.':'Your changes are kept on this device. “Reset” brings back the original.','مجموعات الشريط':'Ribbon groups','أزرار الصف الرئيسي':'Main row buttons','لوحة مفاتيح الجوال':'Phone keypad','الصفحة':'Page','اضغط مفتاحًا لتعديله. المفاتيح الباهتة (التنسيق والاتجاهات والإدخال) تتحرك فقط.':'Tap a key to edit it. Dimmed keys are fixed.','المفتاح المحدد':'Selected key','هذا مفتاح أساسي ثابت.':'This key is fixed.','استبدال برمز':'Replace with symbol','طبّق':'Apply','اضغط المفتاح الآخر…':'Tap the other key…','بدّل مكانه مع مفتاح آخر':'Swap places with another key','الأصل':'Original','الضغط الطويل':'Long press','لا توجد قائمة':'No list','رموز مفصولة بمسافة':'Symbols separated by spaces','أضف':'Add','امسح الكل':'Clear all','الافتراضي':'Default','التخطيطات والمشاركة':'Layouts and sharing','اسم التخطيط':'Layout name','احفظ الحالي':'Save current','حذف':'Delete','تصدير إلى ملف':'Export to a file','استيراد من ملف':'Import from a file','إعادة الضبط':'Reset','تم':'Done','أعلى':'Up','أسفل':'Down','استُورد التخطيط.':'Layout imported.','الملف ليس تخطيطًا صالحًا.':'That file is not a valid layout.','اكتب اسمًا للتخطيط.':'Type a name for the layout.','إعادة الواجهة كلها إلى الأصل؟':'Reset the whole interface to the original?','مكتبتي':'My library','السبورة':'Whiteboard','القلم':'Pen','ورقة العمل':'Worksheet','أدرج':'Insert','وضع النص':'Text mode','الإملاء الصوتي':'Voice dictation','الحاسبة':'Calculator'};
   Object.keys(ENX).forEach(k=>{ EN[k]=ENX[k]; });
 })();
