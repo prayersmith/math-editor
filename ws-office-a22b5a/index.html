@@ -120,7 +120,7 @@ body{padding-bottom:30px}
 .tiptap .qlab{font-weight:700;user-select:none}
 .tiptap .qmark{font-weight:700;font-size:.85em;margin-inline-start:.8em;white-space:nowrap;user-select:none}
 .tiptap .alines{margin:0 0 .3em;cursor:pointer}
-.tiptap .alines .al{height:.81cm;border-bottom:1.5px dotted #000}
+.tiptap .alines .al{display:flow-root;height:.81cm;border-bottom:1.5px dotted #000}
 .tiptap .stuh{display:flex;align-items:center;gap:14px;margin:.2em 0 .4em;cursor:pointer}
 .tiptap .stuh .stuf{flex:1;display:flex;gap:16px;font-weight:700}
 .tiptap .stuh .sf{display:flex;flex:1;gap:4px;align-items:baseline}.tiptap .stuh .sf.first{flex:2}
@@ -244,7 +244,7 @@ body{padding-bottom:30px}
 .pop.hdp{max-height:60vh;overflow:auto;max-width:min(92vw,520px)}.pop.hdp b{display:block;padding:6px 10px 2px;color:#456;font-size:12px}.pop.hdp button{white-space:normal;text-align:start}
 .pop.bgp b{display:block;padding:4px 6px 2px;font-size:12px;color:#5b6474}.pal{display:grid;grid-template-columns:repeat(10,22px);gap:3px;padding:2px 6px}.pal button{width:22px;height:22px;padding:0!important;border:1px solid #c8ccd2!important;border-radius:3px}.pal button:hover{outline:2px solid var(--acc)}.pop.bgp .row{display:flex;align-items:center;gap:2px;padding:0 6px}.pop.bgp .row span{font-size:13px;color:#5b6474;margin-inline-end:4px}.pop.bgp .row button{padding:4px 8px}
 .dlg .ft{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}.dlg .ft button{font:inherit;height:36px;min-width:84px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#f7f8fa;cursor:pointer}.dlg .ft button.pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
-.ProseMirror [data-pf]{border:1px solid var(--pc,#000);padding:3pt 6pt}.ProseMirror [data-pf=double]{border:3px double var(--pc,#000)}.ProseMirror [data-pf=thick]{border-width:2.5px}.ProseMirror [data-pf=dashed]{border-style:dashed}.ProseMirror [data-pf=round]{border-radius:10px}.ProseMirror [data-ps]:not([data-pf]){padding:2pt 6pt}
+.ProseMirror [data-pf]{border:1px solid var(--pc,#000);padding:3pt 6pt}.ProseMirror [data-pf=double]{border:4.5px double var(--pc,#000)}.ProseMirror [data-pf=thick]{border-width:2.5px}.ProseMirror [data-pf=dashed]{border-style:dashed}.ProseMirror [data-pf=round]{border-radius:10px}.ProseMirror [data-ps]:not([data-pf]){padding:2pt 6pt}
 .hfc{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:4px 0;font-size:13px}.hfc span{color:#5b6474}.hfc button{padding:3px 8px;border:1px solid var(--line);border-radius:12px;background:#f4f6f9}.fline .hff{border-top:1px solid #000}
 .pop.menu hr{border:0;border-top:1px solid var(--line);margin:3px 0}.pop.menu button:disabled{opacity:.4}
 #tgGrid{display:grid;grid-template-columns:repeat(8,18px);gap:3px;direction:rtl}#tgGrid i{width:18px;height:18px;border:1px solid #9aa3ae;background:#fff}#tgGrid i.on{background:#cfe7e1;border-color:var(--acc)}#tgLbl{text-align:center;font-size:12.5px;color:#4b5462}
@@ -424,7 +424,7 @@ body{padding-bottom:30px}
 <div class="pop menu" id="sepPop" hidden><button data-ss="line">ـــــ خط</button><button data-ss="dash">- - - شرطات</button><button data-ss="dot">· · · · نقاط</button><button data-ss="double">═══ مزدوج</button><button data-ss="thick">▬▬ عريض</button><button data-ss="none">سطر فارغ فقط</button></div>
 <div class="pop menu hdp" id="hdPop" hidden></div>
 <div class="pop menu bgp" id="pbxPop" hidden><b>إطار الفقرة</b><button data-pf="">بلا إطار</button><button data-pf="single">▭ مفرد</button><button data-pf="double">◫ مزدوج</button><button data-pf="thick">■ سميك</button><button data-pf="dashed">┅ متقطع</button><button data-pf="round">▢ مستدير الزوايا</button><div class="row">لون الإطار <input type="color" id="pfC" value="#000000"></div><b>تظليل</b><div class="pal" id="psPal"></div><button data-ps="">بلا تظليل</button></div>
-<div class="pop menu" id="fsPop" hidden><button data-fs="0">كلاسيكي هادئ <small>أميري / عارف رقعة · ١٨</small></button><button data-fs="1">مدرسي واضح <small>تجوّل / القاهرة · ٢٠</small></button><button data-fs="2">رسمي عصري <small>المراعي / المسيري · ١٨</small></button><button data-fs="3">كوفي أنيق <small>نوتو كوفي / ريم كوفي · ١٧</small></button><button data-fs="4">نسخ مريح للقراءة <small>شهرزاد / لطيف · ٢١</small></button><button data-fs="5">للصغار: كبير ومرح <small>بالو بهيجان / مرحي · ٢٣</small></button><button data-fs="6">مضغوط لتوفير الورق <small>تجوّل · ١٥</small></button><hr><button data-fs="x">الخط الأصلي للورقة</button></div>
+<div class="pop menu" id="fsPop" hidden><button data-fs="0">كلاسيكي هادئ <small>أميري / عارف رقعة، حجم ١٨</small></button><button data-fs="1">مدرسي واضح <small>تجوّل / القاهرة، حجم ٢٠</small></button><button data-fs="2">رسمي عصري <small>المراعي / المسيري، حجم ١٨</small></button><button data-fs="3">كوفي أنيق <small>نوتو كوفي / ريم كوفي، حجم ١٧</small></button><button data-fs="4">نسخ مريح للقراءة <small>شهرزاد / لطيف، حجم ٢١</small></button><button data-fs="5">للصغار: كبير ومرح <small>بالو بهيجان / مرحي، حجم ٢٣</small></button><button data-fs="6">مضغوط لتوفير الورق <small>تجوّل، حجم ١٥</small></button><hr><button data-fs="x">الخط الأصلي للورقة</button></div>
 <div class="pop menu" id="wmPop" hidden><button data-wm="سري">سري</button><button data-wm="عاجل">عاجل</button><button data-wm="لا تنسخ">لا تنسخ</button><button data-wm="نموذج">نموذج</button><button data-wm="مسودة">مسودة</button><button data-wm="اختبار">اختبار</button><hr><button data-wm="?">علامة مائية مخصصة…</button><button data-wm="">إزالة العلامة المائية</button></div>
 <div class="pop sym" id="symPop" hidden></div>
 <div class="pop menu tsh" id="tshPop" hidden></div>
@@ -565,6 +565,6 @@ body{padding-bottom:30px}
     <div class="ft"><button id="bdOk" class="pri">موافق</button><button id="bdCancel">إلغاء</button></div>
   </div>
 </div>
-<script src="ws.js?v=84"></script>
+<script src="ws.js?v=85"></script>
 </body>
 </html>
