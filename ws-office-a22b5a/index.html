@@ -161,8 +161,9 @@ body{padding-bottom:30px}
 .tiptap .qset[data-bk="1"]:not([data-lay="list"]){--bo:2.5px solid #000}
 .tiptap .qset[data-tw="85"]{--tw:85%}.tiptap .qset[data-tw="70"]{--tw:70%}.tiptap .qset[data-tw="55"]{--tw:55%}
 .tiptap .qset[data-rhm="1.3"]{--rh:1.3}.tiptap .qset[data-rhm="1.7"]{--rh:1.7}
-.tiptap .qset[data-set="tf"]:not([data-lay="list"]) :is(.qrow,.qthd){grid-template-columns:7% 1fr 26%;column-gap:0;align-items:stretch;padding:0;min-height:calc(.95cm * var(--rh,1))}
-.tiptap .qset[data-set="tf"][data-tfs="n"]:not([data-lay="list"]) :is(.qrow,.qthd){grid-template-columns:7% 1fr}
+.tiptap .qset[data-set="tf"]:not([data-lay="list"]) :is(.qrow,.qthd){grid-template-columns:var(--nw,7%) 1fr var(--bw,26%);column-gap:0;align-items:stretch;padding:0;min-height:calc(.95cm * var(--rh,1))}
+.tiptap .qset[data-set="tf"][data-tfs="n"]:not([data-lay="list"]) :is(.qrow,.qthd){grid-template-columns:var(--nw,7%) 1fr}
+.tiptap .qset[data-set="mcq"]:not([data-lay="list"]) .qrow:has(>.qrn){grid-template-columns:var(--nw,auto) repeat(var(--k,4),1fr)}
 .tiptap .qset:not([data-lay="list"]) :is(.qrow,.qthd){display:grid;margin-inline:0;width:var(--tw,100%);box-sizing:border-box;border-inline:var(--bo);border-bottom:var(--b)}
 .tiptap .qset[data-set="mcq"]:not([data-lay="list"]) .qrow{padding:4px 0;min-height:calc(.95cm * var(--rh,1))}
 .tiptap .qset:not([data-lay="list"]) :is(.qsh + .qthd,.qsh + .qrow){border-top:var(--bo)}
@@ -321,6 +322,15 @@ body{padding-bottom:30px}
 .pop.tsh div{display:flex;flex-wrap:wrap;gap:4px;padding:4px}.pop.tsh div button{min-width:38px;font-size:20px;justify-content:center}.pop.tsh b{display:block;padding:4px 8px;font-size:12px;opacity:.7}
 #outList .orow{display:flex;gap:8px;align-items:center;padding:4px 2px;cursor:pointer}#outList .orow span{flex:1}
 
+#tcr{position:fixed;z-index:4;width:8px;height:8px;background:#fff;border:1px solid #555;cursor:nwse-resize;touch-action:none}#tcr[hidden],#tpl[hidden],#mini[hidden]{display:none}
+#tpl{position:fixed;z-index:5;width:15px;height:15px;border-radius:50%;background:#1f5fbf;color:#fff;font:700 13px/15px sans-serif;text-align:center;cursor:pointer;user-select:none}
+html.rzc .tiptap,html.rzc .tiptap *{cursor:col-resize!important}html.rzr .tiptap,html.rzr .tiptap *{cursor:row-resize!important}
+#mini{position:fixed;z-index:30;display:flex;flex-direction:column;gap:3px;padding:4px;background:#fff;border:1px solid #c8ced8;border-radius:6px;box-shadow:0 3px 12px rgba(0,0,0,.18);direction:rtl}
+#mini .mr{display:flex;gap:2px;align-items:center}#mini button,#mini select{font:inherit;font-size:13px;height:26px;min-width:26px;padding:0 4px;border:1px solid transparent;border-radius:4px;background:none;cursor:pointer;color:#222}
+#mini select{border-color:#d4d8de;max-width:118px}#mini button:hover{background:#eef2f8}#mini button.on{background:#dce6f5;border-color:#9fb4d8}
+#mini label{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:4px;cursor:pointer;font-weight:700}#mini label:hover{background:#eef2f8}
+#mini label input{position:absolute;inset:auto 3px 1px 3px;width:auto;height:4px;padding:0;border:0;opacity:1;block-size:4px}
+@media print{#tcr,#tpl,#mini{display:none!important}}
 #tmv{position:fixed;z-index:4;width:18px;height:18px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #8a9bb8;border-radius:3px;font-size:13px;line-height:1;color:#333;cursor:move;touch-action:none;user-select:none}#tmv[hidden]{display:none}@media (pointer:coarse){#tmv{width:28px;height:28px;font-size:18px}}@media print{#tmv{display:none}}
 .tiptap .wabs img,.tiptap img.ProseMirror-selectednode{cursor:move}
 /* a multiple-choice set drawn as a real table: a line under the question and between the choices, and the number in its own cell */
@@ -451,7 +461,7 @@ body{padding-bottom:30px}
 <div id="msg" role="status"></div>
 <div id="findP" class="fpanel" hidden><input id="fText" placeholder="ابحث في الورقة" aria-label="ابحث"><span id="fCnt"></span><button id="fPrev" title="السابق">▲</button><button id="fNext" title="التالي">▼</button><span id="fRepW"><input id="rText" placeholder="استبدل بـ" aria-label="استبدل بـ"><button id="fOne">استبدال</button><button id="fAll">استبدال الكل</button></span><button id="fX" title="إغلاق">✕</button></div>
 <div id="sb"><span id="pc"></span><button id="rlBtn" title="المسطرة: إظهار أو إخفاء">📏</button><span class="z"><button id="zOut" title="تصغير">−</button><button id="zPct" title="١٠٠٪ ثم ١٥٠٪ ثم ٢٠٠٪">100%</button><button id="zIn" title="تكبير">+</button></span></div>
-<div id="tmv" hidden title="اسحب لتحريك الجدول كله">✥</div><div id="fbh" hidden><i title="اسحب لتغيير الحجم" data-d="nw"></i><i title="اسحب لتغيير الحجم" data-d="n"></i><i title="اسحب لتغيير الحجم" data-d="ne"></i><i title="اسحب لتغيير الحجم" data-d="e"></i><i title="اسحب لتغيير الحجم" data-d="se"></i><i title="اسحب لتغيير الحجم" data-d="s"></i><i title="اسحب لتغيير الحجم" data-d="sw"></i><i title="اسحب لتغيير الحجم" data-d="w"></i></div>
+<div id="tmv" hidden title="اسحب لتحريك الجدول كله">✥</div><div id="tcr" hidden title="اسحب لتغيير حجم الجدول كله"></div><div id="tpl" hidden title="إدراج هنا">+</div><div id="mini" hidden></div><div id="fbh" hidden><i title="اسحب لتغيير الحجم" data-d="nw"></i><i title="اسحب لتغيير الحجم" data-d="n"></i><i title="اسحب لتغيير الحجم" data-d="ne"></i><i title="اسحب لتغيير الحجم" data-d="e"></i><i title="اسحب لتغيير الحجم" data-d="se"></i><i title="اسحب لتغيير الحجم" data-d="s"></i><i title="اسحب لتغيير الحجم" data-d="sw"></i><i title="اسحب لتغيير الحجم" data-d="w"></i></div>
 <div class="pop menu" id="psPop" hidden><b>أنماط الصورة</b><button data-pst="">بلا نمط</button><button data-pst="thin">▭ إطار رفيع</button><button data-pst="thick">■ إطار سميك</button><button data-pst="dbl">◫ إطار مزدوج</button><button data-pst="mat">🖼 برواز أبيض بظل</button><button data-pst="blk">▣ برواز أسود</button><button data-pst="round">▢ زوايا مستديرة</button><button data-pst="oval">◯ بيضاوي</button><button data-pst="shadow">◪ ظل فقط</button><button data-pst="hard">◩ إطار وظل حاد</button></div>
 <div class="pop" id="tgPop" hidden><div id="tgGrid"></div><div id="tgLbl">جدول</div></div>
 <div class="pop" id="shpPop" hidden><button data-shp="rect">▭ مستطيل</button><button data-shp="round">▢ مستطيل مستدير</button><button data-shp="ellipse">◯ بيضاوي</button><button data-shp="line">━ خط</button></div>
@@ -641,6 +651,6 @@ body{padding-bottom:30px}
     <div class="ft"><button id="bdOk" class="pri">موافق</button><button id="bdCancel">إلغاء</button></div>
   </div>
 </div>
-<script src="ws.js?v=124"></script>
+<script src="ws.js?v=125"></script>
 </body>
 </html>
