@@ -317,7 +317,7 @@ body{padding-bottom:30px}
 <body>
 <div class="bar" role="toolbar" aria-label="أدوات الورقة">
   <div class="tabs" role="tablist">
-    <span class="qa"><button data-a="undo" title="تراجع (Ctrl+Z)">↶</button><button data-a="redo" title="إعادة (Ctrl+Y)">↷</button></span>
+    <span class="qa"><button data-a="home" title="رجوع إلى المحرر">🏠</button><button data-a="undo" title="تراجع (Ctrl+Z)">↶</button><button data-a="redo" title="إعادة (Ctrl+Y)">↷</button></span>
     <button class="tab" data-tab="file" role="tab">ملف</button><button class="tab" data-tab="home" role="tab">الرئيسية</button><button class="tab" data-tab="ins" role="tab">إدراج</button><button class="tab" data-tab="des" role="tab">تصميم</button><button class="tab" data-tab="lay" role="tab">تخطيط</button><button class="tab" data-tab="q" role="tab">الأسئلة والمفتاح</button><button class="tab ctx" data-tab="tbl" data-ctx="tbl" role="tab" hidden>تصميم الجدول</button><button class="tab ctx" data-tab="tlay" data-ctx="tbl" role="tab" hidden>تخطيط الجدول</button><button class="tab ctx" data-tab="set" data-ctx="set" role="tab" hidden>تصميم المجموعة</button><button class="tab ctx" data-tab="shp" data-ctx="shp" role="tab" hidden>تنسيق الشكل</button><button class="tab ctx" data-tab="pic" data-ctx="pic" role="tab" hidden>تنسيق الصورة</button>
   </div>
   <div class="pane" data-pane="file">
@@ -415,7 +415,7 @@ body{padding-bottom:30px}
 <datalist id="grays"><option>#000000</option><option>#404040</option><option>#808080</option><option>#bfbfbf</option><option>#d9d9d9</option><option>#f2f2f2</option><option>#ffffff</option></datalist>
 <div id="msg" role="status"></div>
 <div id="findP" class="fpanel" hidden><input id="fText" placeholder="ابحث في الورقة" aria-label="ابحث"><span id="fCnt"></span><button id="fPrev" title="السابق">▲</button><button id="fNext" title="التالي">▼</button><span id="fRepW"><input id="rText" placeholder="استبدل بـ" aria-label="استبدل بـ"><button id="fOne">استبدال</button><button id="fAll">استبدال الكل</button></span><button id="fX" title="إغلاق">✕</button></div>
-<div id="sb"><span id="pc"></span><button id="rlBtn" title="المسطرة: إظهار أو إخفاء">📏</button><span class="z"><button id="zOut" title="تصغير">−</button><button id="zPct" title="١٠٠٪">100%</button><button id="zIn" title="تكبير">+</button></span></div>
+<div id="sb"><span id="pc"></span><button id="rlBtn" title="المسطرة: إظهار أو إخفاء">📏</button><span class="z"><button id="zOut" title="تصغير">−</button><button id="zPct" title="١٠٠٪ ثم ١٥٠٪ ثم ٢٠٠٪">100%</button><button id="zIn" title="تكبير">+</button></span></div>
 <div class="pop" id="tgPop" hidden><div id="tgGrid"></div><div id="tgLbl">جدول</div></div>
 <div class="pop" id="shpPop" hidden><button data-shp="rect">▭ مستطيل</button><button data-shp="round">▢ مستطيل مستدير</button><button data-shp="ellipse">◯ بيضاوي</button><button data-shp="line">━ خط</button></div>
 <div class="pop menu" id="tplPop" hidden><button data-a="tplExam">▦ قالب ورقة الاختبار</button><button data-a="tplHdr">📋 قوالب الترويسة / ترويسة جاهزة</button><button data-a="tplSave">💾 احفظ الترويسة قالبًا</button></div>
@@ -567,6 +567,6 @@ body{padding-bottom:30px}
     <div class="ft"><button id="bdOk" class="pri">موافق</button><button id="bdCancel">إلغاء</button></div>
   </div>
 </div>
-<script src="ws.js?v=91"></script>
+<script src="ws.js?v=92"></script>
 </body>
 </html>
