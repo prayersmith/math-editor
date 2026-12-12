@@ -315,7 +315,7 @@ body{padding-bottom:30px}
     <button class="tab" data-tab="file" role="tab">ملف</button><button class="tab" data-tab="home" role="tab">الرئيسية</button><button class="tab" data-tab="ins" role="tab">إدراج</button><button class="tab" data-tab="des" role="tab">تصميم</button><button class="tab" data-tab="lay" role="tab">تخطيط</button><button class="tab" data-tab="q" role="tab">الأسئلة والمفتاح</button><button class="tab ctx" data-tab="tbl" data-ctx="tbl" role="tab" hidden>تصميم الجدول</button><button class="tab ctx" data-tab="tlay" data-ctx="tbl" role="tab" hidden>تخطيط الجدول</button><button class="tab ctx" data-tab="set" data-ctx="set" role="tab" hidden>تصميم المجموعة</button><button class="tab ctx" data-tab="shp" data-ctx="shp" role="tab" hidden>تنسيق الشكل</button><button class="tab ctx" data-tab="pic" data-ctx="pic" role="tab" hidden>تنسيق الصورة</button>
   </div>
   <div class="pane" data-pane="file">
-    <div class="grp"><div class="gb"><button class="big" data-a="word"><i>📂</i>فتح Word</button><button class="big" data-a="pdfT" title="اقرأ نص ملف PDF وحوّله إلى أسئلة تراجعها قبل الإضافة"><i>📄</i>PDF نصًّا</button><button class="big" data-a="pdfP" title="أدرج صفحات ملف PDF صورًا، كل صفحة في صفحة (حتى ٢٠ صفحة)"><i>🖼</i>PDF صورًا</button><button class="big" data-a="newDoc" title="ورقة جديدة فارغة، بعد سؤالك عن حفظ الحالية"><i>📄</i>ورقة جديدة</button><button class="big" data-a="old" title="افتح ورقة حفظتها باسم هنا أو في ورقة العمل القديمة"><i>📥</i>أوراقي المحفوظة</button></div><div class="gl">فتح</div></div>
+    <div class="grp"><div class="gb"><button class="big" data-a="word"><i>📂</i>فتح Word</button><button class="big" data-a="pdfT" title="اقرأ نص ملف PDF وحوّله إلى أسئلة تراجعها قبل الإضافة"><i>📄</i>PDF نصًّا</button><button class="big" data-a="pdfP" title="أدرج صفحات ملف PDF صورًا، كل صفحة في صفحة (حتى ٢٠ صفحة)"><i>🖼</i>PDF صورًا</button><button class="big" data-a="book" title="افتح كتابًا (PDF) أو صورة بجانب الورقة، حدّد السؤال وأدرجه صورة أو نصًّا أو معادلة"><i>📖</i>كتاب بجانب الورقة</button><button class="big" data-a="newDoc" title="ورقة جديدة فارغة، بعد سؤالك عن حفظ الحالية"><i>📄</i>ورقة جديدة</button><button class="big" data-a="old" title="افتح ورقة حفظتها باسم هنا أو في ورقة العمل القديمة"><i>📥</i>أوراقي المحفوظة</button></div><div class="gl">فتح</div></div>
     <div class="grp"><div class="gb"><button class="big" data-a="saveAs" title="احفظ الورقة باسم في أوراقي المحفوظة على هذا الجهاز"><i>🗂</i>حفظ باسم</button><button class="big" data-a="save"><i>💾</i>حفظ Word</button><button class="big" data-a="pdf" title="ملف PDF فيه الخطوط كما تراها، يفتح كما هو على أي جهاز"><i>📄</i>حفظ PDF</button></div><div class="gl">حفظ</div></div>
     <div class="grp"><div class="gb"><button class="big" data-a="print"><i>🖨</i>طباعة</button><button class="big" data-a="snap" title="الورقة صورًا: كل الصفحات في صورة، أو صورة لكل صفحة، أو نسخ للصق في Word وواتساب"><i>🖼</i>صور الورقة</button></div><div class="gl">طباعة</div></div>
     <div class="grp"><div class="gb"><button class="big" data-a="reset" title="تمسح هذه الصفحة التجريبية وتعود إلى المثال"><i>↺</i>مسح التجربة</button></div><div class="gl">التجربة</div></div>
@@ -427,7 +427,7 @@ body{padding-bottom:30px}
 <div class="paper"><div id="page"></div></div>
 <input type="file" id="imgIn" accept="image/*" hidden>
 <input type="file" id="fontIn" accept=".ttf,.otf,font/ttf,font/otf" hidden>
-<input type="file" id="pdfIn" accept=".pdf,application/pdf" hidden>
+<input type="file" id="bookIn" accept="application/pdf,image/*" hidden><input type="file" id="pdfIn" accept=".pdf,application/pdf" hidden>
 <input type="file" id="docIn" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
 <div class="dlg" id="eqDlg" hidden>
   <div class="box">
@@ -530,6 +530,6 @@ body{padding-bottom:30px}
     </div>
   </div>
 </div>
-<script src="ws.js?v=81"></script>
+<script src="ws.js?v=82"></script>
 </body>
 </html>
