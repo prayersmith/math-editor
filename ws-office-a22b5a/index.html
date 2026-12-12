@@ -322,7 +322,7 @@ body{padding-bottom:30px}
   </div>
   <div class="pane" data-pane="file">
     <div class="grp"><div class="gb"><button class="big" data-a="word"><i>📂</i>فتح Word</button><button class="big" data-a="pdfT" title="اقرأ نص ملف PDF وحوّله إلى أسئلة تراجعها قبل الإضافة"><i>📄</i>PDF نصًّا</button><button class="big" data-a="pdfP" title="أدرج صفحات ملف PDF صورًا، كل صفحة في صفحة (حتى ٢٠ صفحة)"><i>🖼</i>PDF صورًا</button><button class="big" data-a="book" title="افتح كتابًا (PDF) أو صورة بجانب الورقة، حدّد السؤال وأدرجه صورة أو نصًّا أو معادلة"><i>📖</i>كتاب بجانب الورقة</button><button class="big" data-a="newDoc" title="ورقة جديدة فارغة، بعد سؤالك عن حفظ الحالية"><i>📄</i>ورقة جديدة</button><button class="big" data-a="old" title="افتح ورقة حفظتها باسم هنا أو في ورقة العمل القديمة"><i>📥</i>أوراقي المحفوظة</button></div><div class="gl">فتح</div></div>
-    <div class="grp"><div class="gb"><button class="big" data-a="saveAs" title="احفظ الورقة باسم في أوراقي المحفوظة على هذا الجهاز"><i>🗂</i>حفظ باسم</button><button class="big" data-a="save"><i>💾</i>حفظ Word</button><button class="big" data-a="pdf" title="ملف PDF فيه الخطوط كما تراها، يفتح كما هو على أي جهاز"><i>📄</i>حفظ PDF</button></div><div class="gl">حفظ</div></div>
+    <div class="grp"><div class="gb"><button class="big" data-a="saveAs" title="احفظ الورقة باسم في أوراقي المحفوظة على هذا الجهاز"><i>🗂</i>حفظ باسم</button><button class="big" data-a="save"><i>💾</i>حفظ Word</button><button class="big" data-a="savePic" title="ملف Word تدخل فيه المعادلات صورًا، لنسخ Word القديمة التي لا تعرض المعادلات. تبقى تُفتح هنا للتعديل"><i>🖼</i>Word (المعادلات صور)</button><button class="big" data-a="pdf" title="ملف PDF فيه الخطوط كما تراها، يفتح كما هو على أي جهاز"><i>📄</i>حفظ PDF</button></div><div class="gl">حفظ</div></div>
     <div class="grp"><div class="gb"><button class="big" data-a="print"><i>🖨</i>طباعة</button><button class="big" data-a="snap" title="الورقة صورًا: كل الصفحات في صورة، أو صورة لكل صفحة، أو نسخ للصق في Word وواتساب"><i>🖼</i>صور الورقة</button></div><div class="gl">طباعة</div></div>
     <div class="grp"><div class="gb"><button class="big" data-a="reset" title="تمسح هذه الصفحة التجريبية وتعود إلى المثال"><i>↺</i>مسح التجربة</button></div><div class="gl">التجربة</div></div>
   </div>
@@ -422,7 +422,7 @@ body{padding-bottom:30px}
 <div class="pop" id="pnPop" hidden><button data-pn="ftr">في التذييل: الصفحة # من ##</button><button data-pn="ftr1">في التذييل: # فقط</button><button data-pn="hdr">في الرأس: الصفحة #</button></div>
 <div class="pop menu bgp" id="colPop" hidden><b>ألوان الورقة كلها</b><div id="colRows"></div><hr><button data-col="reset">كل الألوان أسود</button></div><div class="pop menu bgp" id="bgPop" hidden><b>ألوان السمة</b><div id="bgTh" class="pal"></div><b>ألوان قياسية</b><div id="bgSt" class="pal"></div><hr><button data-bg="">بلا لون</button><button data-bg="more">🎨 مزيد من الألوان…</button><hr><b>تأثيرات التعبئة</b><button data-bg="img">🖼 صورة خلف الصفحة…</button><div class="row"><span>شفافيتها</span><button data-bgop="0.1">١٠٪</button><button data-bgop="0.2">٢٠٪</button><button data-bgop="0.35">٣٥٪</button><button data-bgop="0.5">٥٠٪</button></div><button data-bg="noimg">إزالة الصورة</button><hr><button data-bg="none">إزالة الخلفية كلها</button></div><input type="color" id="bgMore" value="#fffbe6" hidden>
 <input type="file" id="bgIn" accept="image/*" hidden>
-<div class="pop menu" id="modPop" hidden><button data-mod="ب">نموذج ب</button><button data-mod="جـ">نموذج جـ</button><button data-mod="د">نموذج د</button></div>
+<div class="pop menu" id="modPop" hidden><label><input type="checkbox" id="modMcq" checked> اخلط البدائل</label><label><input type="checkbox" id="modRows" checked> اخلط عبارات الجداول</label><label><input type="checkbox" id="modEss"> اخلط ترتيب الأسئلة المقالية</label><hr><button data-mod="ب">نموذج ب</button><button data-mod="جـ">نموذج جـ</button><button data-mod="د">نموذج د</button><button data-mod="all">النماذج الثلاثة معًا</button></div>
 <div class="pop menu" id="sepPop" hidden><button data-ss="line">ـــــ خط</button><button data-ss="dash">- - - شرطات</button><button data-ss="dot">· · · · نقاط</button><button data-ss="double">═══ مزدوج</button><button data-ss="thick">▬▬ عريض</button><button data-ss="none">سطر فارغ فقط</button></div>
 <div class="pop menu hdp" id="hdPop" hidden></div>
 <div class="pop menu bgp" id="pbxPop" hidden><b>إطار الفقرة</b><button data-pf="">بلا إطار</button><button data-pf="single">▭ مفرد</button><button data-pf="double">◫ مزدوج</button><button data-pf="thick">■ سميك</button><button data-pf="dashed">┅ متقطع</button><button data-pf="round">▢ مستدير الزوايا</button><div class="row">لون الإطار <input type="color" id="pfC" value="#000000"></div><b>تظليل</b><div class="pal" id="psPal"></div><button data-ps="">بلا تظليل</button></div>
@@ -567,6 +567,6 @@ body{padding-bottom:30px}
     <div class="ft"><button id="bdOk" class="pri">موافق</button><button id="bdCancel">إلغاء</button></div>
   </div>
 </div>
-<script src="ws.js?v=86"></script>
+<script src="ws.js?v=87"></script>
 </body>
 </html>
