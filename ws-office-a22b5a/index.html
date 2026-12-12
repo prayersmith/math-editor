@@ -118,6 +118,8 @@ body{padding-bottom:30px}
 .tiptap p.qi{margin:.35em 0 .15em}
 .tiptap p.qi[data-q="sub"]{margin-inline-start:1cm}
 .tiptap .qlab{font-weight:700;user-select:none}
+/* the labels and numbers of items (أ ب جـ، ١ ٢) always follow the page's base font, not a font picked for one paragraph (13 Dec) */
+.tiptap :is(.qlab,.qrn,.qlt),.tiptap p[data-mf] :is(.qlab,.qrn,.qlt){font-family:var(--bf,"Traditional Arabic"),"Traditional Arabic","Simplified Arabic",Amiri,serif}
 .tiptap .qmark{font-weight:700;font-size:.85em;margin-inline-start:.8em;white-space:nowrap;user-select:none}
 .tiptap .alines{margin:0 0 .3em;cursor:pointer}
 .tiptap .alines .al{display:flow-root;min-width:3em;height:.81cm;border-bottom:1.5px dotted #000}
@@ -654,6 +656,6 @@ html.rzc .tiptap,html.rzc .tiptap *{cursor:col-resize!important}html.rzr .tiptap
     <div class="ft"><button id="bdOk" class="pri">موافق</button><button id="bdCancel">إلغاء</button></div>
   </div>
 </div>
-<script src="ws.js?v=150"></script>
+<script src="ws.js?v=151"></script>
 </body>
 </html>
