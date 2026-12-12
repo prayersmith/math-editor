@@ -1,0 +1,30 @@
+Arabic Math Editor — Source-Available License (All Rights Reserved)
+
+Copyright (c) 2026 Mohammed Hassan Almtwali (محمد حسن المتولي). All rights reserved.
+
+This repository is public so that the source can be read, audited and verified.
+Public visibility is not an open-source license.
+
+PERMITTED, without asking:
+1. Viewing and reading the source code.
+2. Using the published editor (web, Windows, Microsoft Store, Android editions)
+   for personal, educational and non-commercial purposes, free of charge.
+3. Creating and distributing documents (worksheets, exams, equations) with the
+   editor, including in schools and for teaching.
+
+NOT PERMITTED without the author's prior written permission:
+1. Copying, redistributing, republishing or re-hosting the source code or any
+   built edition, in whole or in part, whether modified or not.
+2. Creating derivative works or forks intended for publication or distribution.
+3. Removing, altering or hiding the author's name, copyright notices or credits.
+4. Selling, sublicensing or including the software in a commercial product.
+
+To request permission, contact the author: X @prayersmith,
+Telegram @Mohammed_hassan1989.
+
+Third-party components (for example PDF.js, Tesseract, and fonts) remain under their own
+licenses and are not covered by this license. Fonts from other authors are not
+redistributed under this license.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. THE AUTHOR IS NOT LIABLE FOR ANY CLAIM OR DAMAGE ARISING FROM ITS USE.

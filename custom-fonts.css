@@ -1,0 +1,15 @@
+/* خطوط المحرر المدمجة: ملفاتها في مجلد fonts بجانب هذا الملف */
+@font-face { font-family: 'KacstBook'; src: url('fonts/font_0019.ttf'); font-weight: normal; font-display: swap; }
+@font-face { font-family: 'KFGQPC Uthman Taha Naskh'; src: url('fonts/font_0020.otf'); font-weight: normal; font-display: swap; }
+@font-face { font-family: 'Al-QuranAlKareem'; src: url('fonts/font_0082.ttf'); font-weight: normal; font-display: swap; }
+@font-face { font-family: 'Al-QuranAlKareem'; src: url('fonts/font_0083.ttf'); font-weight: bold; font-display: swap; }
+@font-face { font-family: 'ae_Shado'; src: url('fonts/font_0091.ttf'); font-weight: normal; font-display: swap; }
+@font-face { font-family: 'AL-Gemah-Alhoda'; src: url('fonts/font_0093.ttf'); font-weight: normal; font-display: swap; }
+/* خطوط المزيري: يحتاجها «وضع المزيري» المطابق لماث تايب */
+@font-face { font-family: 'mazeri normal arabic letters'; src: url('fonts/font_0136.ttf'); font-display: swap; }
+@font-face { font-family: 'Mazeri Arabic Math symbol2'; src: url('fonts/font_0137.ttf'); font-display: swap; }
+@font-face { font-family: 'Mazeri Arabic Math symbol'; src: url('fonts/font_0138.ttf'); font-display: swap; }
+@font-face { font-family: 'Mazeri Arabic Math Termenology2'; src: url('fonts/font_0139.ttf'); font-display: swap; }
+@font-face { font-family: 'Mazeri Arabic'; src: url('fonts/font_0140.ttf'); font-display: swap; }
+@font-face { font-family: 'Mazeri Normal Letters'; src: url('fonts/font_0141.ttf'); font-display: swap; }
+@font-face { font-family: 'Mathar'; src: url('fonts/mathar.otf'); font-weight: normal; font-display: swap; }

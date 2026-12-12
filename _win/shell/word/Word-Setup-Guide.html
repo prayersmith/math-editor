@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ربط محرر المعادلات العربي بـ Word</title>
+<style>
+  body{font-family:"Segoe UI",Tahoma,sans-serif;max-width:760px;margin:32px auto;padding:0 18px;line-height:1.8;color:#1b2230;background:#fff}
+  h1{font-size:28px;margin:0 0 4px}
+  h2{font-size:20px;margin:28px 0 8px;border-bottom:2px solid #0e6658;padding-bottom:4px}
+  p.lead{color:#5b6474;margin-top:0}
+  ol li,ul li{margin-bottom:6px}
+  code,kbd{font-family:Consolas,monospace;background:#eef1f4;border:1px solid #d3d9e1;border-radius:4px;padding:0 5px;direction:ltr;unicode-bidi:embed}
+  .note{background:#dcefea;border-right:4px solid #0e6658;padding:10px 14px;border-radius:6px}
+  .warn{background:#fff4e0;border-right:4px solid #c27a00;padding:10px 14px;border-radius:6px}
+</style>
+</head>
+<body>
+<h1>ربط محرر المعادلات العربي بـ Word</h1>
+<p class="lead">بعد هذه الخطوات يظهر في Word زر يدرج المعادلة، وتفتحها نقرتان عليها للتعديل. تكفي مرة واحدة لكل جهاز.</p>
+
+<h2>الربط التلقائي (الطريقة العادية)</h2>
+<p>ملف التثبيت يربط المحرر بـ Word وحده في آخر التثبيت، وتظهر رسالة «رُبط المحرر بـ Word». بعدها افتح Word وستجد في تبويب <b>إدراج</b> مجموعة <b>معادلة عربية</b> فيها زرّان: <b>إضافة معادلة عربية</b> و<b>تعديل معادلة عربية</b>.</p>
+<ul>
+  <li>إن كان Word مفتوحًا أثناء التثبيت، أغلقه ثم شغّل <b>«ربط المحرر بـ Word»</b> من قائمة ابدأ.</li>
+  <li>إن ظهرت رسالة أن سياسة الجهاز لا تسمح بالربط، فالبرنامج يعمل وحده (انظر آخر هذه الصفحة)، أو استعمل الطريقة اليدوية التالية إن سمح الجهاز بها.</li>
+</ul>
+
+<h2>الطريقة اليدوية (عند تعذّر الربط التلقائي)</h2>
+<div class="note">قبل البدء: افتح برنامج «محرر المعادلات العربي» مرة واحدة على الأقل بعد تثبيته، حتى يعرف Word مكانه.</div>
+
+<h2>١. استيراد الملفين إلى Word</h2>
+<ol>
+  <li>افتح Word، واضغط <kbd>Alt</kbd> + <kbd>F11</kbd> لفتح محرر Visual Basic.</li>
+  <li>في لوحة <b>Project</b> على الجانب، انقر على <b>Normal</b> لتحديده.</li>
+  <li>من قائمة <b>File</b> اختر <b>Import File…</b>، وافتح الملف <code>ArabicEq.bas</code>.</li>
+  <li>كرّر الخطوة نفسها مع الملف <code>ArabicEqEvents.cls</code>.<br>
+      تجد الملفين في مجلد البرنامج: من قائمة ابدأ افتح «ملفات ربط Word - محرر المعادلات».</li>
+  <li>اضغط <kbd>Ctrl</kbd> + <kbd>S</kbd> للحفظ، ثم أغلق محرر Visual Basic.</li>
+  <li>أغلق Word تمامًا ثم افتحه من جديد.</li>
+</ol>
+<div class="warn">إن ظهرت رسالة <b>Ambiguous name detected: AutoExec</b>، فمعناه أن عندك AutoExec سابقًا. احذف AutoExec الموجود في <code>ArabicEq</code>، واكتب السطر <code>ArabicEqStart</code> داخل AutoExec القديم.</div>
+
+<h2>٢. إضافة الزر إلى شريط Word</h2>
+<ol>
+  <li>في Word: <b>ملف ← خيارات ← تخصيص الشريط</b> (File ← Options ← Customize Ribbon).</li>
+  <li>في القائمة اليمنى اختر تبويب <b>إدراج</b> (Insert)، ثم اضغط <b>مجموعة جديدة</b> (New Group)، وسمّها «معادلة عربية».</li>
+  <li>في «اختيار الأوامر من» (Choose commands from) اختر <b>وحدات الماكرو</b> (Macros).</li>
+  <li>حدّد <code>Normal.ArabicEq.InsertArabicEquation</code> واضغط <b>إضافة</b>، ثم <b>إعادة تسمية</b> وسمّه «إدراج معادلة» واختر له أيقونة.</li>
+  <li>اختياري: أضف أيضًا <code>Normal.ArabicEq.ArabicEqEditSelected</code> باسم «تعديل معادلة».</li>
+  <li>اضغط <b>موافق</b>.</li>
+</ol>
+
+<h2>٣. الاستخدام</h2>
+<ul>
+  <li><b>إدراج:</b> ضع المؤشر في مكان المعادلة واضغط «إدراج معادلة». تنفتح نافذة المحرر؛ اكتب واضغط «إدراج في Word».</li>
+  <li><b>تعديل:</b> انقر نقرتين على المعادلة. تنفتح في المحرر؛ عدّل واضغط «تحديث في Word».</li>
+  <li>إن لم تفتح النقرتان المحرر على جهاز ما، حدّد المعادلة واضغط زر «تعديل معادلة».</li>
+  <li>المعادلة في المستند صورة عالية الدقة تحمل بياناتها، وتتحاذى مع سطر الكتابة.</li>
+</ul>
+
+<h2>إذا كانت وحدات الماكرو معطّلة على الجهاز</h2>
+<p>البرنامج نفسه يعمل دون Word: اكتب المعادلة فيه، واضغط <kbd>Ctrl</kbd> + <kbd>C</kbd> أو «نسخ كصورة»، ثم الصقها في Word. يتعطل فقط الزر داخل Word والتعديل بنقرتين. وإن أردت تفعيل الربط على أجهزة المدرسة، فهذا قرار الدعم الفني: أعطهم هذا الملف ليطّلعوا على ما تفعله الوحدتان قبل السماح بهما.</p>
+
+<p style="color:#5b6474;margin-top:32px">إعداد: أ. محمد حسن المتولي</p>
+</body>
+</html>

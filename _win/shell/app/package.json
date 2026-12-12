@@ -1,0 +1,8 @@
+{
+  "name": "arabic-math-editor",
+  "version": "1.6.1",
+  "description": "Arabic Math Editor",
+  "main": "app/main.js",
+  "author": "Mohammed Hassan Al-Metwally",
+  "license": "UNLICENSED"
+}

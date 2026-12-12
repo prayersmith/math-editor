@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* iPhone and iPad zoom the whole page in when a small box gets the cursor; this stops that, and pinching still zooms */ if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)))document.querySelector('meta[name=viewport]').content+=',maximum-scale=1'</script>
+<meta name="robots" content="noindex,nofollow">
+<title>ورقة عمل تجريبية: بيئة تحرير جاهزة</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="../fonts.css">
+<style>
+:root{--ink:#1b2230;--line:#d3d9e1;--acc:#0e6658}
+*{box-sizing:border-box}
+body{margin:0;background:#e9ecef;color:var(--ink);font:15px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif}
+.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.bar .tabs{display:flex;align-items:flex-end;gap:2px;padding:4px 8px 0;background:var(--acc);overflow-x:auto;scrollbar-width:none}
+.bar .tabs::-webkit-scrollbar,.bar .pane::-webkit-scrollbar{display:none}
+.bar .qa{display:flex;gap:2px;margin-inline-end:8px;padding-bottom:4px}
+.bar .qa button{height:28px;min-width:30px;background:transparent;border:0;color:#fff;font-size:17px}
+.bar .qa button:hover{background:rgba(255,255,255,.18)}
+.bar .tab{flex:none;height:32px;padding:0 14px;border:0;border-radius:6px 6px 0 0;background:transparent;color:#fff;font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
+.bar .tab:hover{background:rgba(255,255,255,.15)}
+.bar .tab.sel{background:#fff;color:var(--acc);font-weight:600}
+.bar .tab.ctx{color:#ffe9a8}.bar .tab.ctx.sel{color:#8a5a00}
+.bar .pane{display:none;align-items:stretch;gap:0;padding:6px 6px 2px;overflow-x:auto;scrollbar-width:none}
+.bar .pane.sel{display:flex}
+.bar .grp{display:flex;flex-direction:column;flex:0 0 auto;padding:0 8px;border-inline-end:1px solid var(--line)}
+.bar .grp:last-child{border:0}
+.bar .gb{display:flex;align-items:flex-start;gap:4px;flex:1}
+.bar .gl{font-size:11px;color:#6b7484;text-align:center;padding-top:2px;white-space:nowrap}
+.bar .st{display:flex;flex-direction:column;gap:4px}
+.bar .rw{display:flex;align-items:center;gap:3px;white-space:nowrap}
+.bar .lbl{font-size:12px;color:#6b7484}
+.bar button{font:inherit;font-size:14px;min-width:32px;height:32px;padding:0 8px;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+.bar button:hover{background:#eef1f4;border-color:var(--line)}
+.bar button.big{display:flex;flex-direction:column;align-items:center;justify-content:center;height:68px;min-width:64px;max-width:96px;padding:2px 6px;font-size:12.5px;line-height:1.25;white-space:normal}
+.bar button.big i{font-style:normal;font-size:24px;line-height:1.2}
+.bar button.on{background:#dcefea;border-color:var(--acc)}
+.bar button.pri{background:#e3f2ef;border-color:var(--acc);color:var(--acc);font-weight:600}
+.bar button:disabled,.bar select:disabled,.bar label:has(:disabled){opacity:.4;cursor:default}
+.bar button:disabled:hover{background:transparent;border-color:transparent}
+.bar select{font:inherit;font-size:14px;height:32px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink);padding:0 4px;max-width:160px}
+.bar #fFam{width:160px}.bar #fSize{width:64px}
+.bar .clr{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;border:1px solid transparent;border-radius:5px;font-weight:700;cursor:pointer}
+.bar .clr:hover{background:#eef1f4;border-color:var(--line)}
+.bar .clr input{position:absolute;inset:auto 4px 3px 4px;width:auto;height:6px;padding:0;border:0;block-size:6px;cursor:pointer}
+.bar .clr.hl{background:linear-gradient(transparent 70%,#ddd 70%)}
+#msg{font-size:13px;color:#7a3b00;padding:4px 12px;min-height:1px}
+#sb{position:fixed;bottom:0;inset-inline:0;z-index:6;display:flex;align-items:center;gap:10px;height:28px;padding:0 10px;background:#f3f5f7;border-top:1px solid var(--line);font-size:12.5px;color:#4b5462}
+#sb #pc{flex:1}#sb .z{display:flex;align-items:center;gap:2px;direction:ltr}#sb button{font:inherit;min-width:26px;height:24px;border:1px solid transparent;border-radius:4px;background:transparent;cursor:pointer}#sb button:hover{background:#e3e7eb}#sb #zPct{min-width:52px}
+#ruler{position:relative;height:22px;background:#eef0f3;border-top:1px solid var(--line);touch-action:none;user-select:none;direction:ltr}
+#ruler .rl-p{position:absolute;top:3px;bottom:3px;background:#fff;border:1px solid #c9ced6}
+#ruler .rl-mr,#ruler .rl-ml{position:absolute;top:0;bottom:0;background:#d3d8df}#ruler .rl-mr{right:0}#ruler .rl-ml{left:0}
+#ruler .rl-t{position:absolute;inset:0;pointer-events:none;font:9px/14px Arial,sans-serif;color:#555}#ruler .rl-t b{position:absolute;top:1px;transform:translateX(-50%);font-weight:400}#ruler .rl-t i{position:absolute;top:6px;height:4px;border-left:1px solid #888}
+#ruler .rl-er,#ruler .rl-el{position:absolute;top:0;bottom:0;width:10px;cursor:ew-resize;z-index:1}
+#ruler .rl-k{position:absolute;width:0;height:0;margin-left:-6px;border:6px solid transparent;cursor:ew-resize;z-index:2;touch-action:none}
+#ruler .rl-k.fi{top:-3px;border-top:7px solid #2c3e50;border-bottom:0}#ruler .rl-k.hg,#ruler .rl-k.ie{bottom:3px;border-bottom:7px solid #2c3e50;border-top:0}
+#ruler .rl-k.st{bottom:-3px;width:10px;height:4px;margin-left:-5px;border:1px solid #2c3e50;background:#fff}
+#ruler .rl-tip{position:absolute;top:24px;z-index:8;background:#2c3e50;color:#fff;font-size:12px;padding:3px 8px;border-radius:5px;white-space:nowrap;direction:rtl}
+#sb #rlBtn.on{background:#dde6ee}
+@media print{#ruler{display:none!important}}
+body{padding-bottom:30px}
+.note{max-width:21cm;margin:10px auto 0;font-size:13px;color:#5b6474;padding:0 8px}
+.paper{width:max-content;max-width:100%;margin:10px auto 30px}
+.tiptap{outline:none;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.12);font-family:var(--bf,"Traditional Arabic"),"Traditional Arabic","Simplified Arabic",Amiri,serif;font-size:var(--bs,18pt);line-height:1.7}
+.tiptap p{margin:0 0 .3em}
+.tiptap p[data-ms]{font-size:var(--ms)}
+.tiptap p[data-mf]{font-family:var(--mf),var(--bf,"Traditional Arabic"),"Traditional Arabic","Simplified Arabic",Amiri,serif}
+.tiptap p[data-ms]:has(>br.ProseMirror-trailingBreak:only-child),.tiptap p[data-ms]:empty{font-size:var(--ms);line-height:1.15;margin:0}
+.tiptap h2{font-family:"PT Bold Heading","Simplified Arabic",Amiri,serif;font-size:22pt;margin:.2em 0 .4em}
+.tiptap table{border-collapse:collapse;width:100%;margin:.4em 0;table-layout:fixed}
+.tiptap td,.tiptap th{border:1px solid #000;padding:4px 8px;vertical-align:middle;position:relative;min-width:2em}
+.tiptap th{background:#eee;font-weight:700}
+.tiptap .selectedCell::after{content:"";position:absolute;inset:0;background:rgba(14,102,88,.15);pointer-events:none}
+.tiptap .column-resize-handle{position:absolute;left:-2px;top:0;bottom:-2px;width:4px;background:#1f5fbf;pointer-events:none}
+.tiptap.resize-cursor{cursor:col-resize}
+.tiptap .tableWrapper{overflow-x:auto}
+.tiptap img{max-width:100%;vertical-align:middle}.tiptap img{max-height:calc(var(--ch,9999px) * .6);object-fit:contain}
+/* a picture with the text wrapping round it */
+.tiptap [data-resize-container]:has(>[data-resize-wrapper]>img[data-wrap="r"]),.tiptap img[data-wrap="r"]{float:right;margin:2px 0 4px 10px}
+.tiptap [data-resize-container]:has(>[data-resize-wrapper]>img[data-wrap="l"]),.tiptap img[data-wrap="l"]{float:left;margin:2px 10px 4px 0}
+/* header and footer on every page (pages from tiptap-pagination-plus, MIT) */
+.tiptap .rm-page-header-content,.tiptap .rm-page-footer-content{font-family:var(--bf,"Traditional Arabic"),"Traditional Arabic","Simplified Arabic",Amiri,serif;font-size:12pt;line-height:1.4;color:#333;cursor:default}
+.tiptap .rm-page-header-content p,.tiptap .rm-page-footer-content p{margin:0}
+.tiptap .rm-page-header-content table,.tiptap .rm-page-footer-content table{border-collapse:collapse;width:100%}
+.tiptap.rm-with-pagination .rm-page-header-left:empty,.tiptap.rm-with-pagination .rm-page-footer-left:empty{display:none}
+.tiptap.rm-with-pagination .rm-page-header-right,.tiptap.rm-with-pagination .rm-page-footer-right{float:none;display:block;margin-left:var(--rm-margin-left);margin-right:var(--rm-margin-right)}
+.tiptap.rm-with-pagination .rm-first-page-header .rm-page-header-right{margin:0}
+/* header and footer as blocks: an inline box adds the line's descent below it, which made pages with a header taller than the library counts */
+.tiptap.rm-with-pagination .rm-first-page-header,.tiptap.rm-with-pagination .rm-page-break:not(:last-child) .rm-page-header,.tiptap.rm-with-pagination .rm-page-footer{display:flex!important}
+/* ordinary tables, not the library's own table layout */
+.tiptap.rm-with-pagination table{display:table}
+.tiptap.rm-with-pagination table tbody{display:table-row-group;max-height:none;overflow:visible}
+.tiptap.rm-with-pagination table tr td,.tiptap.rm-with-pagination table tr th{word-break:normal;overflow-wrap:normal}
+/* superscript and subscript as Word draws them: about two thirds of the run size, without pushing the line apart */
+.tiptap sup,.tiptap sub{font-size:.65em;line-height:0}
+/* a table without merged rows breaks between its rows at the page end, as in Word */
+.tiptap.rm-with-pagination .tableWrapper{overflow:visible}
+.tiptap.rm-with-pagination .tableWrapper.pgr table{display:block;width:auto!important;min-width:0!important}
+.tiptap.rm-with-pagination .tableWrapper.pgr table colgroup{display:none}
+.tiptap.rm-with-pagination .tableWrapper.pgr table tbody{display:block;max-height:none;overflow:visible}
+.tiptap.rm-with-pagination .tableWrapper.pgr table tr{display:flex!important;width:auto;min-width:100%}
+.tiptap.rm-with-pagination .tableWrapper.pgr table tr+tr{margin-top:-1px}
+.tiptap.rm-with-pagination .tableWrapper.pgr table :is(td,th){display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;flex:1 1 0;min-width:0;padding:3px 5px}
+.tiptap.rm-with-pagination .tableWrapper.pgr table :is(td,th)+:is(td,th){margin-inline-start:-1px}
+.tiptap.rm-with-pagination .tableWrapper.pgr table :is(td,th)[colspan="2"]{flex-grow:2}
+.tiptap.rm-with-pagination .tableWrapper.pgr table :is(td,th)[colspan="3"]{flex-grow:3}
+.tiptap.rm-with-pagination .tableWrapper.pgr table :is(td,th)[colspan="4"]{flex-grow:4}
+.tiptap.rm-with-pagination .tableWrapper.pgr table :is(td,th)[colspan="5"]{flex-grow:5}
+.tiptap.rm-with-pagination .tableWrapper.pgr table :is(td,th)[colspan="6"]{flex-grow:6}
+.tiptap.rm-with-pagination .tableWrapper.pgr table tr:not(:has(:is(td,th):not([style*="--cw"]))) :is(td,th){flex:0 1 var(--cw)}
+/* a cell merged down: open at the bottom, and an empty slot below it in each row it covers */
+.tiptap.rm-with-pagination .tableWrapper.pgr table .rsTop{border-bottom-color:transparent}
+.tiptap.rm-with-pagination .tableWrapper.pgr table .rsGhost{border-top-color:transparent;border-bottom-color:transparent}
+.tiptap.rm-with-pagination .tableWrapper.pgr table .rsGhost.last{border-bottom-color:#000}
+.tiptap img.eq{cursor:pointer;max-width:none}
+/* smart items: a question or a part numbers itself and shows its mark; answer lines; the student header; the grade table */
+.tiptap p.qi{margin:.35em 0 .15em}
+.tiptap p.qi[data-q="sub"]{margin-inline-start:1cm}
+.tiptap .qlab{font-weight:700;user-select:none}
+.tiptap .qmark{font-weight:700;font-size:.85em;margin-inline-start:.8em;white-space:nowrap;user-select:none}
+.tiptap .alines{margin:0 0 .3em;cursor:pointer}
+.tiptap .alines .al{height:.81cm;border-bottom:1.5px dotted #000}
+.tiptap .stuh{display:flex;align-items:center;gap:14px;margin:.2em 0 .4em;cursor:pointer}
+.tiptap .stuh .stuf{flex:1;display:flex;gap:16px;font-weight:700}
+.tiptap .stuh .sf{display:flex;flex:1;gap:4px;align-items:baseline}.tiptap .stuh .sf.first{flex:2}
+.tiptap .stuh .sf i{flex:1;border-bottom:1.5px dotted #000;height:1em}
+.tiptap .mbox{width:72px;height:72px;border:2px solid #000;display:flex;flex-direction:column;flex:none}
+.tiptap .mbox.ci{border-radius:50%}.tiptap .mbox.sq{border-radius:10px}
+.tiptap .mbox .top{flex:1;border-bottom:1.5px solid #000;margin:0 14px}
+.tiptap .mbox .full{flex:1;text-align:center;font-weight:700;font-size:15pt;line-height:34px}
+.tiptap .gtab{margin:.3em 0 .5em;cursor:pointer}
+.tiptap .gtab table{width:auto;margin:0 auto;table-layout:auto}
+.tiptap .gtab :is(td,th){min-width:3em;text-align:center;font-size:14pt;padding:2px 10px;background:none}
+.tiptap .gtab .gempty{border:1px dashed #8a94a3;color:#5b6474;font-size:12pt;text-align:center;padding:6px}
+.tiptap :is(.alines,.stuh,.gtab).ProseMirror-selectednode{outline:2px solid #1f5fbf}
+/* the true/false and multiple-choice sets: rows that number themselves, a box or lettered choices; the key shows the right answers */
+.tiptap .qset{margin:.2em 0 .4em}
+.tiptap p.qsh{margin:.35em 0 .15em;margin-inline-start:1cm}
+.tiptap .qrow{display:grid;align-items:center;column-gap:8px;margin-inline-start:1cm;padding:3px 0;break-inside:avoid}
+.tiptap .qset[data-set="tf"] .qrow{grid-template-columns:auto 1fr auto}
+.tiptap .qset[data-set="tf"] .qrow:not(:has(>.qrn)){grid-template-columns:1fr auto}
+.tiptap .qset[data-set="mcq"] .qrow{grid-template-columns:auto repeat(var(--k,4),1fr)}
+.tiptap .qset[data-set="mcq"] .qrow>.qst{grid-column:2/-1}
+.tiptap .qset[data-set="mcq"] .qrow:not(:has(>.qrn))>.qst{grid-column:1/-1}
+.tiptap .qset[data-set="mcq"] .qrow>.qop:nth-child(3),.tiptap .qset[data-set="mcq"] .qrow:not(:has(>.qrn))>.qop:nth-child(2){grid-column-start:2}
+.tiptap .qset[data-set="mcq"] .qrow:not(:has(>.qrn))>.qop:nth-child(2){grid-column-start:1}
+.tiptap .qset[data-set="mcq"] .qrow:not(:has(>.qrn)){grid-template-columns:repeat(var(--k,4),1fr)}
+.tiptap .qrn{font-weight:700;user-select:none;white-space:nowrap}
+.tiptap .qst,.tiptap .qop{min-height:1.2em;min-width:0;padding:calc(var(--qpd,8px) / 2) var(--qpd,8px)}
+.tiptap .qset :is(.qst,.qop) :is(img,[data-resize-container]){max-width:100%}.tiptap .qset :is(.qst,.qop) img{height:auto}
+.tiptap .qop{display:flex;align-items:baseline;gap:6px}
+.tiptap .qbox{display:inline-flex;align-items:center;justify-content:center;width:2.4em;height:1.5em;border:1.5px solid #000;border-radius:4px;font-weight:700;user-select:none}
+.tiptap .qab{display:inline-flex;gap:.7em;align-items:center;user-select:none}
+.tiptap .qlt{display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;flex:none;border:1.5px solid #000;border-radius:50%;font-size:.8em;font-weight:700;user-select:none}
+.tiptap:not(.showkey) .qbox{color:transparent}
+.tiptap.showkey .qlt.sel{background:#000;color:#fff}
+.tiptap.showkey :is(.qbox,.qlt){cursor:pointer}
+/* a set drawn as a table, as in the old worksheet: number, statement, answer; its look follows the set's settings («تصميم المجموعة») */
+.tiptap .qset:not([data-lay="list"]){--b:1px solid #000;--bo:var(--b)}
+.tiptap .qset[data-bk="1"]:not([data-lay="list"]){--bo:2.5px solid #000}
+.tiptap .qset[data-tw="85"]{--tw:85%}.tiptap .qset[data-tw="70"]{--tw:70%}.tiptap .qset[data-tw="55"]{--tw:55%}
+.tiptap .qset[data-rhm="1.3"]{--rh:1.3}.tiptap .qset[data-rhm="1.7"]{--rh:1.7}
+.tiptap .qset[data-set="tf"]:not([data-lay="list"]) :is(.qrow,.qthd){grid-template-columns:7% 1fr 26%;column-gap:0;align-items:stretch;padding:0;min-height:calc(.95cm * var(--rh,1))}
+.tiptap .qset[data-set="tf"][data-tfs="n"]:not([data-lay="list"]) :is(.qrow,.qthd){grid-template-columns:7% 1fr}
+.tiptap .qset:not([data-lay="list"]) :is(.qrow,.qthd){display:grid;margin-inline:0;width:var(--tw,100%);box-sizing:border-box;border-inline:var(--bo);border-bottom:var(--b)}
+.tiptap .qset[data-set="mcq"]:not([data-lay="list"]) .qrow{padding:4px 0;min-height:calc(.95cm * var(--rh,1))}
+.tiptap .qset:not([data-lay="list"]) :is(.qsh + .qthd,.qsh + .qrow){border-top:var(--bo)}
+.tiptap .qset:not([data-lay="list"]) .qrow:last-child{border-bottom:var(--bo)}
+.tiptap .qset[data-tal="c"]:not([data-lay="list"]) :is(.qrow,.qthd){margin-inline:auto}
+.tiptap .qset[data-tal="e"]:not([data-lay="list"]) :is(.qrow,.qthd){margin-inline:auto 0}
+.tiptap .qthd{font-weight:700;background:#efefef;-webkit-print-color-adjust:exact;print-color-adjust:exact;min-height:0!important;user-select:none}
+.tiptap .qset[data-hs="d"] .qthd{background:#d6d6d6}.tiptap .qset[data-hs="n"] .qthd{background:none}
+.tiptap .qthd>span{display:flex;align-items:center;justify-content:center;padding:4px}
+.tiptap .qset[data-set="tf"]:not([data-lay="list"]) .qrn{display:flex;align-items:center;justify-content:center;border-inline-end:var(--b)}
+.tiptap .qset[data-set="tf"]:not([data-lay="list"]) .qst{align-self:center;padding:calc(var(--qpd,8px) / 2 + 2px) var(--qpd,8px)}
+.tiptap .qset[data-set="tf"]:not([data-lay="list"]) :is(.qta,.qbox,.qab){border-inline-start:var(--b)}
+.tiptap .qset[data-set="tf"]:not([data-lay="list"]) .qbox{width:auto;height:auto;border-block:0;border-inline-end:0;border-radius:0;align-self:stretch;display:flex}
+.tiptap .qset[data-set="tf"]:not([data-lay="list"]) .qab{display:grid;grid-template-columns:1fr 1fr;gap:0;align-self:stretch}
+.tiptap .qac{display:flex;align-items:center;justify-content:center}.tiptap .qac + .qac{border-inline-start:var(--b)}
+.tiptap .qset[data-ca="c"] :is(.qst,.qop){text-align:center!important}.tiptap .qset[data-ca="e"] :is(.qst,.qop){text-align:end!important}
+.tiptap .qset[data-set="tf"][data-cv="t"]:not([data-lay="list"]) .qst{align-self:start}.tiptap .qset[data-set="tf"][data-cv="e"]:not([data-lay="list"]) .qst{align-self:end}
+.tiptap .qset[data-bd="o"]:not([data-lay="list"]){--b:0 none}
+.tiptap .qset[data-bd="o"]:not([data-lay="list"]) .qrow:last-child{border-bottom:var(--bo)}
+.tiptap .qset[data-bd="h"]:not([data-lay="list"]) :is(.qrow,.qthd){border-inline:0}
+.tiptap .qset[data-bd="h"]:not([data-lay="list"]) :is(.qrn,.qta,.qbox,.qab,.qac){border-inline:0}
+.tiptap .qset[data-bd="n"]:not([data-lay="list"]) :is(.qrow,.qthd,.qrn,.qta,.qbox,.qab,.qac){border:0}
+/* the choices: in one line (as many columns as choices), in two columns, or one under the other */
+.tiptap .qset[data-cl="2"] .qrow:has(>.qrn){grid-template-columns:auto 1fr 1fr}.tiptap .qset[data-cl="2"] .qrow:not(:has(>.qrn)){grid-template-columns:1fr 1fr}
+.tiptap .qset[data-cl="1"] .qrow:has(>.qrn){grid-template-columns:auto 1fr}.tiptap .qset[data-cl="1"] .qrow:not(:has(>.qrn)){grid-template-columns:1fr}
+.tiptap .qset[data-cl="2"] .qrow:has(>.qrn)>.qop:nth-of-type(even),.tiptap .qset[data-cl="1"] .qrow:has(>.qrn)>.qop{grid-column-start:2}
+.tiptap .qset[data-ly="f"] .qlt{border:none;width:auto;font-size:1em}.tiptap .qset[data-ly="f"] .qlt::after{content:")"}
+.tiptap .qset[data-nv="t"] .qrn{align-self:start;align-items:flex-start!important}.tiptap .qset[data-nv="m"] .qrn{align-self:center;align-items:center!important}
+.tiptap .qset[data-cp="u"] .qst :is(img,[data-resize-container]){display:block;margin:4px auto 0}
+.tiptap .qans{display:none}
+.tiptap.showkey .qans{display:flow-root;border:1.5px dashed #000;border-radius:6px;padding:2px 8px;margin:.2em 0;font-weight:700;white-space:pre-wrap;user-select:none}
+.dlg .box.sm{height:auto;width:min(560px,100%)}
+.dlg .olist{display:flex;flex-direction:column;gap:6px;padding:8px 12px 12px;max-height:60vh;overflow:auto}
+.dlg .olist .lrow{display:flex;gap:6px;align-items:center}.dlg .olist .lrow>button:first-child{flex:1;min-width:0}.dlg .olist img{max-height:44px;max-width:100%;vertical-align:middle}.dlg .olist h5{margin:8px 0 0;font-size:14px}.dlg .olist input[type=search]{font:inherit;height:34px;border:1px solid var(--line);border-radius:7px;padding:0 8px}
+.dlg .olist button{font:inherit;text-align:start;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:#f7f8fa;cursor:pointer}
+.dlg .form{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center;padding:10px 14px 14px;max-height:70vh;overflow:auto}
+.dlg .form h4{grid-column:1/-1;margin:6px 0 0;font-size:14px;color:#5b6474}
+.dlg .form select,.dlg .form input{font:inherit;height:34px;border:1px solid var(--line);border-radius:7px;padding:0 6px;background:#f7f8fa;min-width:0;width:100%}
+.dlg .form .mg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.dlg .form .mg label{display:flex;flex-direction:column;font-size:12px;color:#5b6474}
+.dlg .form .row{display:flex;gap:6px}.dlg .form .row select{flex:1;width:auto}.dlg .form .row input[type=color]{flex:0 0 44px}
+.dlg .hint{margin:8px 12px 0;font-size:13px;color:#5b6474}
+.dlg textarea{margin:8px 12px 12px;font:18px/1.7 "Traditional Arabic",Amiri,serif;border:1px solid var(--line);border-radius:8px;padding:8px}
+#page{position:relative}
+.tiptap .hff{display:flex;flex-direction:column;justify-content:flex-end}
+.tiptap>.kn{display:block;margin:0;padding:0;pointer-events:none;user-select:none}
+.tiptap .pb{display:block;margin:0;padding:0;background:linear-gradient(#c3cad4,#c3cad4) top/100% 1px no-repeat}
+.tiptap .pb.ProseMirror-selectednode{outline:2px solid #1f5fbf}
+.tiptap .fbx{position:relative;height:0;margin:0;padding:0}
+.tiptap .fbx-in{position:absolute;box-sizing:border-box;z-index:1;overflow:visible}
+.tiptap .fbx-in.ln{padding:0!important}.tiptap .fbx-in.ln>*{display:none}
+.pbl{position:absolute;inset:0;pointer-events:none;z-index:3;mix-blend-mode:multiply}
+.pbl .pbd{position:absolute;top:calc(var(--t) + var(--in))}
+.tiptap img.ProseMirror-selectednode,.tiptap .ProseMirror-selectednode img{outline:2px solid #1f5fbf}
+[data-resize-handle]{width:12px;height:12px;background:#1f5fbf;border:2px solid #fff;border-radius:2px;z-index:2}
+.dlg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:10px}
+.dlg[hidden]{display:none}
+.dlg .box{background:#fff;border-radius:12px;width:min(1100px,100%);height:min(760px,100%);display:flex;flex-direction:column;overflow:hidden}
+.dlg .hd{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.dlg .hd b{flex:1}
+.dlg .hd button{font:inherit;height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#f7f8fa;cursor:pointer}
+.dlg .hd button.pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+.dlg iframe{flex:1;border:0;width:100%}
+/* styles gallery */
+.bar .sty{gap:3px}.bar .sty button{height:62px;min-width:66px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;font-family:"Traditional Arabic",serif}
+.bar .sty button span{font-size:15px}.bar .sty .s1{font-family:"PT Bold Heading",serif;font-size:17px}.bar .sty .s2{font-family:"PT Bold Heading",serif;font-size:15px}.bar .sty .s3{font-weight:700;font-size:15px}
+.bar input.num{width:54px;height:30px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:5px;padding:0 4px}
+.bar .cag{display:grid;grid-template-columns:repeat(3,26px);gap:1px}.bar .cag button{min-width:26px;height:20px;padding:0;font-size:11px}
+.tiptap h3{font-family:"PT Bold Heading","Simplified Arabic",Amiri,serif;font-size:18pt;margin:.2em 0 .3em}
+.tiptap h4{font-size:16pt;font-weight:700;margin:.15em 0 .25em}
+/* find, popovers, right-click menu */
+.fpanel{position:fixed;top:112px;left:12px;z-index:9;display:flex;flex-wrap:wrap;gap:4px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.15);padding:6px;max-width:calc(100vw - 24px)}
+.fpanel[hidden]{display:none}.fpanel input{font:inherit;height:30px;width:170px;border:1px solid var(--line);border-radius:6px;padding:0 6px}.fpanel button{font:inherit;height:30px;min-width:30px;border:1px solid var(--line);border-radius:6px;background:#f7f8fa;cursor:pointer}
+.fpanel #fCnt{font-size:12px;color:#5b6474;min-width:48px}.fpanel:not(.rep) #fRepW{display:none}#fRepW{display:flex;gap:4px}
+.tiptap .fhl{background:#fff2a8}.tiptap .fhl.cur{background:#ffb84d}
+.pop{position:fixed;z-index:12;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column;gap:2px}
+.pop[hidden]{display:none!important}.pop button{font:inherit;font-size:14px;text-align:start;padding:6px 10px;border:0;border-radius:5px;background:transparent;cursor:pointer;white-space:nowrap}.pop button:hover{background:#eef1f4}
+.pop.sym{display:grid;grid-template-columns:repeat(10,34px);gap:2px}.pop.sym button{padding:0;height:32px;text-align:center;font-size:17px;font-family:"Times New Roman",serif}
+.tiptap hr[data-ss=dash]{border:0;border-top:2px dashed #000}.tiptap hr[data-ss=dot]{border:0;border-top:3px dotted #000}.tiptap hr[data-ss=double]{border:0;border-top:4px double #000;height:0}.tiptap hr[data-ss=thick]{border:0;border-top:3px solid #000}
+.pop.hdp{max-height:60vh;overflow:auto;max-width:min(92vw,520px)}.pop.hdp b{display:block;padding:6px 10px 2px;color:#456;font-size:12px}.pop.hdp button{white-space:normal;text-align:start}
+.pop.menu hr{border:0;border-top:1px solid var(--line);margin:3px 0}.pop.menu button:disabled{opacity:.4}
+#tgGrid{display:grid;grid-template-columns:repeat(8,18px);gap:3px;direction:rtl}#tgGrid i{width:18px;height:18px;border:1px solid #9aa3ae;background:#fff}#tgGrid i.on{background:#cfe7e1;border-color:var(--acc)}#tgLbl{text-align:center;font-size:12.5px;color:#4b5462}
+/* small editors (header and footer, the model answer) */
+.mini .tiptap{box-shadow:none;border:1px solid var(--line);border-radius:6px;min-height:70px;max-height:30vh;overflow:auto;padding:6px 10px;font-size:14pt;line-height:1.5}.mini.tall .tiptap{min-height:160px;max-height:45vh}
+.mini{margin:0 12px}.hfl{margin:8px 12px 2px;font-size:13px;color:#5b6474}.dlg .box.wide{width:min(820px,100%)}
+.hfo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 12px 0}.hfo select{font:inherit;height:32px;border:1px solid var(--line);border-radius:6px}
+.mtb{display:flex;flex-wrap:wrap;gap:3px;padding:8px 12px 4px}.mtb button,.mtb select{font:inherit;font-size:13.5px;height:30px;min-width:30px;border:1px solid var(--line);border-radius:5px;background:#fff;cursor:pointer}.mtb button.pri{background:#e3f2ef;border-color:var(--acc);color:var(--acc);font-weight:600}
+.dlg .form .sides{display:flex;flex-wrap:wrap;gap:10px}.dlg .form .sides input{width:auto;height:auto}
+.bprev{grid-column:1/-1;height:120px;background:#f3f5f7;border-radius:8px;padding:10px;display:flex;justify-content:center}.bprev>div{width:80px;height:100%;background:#fff}
+/* page numbers, columns */
+.tiptap .pnum{background:#eef1f4;border-radius:3px;padding:0 2px}.rm-page-header-content .pnum,.rm-page-footer-content .pnum{background:none;padding:0}
+.tiptap .cols{width:100%;box-sizing:border-box;column-gap:1.2cm;column-rule:1px solid transparent;margin:.2em 0}.tiptap .cols>:not(p){break-inside:avoid-column}.tiptap .cols.colsOver{outline:2px dashed #c97a00}
+/* table layout from Word: row height, cell alignment and direction, table place, cell margins */
+.tiptap tr[data-rh]>:is(td,th){height:var(--rh)}.tiptap.rm-with-pagination .tableWrapper.pgr tr[data-rh]{min-height:var(--rh)}.tiptap.rm-with-pagination .tableWrapper.pgr tr[data-rh]>:is(td,th){height:auto}
+.tiptap :is(td,th)[data-va="t"]{vertical-align:top}.tiptap :is(td,th)[data-va="b"]{vertical-align:bottom}
+.tiptap.rm-with-pagination .tableWrapper.pgr :is(td,th)[data-va="t"]{justify-content:flex-start}.tiptap.rm-with-pagination .tableWrapper.pgr :is(td,th)[data-va="b"]{justify-content:flex-end}
+.tiptap :is(td,th)[data-tdir]>*{writing-mode:vertical-rl}.tiptap :is(td,th)[data-tdir="btlr"]>*{transform:rotate(180deg)}
+.tiptap .tableWrapper[data-al="c"] table{margin-inline:auto}.tiptap .tableWrapper[data-al="l"] table{margin-inline-start:auto;margin-inline-end:0}
+.tiptap .tableWrapper[data-al] table{width:auto!important}
+.tiptap .tableWrapper[style*="--tpad"] :is(td,th){padding:var(--tpad)!important}.tiptap .tableWrapper[data-vp0] :is(td,th){padding-block:0}
+/* pictures and drawings anywhere: in a cell they fit the cell; above and below the text; in front of or behind it */
+.tiptap{isolation:isolate}
+.tiptap :is(td,th) :is(img,[data-resize-container]){max-width:100%}.tiptap :is(td,th) img:not(.eq){height:auto}
+.tiptap [data-resize-container]:has(>[data-resize-wrapper]>img[data-wrap="tb"]),.tiptap img[data-wrap="tb"]{display:flex!important;justify-content:center;width:100%;margin:4px 0}
+.tiptap :is(p,h2,h3,h4,li,td,th):has(.wabs){position:relative}
+.tiptap .wabs{position:absolute!important;z-index:2;margin:0}.tiptap .wabs.beh{z-index:-1}.tiptap .wabs img{cursor:move}
+.tiptap [data-resize-handle]{opacity:0}.tiptap [data-resize-container]:hover [data-resize-handle],.tiptap .ProseMirror-selectednode [data-resize-handle],.tiptap [data-resize-container].ProseMirror-selectednode [data-resize-handle]{opacity:1}
+.tiptap img.eq.ProseMirror-selectednode,.tiptap .ProseMirror-selectednode img.eq{outline:2px solid #1f5fbf}
+/* shapes and text boxes: a bar on top to move them, a corner to size them */
+.tiptap .fbx-in.act{outline:1px dashed #1f5fbf}
+.tiptap .wabs,.tiptap img.ProseMirror-selectednode,.tiptap [data-resize-container].ProseMirror-selectednode,.tiptap [data-resize-handle],.tiptap .fbx-in.act{touch-action:none}
+@media (pointer:coarse){.tiptap [data-resize-handle]{width:20px;height:20px}.tiptap .fbx-in.act::after{width:18px;height:18px;right:-10px;bottom:-10px}}
+.tiptap .fbx-in.act::before{content:"⠿";position:absolute;top:-16px;left:50%;transform:translateX(-50%);height:14px;width:34px;background:#1f5fbf;color:#fff;font-size:11px;line-height:14px;text-align:center;border-radius:4px 4px 0 0;cursor:move}
+.tiptap .fbx-in.act::after{content:"";position:absolute;right:-6px;bottom:-6px;width:10px;height:10px;background:#1f5fbf;border:2px solid #fff;cursor:nwse-resize}
+.tiptap .fbx-in[data-bh]{z-index:-1}
+.tiptap.painting{cursor:copy}
+/* the watermark on every page */
+.pbl .pbg{position:absolute;overflow:hidden}.pbl .pbg img{width:100%;height:100%;object-fit:cover}
+.pbl .wm{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden}.pbl .wm span{transform:rotate(-45deg);font:700 var(--wfs,90px) "Traditional Arabic",serif;color:#dedede;white-space:nowrap}
+.pbl .pbd i{position:absolute;inset:var(--g);border:inherit;border-width:var(--iw);display:block}
+#eqDlg{z-index:30}
+@media print{
+  body{background:#fff}.bar,#msg,.note,.dlg{display:none!important}
+  .paper{margin:0;width:auto;max-width:none;zoom:1!important}
+  .tiptap{box-shadow:none;border:0!important}
+  .tiptap .rm-pagination-gap{display:none}
+  .tiptap .pb{background:none}
+  #sb,.fpanel,.pop{display:none!important}
+  .pbl .pbg{top:calc(var(--i) * var(--ph))!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pbl .wm{top:calc(var(--i) * var(--ph))!important}.pbl .wm span{color:#c8c8c8!important}
+  .tiptap .fbx-in.act{outline:0}.tiptap .fbx-in.act::before,.tiptap .fbx-in.act::after{display:none}
+  .tiptap .fhl{background:none!important}.tiptap .pnum{background:none}
+  .pbl .pbd{top:calc(var(--i) * var(--ph) + var(--in))!important;border-color:#000!important}
+  .tiptap img.ProseMirror-selectednode{outline:0}
+  .tiptap .gempty{display:none}
+  .tiptap :is(.alines,.stuh,.gtab).ProseMirror-selectednode{outline:0}
+}
+@media (max-width:640px){.bar .pane{padding:4px 2px 0}.bar .grp{padding:0 5px}.bar button.big{height:58px;min-width:54px;font-size:11.5px}.bar button.big i{font-size:20px}.bar .tab{padding:0 10px;font-size:13.5px}.bar #fFam{width:120px} }
+.bar.min .pane{display:none!important}
+.pop{max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto}
+@media (max-width:420px){.pop.sym{grid-template-columns:repeat(8,34px)}}
+@media (pointer:coarse){.bar button{min-width:36px;height:36px}.bar select,.bar .clr{height:36px}.pop button{padding:9px 12px}.pop.sym button{height:38px}}
+.pop.tsh div{display:flex;flex-wrap:wrap;gap:4px;padding:4px}.pop.tsh div button{min-width:38px;font-size:20px;justify-content:center}.pop.tsh b{display:block;padding:4px 8px;font-size:12px;opacity:.7}
+#outList .orow{display:flex;gap:8px;align-items:center;padding:4px 2px;cursor:pointer}#outList .orow span{flex:1}
+</style>
+</head>
+<body>
+<div class="bar" role="toolbar" aria-label="أدوات الورقة">
+  <div class="tabs" role="tablist">
+    <span class="qa"><button data-a="undo" title="تراجع (Ctrl+Z)">↶</button><button data-a="redo" title="إعادة (Ctrl+Y)">↷</button></span>
+    <button class="tab" data-tab="file" role="tab">ملف</button><button class="tab" data-tab="home" role="tab">الرئيسية</button><button class="tab" data-tab="ins" role="tab">إدراج</button><button class="tab" data-tab="des" role="tab">تصميم</button><button class="tab" data-tab="lay" role="tab">تخطيط</button><button class="tab" data-tab="q" role="tab">الأسئلة والمفتاح</button><button class="tab ctx" data-tab="tbl" data-ctx="tbl" role="tab" hidden>تصميم الجدول</button><button class="tab ctx" data-tab="tlay" data-ctx="tbl" role="tab" hidden>تخطيط الجدول</button><button class="tab ctx" data-tab="set" data-ctx="set" role="tab" hidden>تصميم المجموعة</button><button class="tab ctx" data-tab="shp" data-ctx="shp" role="tab" hidden>تنسيق الشكل</button><button class="tab ctx" data-tab="pic" data-ctx="pic" role="tab" hidden>تنسيق الصورة</button>
+  </div>
+  <div class="pane" data-pane="file">
+    <div class="grp"><div class="gb"><button class="big" data-a="word"><i>📂</i>فتح Word</button><button class="big" data-a="newDoc" title="ورقة جديدة فارغة، بعد سؤالك عن حفظ الحالية"><i>📄</i>ورقة جديدة</button><button class="big" data-a="old" title="افتح ورقة حفظتها باسم هنا أو في ورقة العمل القديمة"><i>📥</i>أوراقي المحفوظة</button></div><div class="gl">فتح</div></div>
+    <div class="grp"><div class="gb"><button class="big" data-a="saveAs" title="احفظ الورقة باسم في أوراقي المحفوظة على هذا الجهاز"><i>🗂</i>حفظ باسم</button><button class="big" data-a="save"><i>💾</i>حفظ Word</button><button class="big" data-a="pdf" title="ملف PDF فيه الخطوط كما تراها، يفتح كما هو على أي جهاز"><i>📄</i>حفظ PDF</button></div><div class="gl">حفظ</div></div>
+    <div class="grp"><div class="gb"><button class="big" data-a="print"><i>🖨</i>طباعة</button></div><div class="gl">طباعة</div></div>
+    <div class="grp"><div class="gb"><button class="big" data-a="reset" title="تمسح هذه الصفحة التجريبية وتعود إلى المثال"><i>↺</i>مسح التجربة</button></div><div class="gl">التجربة</div></div>
+  </div>
+  <div class="pane" data-pane="home">
+    <div class="grp"><div class="gb"><button class="big" data-a="paste" title="لصق (Ctrl+V)"><i>📋</i>لصق</button><div class="st"><div class="rw"><button data-a="cut" title="قص (Ctrl+X)">✂ قص</button></div><div class="rw"><button data-a="copy" title="نسخ (Ctrl+C)">⧉ نسخ</button></div><div class="rw"><button data-a="fmt" id="bFmt" title="نسخ التنسيق: انقر مرة لتنسيق نص واحد، ومرتين لتنسيق عدة نصوص، وEsc للإيقاف">🖌 نسخ التنسيق</button></div></div></div><div class="gl">الحافظة</div></div>
+    <div class="grp"><div class="gb"><div class="st">
+      <div class="rw"><select id="fFam" title="الخط: خطوطك الأساسية، وخطوط أضفتها من ملفات، ومكتبة المحرر المجانية، وخطوط جهازك"><option value="">الخط</option></select><button id="fFav" title="أضف الخط الحالي إلى مفضلتي (أعلى قائمة الخطوط) أو أزله">☆</button><select id="fSize" title="حجم الخط"><option value="">الحجم</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>22</option><option>24</option><option>28</option><option>32</option><option>36</option><option>48</option><option>72</option></select><button data-a="clear" title="مسح التنسيق">⌫</button></div>
+      <div class="rw"><button data-a="bold" data-mark="bold" title="عريض (Ctrl+B)"><b>غ</b></button><button data-a="italic" data-mark="italic" title="مائل (Ctrl+I)"><i>م</i></button><button data-a="underline" data-mark="underline" title="تسطير (Ctrl+U)"><u>ت</u></button><button data-a="strike" data-mark="strike" title="يتوسطه خط"><s>ش</s></button><button data-a="sup" data-mark="superscript" title="أس">س²</button><button data-a="sub" data-mark="subscript" title="دليل">س₂</button><label class="clr" title="لون الخط">أ<input type="color" id="fCol" value="#000000" list="grays"></label><label class="clr hl" title="تظليل النص">أ<input type="color" id="fBg" value="#ffffff" list="grays"></label></div>
+    </div></div><div class="gl">الخط</div></div>
+    <div class="grp"><div class="gb"><div class="st">
+      <div class="rw"><button data-a="ol" title="ترقيم">١.</button><button data-a="ul" title="تعداد نقطي">•</button><button data-a="indDec" title="إنقاص المسافة البادئة">⇤▯</button><button data-a="indInc" title="زيادة المسافة البادئة">▯⇥</button><select id="pLh" title="تباعد الأسطر"><option value="">↕ تباعد</option><option value="normal">مفرد</option><option value="1.38">1.15</option><option value="1.8">1.5</option><option value="2.4">مزدوج</option></select></div>
+      <div class="rw"><button data-a="right" data-al="right" title="محاذاة لليمين">⇥</button><button data-a="center" data-al="center" title="توسيط">≡</button><button data-a="left" data-al="left" title="محاذاة لليسار">⇤</button><button data-a="justify" data-al="justify" title="ضبط الطرفين">☰</button></div>
+    </div></div><div class="gl">فقرة</div></div>
+    <div class="grp"><div class="gb sty"><button data-sty="0" title="نص عادي"><span>عادي</span></button><button data-sty="2" title="عنوان ١"><span class="s1">عنوان ١</span></button><button data-sty="3" title="عنوان ٢"><span class="s2">عنوان ٢</span></button><button data-sty="4" title="عنوان ٣"><span class="s3">عنوان ٣</span></button></div><div class="gl">أنماط</div></div>
+    <div class="grp"><div class="gb"><div class="st"><div class="rw"><button data-a="find" title="بحث (Ctrl+F)">🔍 بحث</button></div><div class="rw"><button data-a="replace" title="استبدال (Ctrl+H)">⇄ استبدال</button></div></div></div><div class="gl">تحرير</div></div>
+  </div>
+  <div class="pane" data-pane="ins">
+    <div class="grp"><div class="gb"><button class="big pri" data-a="libMy" title="مكتبتي: ملفاتك ومجلداتك المحفوظة في المحرر، وبنوك الأسئلة والاختبارات"><i>📚</i>مكتبتي</button><button class="big" data-a="libEq" title="المعادلات التي حفظتها في «معادلاتي» من المحرر"><i>⭐</i>معادلاتي</button><div class="st"><div class="rw"><button data-a="libBook" title="أسئلة الكتب المدرسية، درسًا درسًا">📘 أسئلة الكتاب</button></div><div class="rw"><button data-a="libEx" title="نماذج اختبارات وزارية كاملة أو بندًا بندًا">📝 بنك الاختبارات</button></div><div class="rw"><button data-a="libQb" title="الأسئلة التي حفظتها في بنك الأسئلة من ورقة العمل القديمة">🗂 بنك أسئلتي</button></div></div></div><div class="gl">مكتبتي</div></div>
+    <div class="grp"><div class="gb"><button class="big" data-pop="tgPop" title="اختر عدد الصفوف والأعمدة"><i>▦</i>جدول ▾</button></div><div class="gl">جداول</div></div>
+    <div class="grp"><div class="gb"><button class="big" data-a="img" title="صورة من جهازك، تضعها في السطر أو حول النص أو أمامه أو خلفه من «تنسيق الصورة»"><i>🖼</i>صورة</button><button class="big" data-pop="shpPop" title="مستطيل، مستدير، بيضاوي، خط"><i>◇</i>أشكال ▾</button><button class="big" data-a="tbox" title="مربع نص تحركه وتغيّر حجمه"><i>▭</i>مربع نص</button></div><div class="gl">رسومات</div></div>
+    <div class="grp"><div class="gb"><button class="big" data-a="hdr" title="عدّل رأس الصفحة"><i>▔</i>رأس الصفحة</button><button class="big" data-a="ftr" title="عدّل تذييل الصفحة"><i>▁</i>تذييل الصفحة</button><button class="big" data-pop="pnPop" title="أضف رقم الصفحة"><i>#</i>رقم الصفحة ▾</button></div><div class="gl">الرأس والتذييل</div></div>
+    <div class="grp"><div class="gb"><button class="big pri" data-a="eq" title="معادلة أو رسم من المحرر، في أي مكان: السطر، الجدول، مربع النص، الرأس والتذييل، الإجابة النموذجية"><i>∑</i>معادلة</button><button class="big" data-a="eqEdit" id="bEqEdit" title="حدد معادلة لتعديلها"><i>✎</i>تعديل المعادلة</button><button class="big" data-pop="symPop" title="رموز رياضية بنقرة"><i>Ω</i>رمز ▾</button><button class="big" data-pop="tshPop" title="تشكيل الحرف وعلامات الترقيم العربية"><i>ـَ</i>تشكيل ▾</button></div><div class="gl">رموز</div></div>
+    <div class="grp"><div class="gb"><button class="big" data-a="pb" title="فاصل صفحة (Ctrl+Enter)"><i>⤓</i>صفحة جديدة</button></div><div class="gl">صفحات</div></div>
+  </div>
+  <div class="pane" data-pane="des">
+    <div class="grp"><div class="gb"><button class="big" data-pop="wmPop" title="نص مائل خفيف خلف كل صفحة"><i>💧</i>علامة مائية ▾</button><button class="big" data-pop="bgPop" title="لون خلفية الصفحة، أو صورة خلفها بشفافية تختارها"><i>🎨</i>لون الصفحة ▾</button><button class="big" data-a="pgBorders" title="إطار الصفحة: نمطه وعرضه ولونه وجوانبه وبعده"><i>▢</i>حدود الصفحة</button></div><div class="gl">خلفية الصفحة</div></div>
+  </div>
+  <div class="pane" data-pane="lay">
+    <div class="grp"><div class="gb"><button class="big" data-a="page" title="مقاس الصفحة واتجاهها وهوامشها، وخط الورقة وحجمه"><i>📐</i>إعداد الصفحة</button><div class="st"><div class="rw"><select id="lCols" title="أعمدة: للنص المحدد"><option value="">▥ أعمدة</option><option value="1">عمود واحد</option><option value="2">عمودان</option><option value="3">ثلاثة أعمدة</option></select></div></div></div><div class="gl">إعداد الصفحة</div></div>
+    <div class="grp"><div class="gb"><div class="st"><div class="rw"><span class="lbl">بادئة</span><button data-a="indDec" title="إنقاص المسافة البادئة">⇤▯</button><button data-a="indInc" title="زيادة المسافة البادئة">▯⇥</button></div><div class="rw"><span class="lbl">قبل</span><select id="spB" title="التباعد قبل الفقرة"><option value="">—</option><option value="0">0</option><option value="6">6 نقاط</option><option value="12">12 نقطة</option><option value="18">18 نقطة</option><option value="24">24 نقطة</option></select><span class="lbl">بعد</span><select id="spA" title="التباعد بعد الفقرة"><option value="">—</option><option value="0">0</option><option value="6">6 نقاط</option><option value="12">12 نقطة</option><option value="18">18 نقطة</option><option value="24">24 نقطة</option></select></div></div></div><div class="gl">فقرة</div></div>
+  </div>
+  <div class="pane" data-pane="q">
+    <div class="grp"><div class="gb"><div class="st">
+      <div class="rw"><button data-a="qq" data-qk="q" title="اجعل السطر سؤالًا مرقّمًا">س سؤال</button><button data-a="qs" data-qk="sub" title="اجعل السطر فرعًا (أ، ب، جـ)">ف فرع</button><button data-a="qp" title="أعد السطر نصًا عاديًا">نص</button></div>
+      <div class="rw"><button data-a="mark" id="bMark" title="درجة السؤال أو الفرع">الدرجة</button><select id="qStyle" title="ترقيم الأسئلة"><option value="num">ترقيم ١، ٢، ٣</option><option value="abj">ترقيم أ، ب، جـ</option><option value="none">بلا ترقيم</option></select><select id="qDig" title="أرقام الورقة: الأسئلة والدرجات والمجموع"><option value="ar">أرقام ١٢٣</option><option value="en">أرقام 123</option></select></div>
+    </div></div><div class="gl">السؤال</div></div>
+    <div class="grp"><div class="gb"><div class="st">
+      <div class="rw"><button data-a="tfset" title="عبارات صواب وخطأ مرقّمة، لكل عبارة درجة. اضغط Enter لعبارة جديدة">✓✗ صواب وخطأ</button><button data-a="tfab" title="عبارات صواب وخطأ يظلّل فيها الطالب الدائرة (أ) أو (ب). اضغط Enter لعبارة جديدة">◯ ظلّل أ أو ب</button></div>
+      <div class="rw"><button data-a="mcqset" title="أسئلة اختيار من متعدد مرقّمة، لكل سؤال درجة. اضغط Enter لسؤال جديد">أ ب جـ اختيار</button><button data-a="setcfg" data-inset title="درجة كل عبارة، وعدد البدائل">⚙ إعداد</button><button data-a="setdel" data-inset title="احذف المجموعة كلها">✕ حذف</button></div>
+    </div></div><div class="gl">مجموعات الأسئلة</div></div>
+    <div class="grp"><div class="gb"><div class="st">
+      <div class="rw"><button data-a="stu" title="الاسم والشعبة ودائرة الدرجة">👤 ترويسة الطالب</button></div>
+      <div class="rw"><button data-a="gt" title="جدول درجات الأسئلة والمجموع">▤ جدول الدرجات</button><button data-a="lines" title="أسطر منقطة للإجابة">≡ أسطر</button></div>
+      <div class="rw"><button data-pop="sepPop" title="فاصل بين الأسئلة: خط أو شرطات أو نقاط أو مزدوج أو عريض">─ فاصل ▾</button><button data-a="blank" title="فراغ منقط للإكمال (أو اكتب __)">…… فراغ</button><button data-pop="hdPop" title="عناوين جاهزة للأسئلة والأقسام">🏷 عناوين ▾</button></div>
+    </div></div><div class="gl">عناصر الورقة</div></div>
+    <div class="grp"><div class="gb"><div class="st">
+      <div class="rw"><button data-a="chk" title="تفحص الدرجات والمجموع والأسطر والبدائل، وتعمل تلقائيًا قبل الطباعة وPDF وWord">🔍 افحص الورقة</button><button data-a="big" title="نسخة من الورقة بخط أكبر ١٫٣٥ مرة تُحفظ في أوراقي">🔠 خط كبير</button></div>
+      <div class="rw"><button data-pop="modPop" title="نموذج آخر: تُخلط البدائل وترتيب العبارات، ويتبعها المفتاح">🔀 نماذج ▾</button><button data-a="bub" title="ورقة إجابة بالدوائر لكل بنود الصواب والخطأ والاختيار">◉ ورقة إجابة</button></div>
+      <div class="rw"><button data-a="pasteQs" title="الصق عدة أسئلة دفعة واحدة، كل سؤال في سطر">📥 لصق أسئلة</button><button data-a="bankSave" title="احفظ السؤال الذي فيه المؤشر (مع فروعه) في بنك أسئلتي">⭐ احفظ في البنك</button></div>
+      <div class="rw"><button data-a="outline" title="قائمة الأسئلة: انتقل إلى سؤال، أو علّم عدة بنود واحذفها">🗂 قائمة البنود</button><button data-pop="delPop" title="حذف سريع: بنود تختارها، الصفحة الحالية، كل المعادلات، كل الصور">🗑 حذف سريع ▾</button></div>
+    </div></div><div class="gl">أدوات الورقة</div></div>
+    <div class="grp"><div class="gb"><button class="big" data-a="ans" id="bAns" title="الإجابة النموذجية للسؤال: لا تُطبع للطالب، ومنها يُحسب عدد أسطر الإجابة"><i>📝</i>الإجابة النموذجية</button><button class="big" data-a="key" id="bKey" title="أظهر الإجابات الصحيحة والنموذجية (للطباعة وملف Word). مع ظهوره انقر مربع العبارة أو حرف البديل لتحدد الإجابة الصحيحة"><i>🔑</i>مفتاح الإجابة</button></div><div class="gl">الإجابات</div></div>
+  </div>
+  <div class="pane" data-pane="tbl">
+    <div class="grp"><div class="gb"><div class="st"><div class="rw"><select id="tStyle" title="نمط الجدول" data-cell><option value="">نمط الجدول</option><option value="grid">شبكة كاملة</option><option value="hdr">رأس مظلل</option><option value="band">صفوف متناوبة</option><option value="out">إطار خارجي فقط</option><option value="none">بلا حدود</option></select></div><div class="rw"><label class="clr" title="تظليل الخانات المحددة">▦<input type="color" id="cBg" value="#ffffff" list="grays" data-cell></label><span class="lbl">تظليل</span></div></div></div><div class="gl">أنماط الجدول</div></div>
+    <div class="grp"><div class="gb"><div class="st">
+      <div class="rw"><select id="bdS" title="نمط القلم" data-cell><option value="solid">━ متصل</option><option value="dashed">┅ متقطع</option><option value="dotted">┈ منقط</option><option value="double">═ مزدوج</option></select><select id="bdW" title="عرض القلم" data-cell><option value="1">½ نقطة</option><option value="2">1½ نقطة</option><option value="3">2¼ نقطة</option><option value="4">3 نقاط</option></select><label class="clr" title="لون القلم">✎<input type="color" id="bdC" value="#000000" list="grays" data-cell></label></div>
+      <div class="rw"><select id="cBd" title="طبّق القلم على حدود الخانات المحددة" data-cell><option value="">⊞ حدود</option><option value="all">كل الحدود</option><option value="out">الحدود الخارجية</option><option value="in">الحدود الداخلية</option><option value="inH">الداخلية الأفقية</option><option value="inV">الداخلية العمودية</option><option value="top">الحد العلوي</option><option value="bottom">الحد السفلي</option><option value="right">الحد الأيمن</option><option value="left">الحد الأيسر</option><option value="none">بلا حدود</option></select></div>
+    </div></div><div class="gl">الحدود</div></div>
+  </div>
+  <div class="pane" data-pane="tlay">
+    <div class="grp"><div class="gb"><button class="big" data-a="tblDel" data-tbl><i>🗑</i>حذف الجدول</button><div class="st"><div class="rw"><button data-a="rowDel" data-tbl>حذف صف</button></div><div class="rw"><button data-a="colDel" data-tbl>حذف عمود</button></div></div></div><div class="gl">حذف</div></div>
+    <div class="grp"><div class="gb"><div class="st"><div class="rw"><button data-a="rowBefore" data-tbl>⤒ صف أعلى</button><button data-a="rowAfter" data-tbl>⤓ صف أسفل</button></div><div class="rw"><button data-a="colBefore" data-tbl>⇥ عمود يمين</button><button data-a="colAfter" data-tbl>⇤ عمود يسار</button></div></div></div><div class="gl">صفوف وأعمدة</div></div>
+    <div class="grp"><div class="gb"><div class="st"><div class="rw"><button data-a="mergeC" data-tbl>⊟ دمج الخانات</button></div><div class="rw"><button data-a="splitC" data-tbl>⊞ تقسيم الخانة</button></div></div></div><div class="gl">دمج</div></div>
+    <div class="grp"><div class="gb"><div class="st"><div class="rw"><span class="lbl">ارتفاع</span><input id="tRh" class="num" inputmode="decimal" placeholder="سم" data-cell title="ارتفاع الصف بالسنتيمتر (أدنى)"><button data-a="distR" data-tbl title="توزيع الصفوف بالتساوي">⇕</button></div><div class="rw"><span class="lbl">عرض</span><input id="tCw" class="num" inputmode="decimal" placeholder="سم" data-cell title="عرض العمود بالسنتيمتر"><button data-a="distC" data-tbl title="توزيع الأعمدة بالتساوي">⇔</button></div></div></div><div class="gl">حجم الخانة</div></div>
+    <div class="grp"><div class="gb"><div class="cag"><button data-ca="tr" data-tbl title="محاذاة الخانة">◹</button><button data-ca="tc" data-tbl title="محاذاة الخانة">▔</button><button data-ca="tl" data-tbl title="محاذاة الخانة">◸</button><button data-ca="mr" data-tbl title="محاذاة الخانة">▸</button><button data-ca="mc" data-tbl title="محاذاة الخانة">▬</button><button data-ca="ml" data-tbl title="محاذاة الخانة">◂</button><button data-ca="br" data-tbl title="محاذاة الخانة">◿</button><button data-ca="bc" data-tbl title="محاذاة الخانة">▁</button><button data-ca="bl" data-tbl title="محاذاة الخانة">◺</button></div><div class="st"><div class="rw"><button data-a="tdir" data-tbl title="اتجاه النص في الخانة">⤵ اتجاه النص</button></div><div class="rw"><select id="tPad" title="هوامش الخانات" data-cell><option value="">هوامش الخانات</option><option value="0">بلا</option><option value="2">ضيقة</option><option value="5">عادية</option><option value="10">واسعة</option></select></div></div></div><div class="gl">محاذاة</div></div>
+    <div class="grp"><div class="gb"><div class="st"><div class="rw"><button data-a="hdrRow" id="bHdrRow" data-tbl title="الصف الأول رأس الجدول، ويتكرر في أعلى كل صفحة في Word">⟲ تكرار صف العنوان</button></div><div class="rw"><select id="tAl" title="موضع الجدول على السطر" data-cell><option value="r">الجدول يمين</option><option value="c">الجدول وسط</option><option value="l">الجدول يسار</option></select></div></div></div><div class="gl">البيانات والموضع</div></div>
+  </div>
+  <div class="pane" data-pane="set">
+    <div class="grp"><div class="gb"><div class="st"><div class="rw"><span class="lbl">الشكل</span><select data-sk="lay" title="شكل المجموعة"><option value="">جدول</option><option value="list">قائمة</option></select></div><div class="rw" data-only=tf><span class="lbl">الإجابة</span><select data-sk="tfs" title="طريقة الإجابة"><option value="box">خانة يكتب فيها ✓ أو ✗</option><option value="ab">دائرتان: أ أو ب</option><option value="n">بدون: العبارة فقط</option></select></div><div class="rw" data-only=mcq><span class="lbl">البدائل</span><select data-sk="k" title="عدد البدائل"><option value="2">٢</option><option value="3">٣</option><option value="4">٤</option></select><select data-sk="cl" title="ترتيب البدائل"><option value="">في سطر واحد</option><option value="2">عمودان</option><option value="1">عمود واحد</option></select></div></div></div><div class="gl">الشكل والإجابة</div></div>
+    <div class="grp"><div class="gb"><div class="st"><div class="rw"><span class="lbl">الترقيم</span><select data-sk="rn" title="ترقيم العبارات"><option value="">١، ٢، ٣</option><option value="abj">أ، ب، جـ</option></select></div><div class="rw"><span class="lbl">الدرجة</span><input data-sk="pm" class="num" inputmode="decimal" title="درجة كل عبارة، تُضرب في عدد العبارات" placeholder="لكل عبارة"></div><div class="rw" data-only=tf><span class="lbl">العناوين</span><select data-sk="hh" title="صف العناوين (م، العبارة، الإجابة)"><option value="">ظاهر</option><option value="1">مخفي</option></select><select data-sk="hs" title="تظليل صف العناوين"><option value="">فاتح</option><option value="d">أغمق</option><option value="n">بدون</option></select></div></div></div><div class="gl">الترقيم والعناوين</div></div>
+    <div class="grp"><div class="gb"><div class="st"><div class="rw" data-only=mcq><span class="lbl">البدائل</span><select data-sk="cn" title="ترقيم البدائل"><option value="">حروف: أ، ب، جـ</option><option value="num">أرقام: ١، ٢، ٣</option></select><select data-sk="ly" title="شكل الاختيار"><option value="">فقاعات الإجابة</option><option value="f">حرف وقوس: أ)</option></select></div><div class="rw"><span class="lbl">الرقم</span><select data-sk="nv" title="مكان رقم العبارة"><option value="">تلقائي</option><option value="t">أعلى الخانة</option><option value="m">وسط الخانة</option></select><select data-sk="cp" title="مكان الرسم أو المعادلة مع نص العبارة"><option value="">الرسم بجانب النص</option><option value="u">الرسم تحت النص</option></select></div><div class="rw"><span class="lbl">هامش</span><input data-sk="ms" class="num" inputmode="decimal" placeholder="سم" title="هامش البداية (سم)"><input data-sk="me" class="num" inputmode="decimal" placeholder="سم" title="هامش النهاية (سم)"></div></div></div><div class="gl">البدائل والهوامش</div></div>
+    <div class="grp"><div class="gb"><div class="st"><div class="rw"><span class="lbl">الحدود</span><select data-sk="bd" title="حدود الجدول"><option value="">كاملة</option><option value="o">إطار خارجي فقط</option><option value="h">خطوط أفقية فقط</option><option value="n">بلا حدود</option></select></div><div class="rw"><span class="lbl">الإطار</span><select data-sk="bk" title="سماكة الإطار"><option value="">عادي</option><option value="1">سميك</option></select></div><div class="rw"><span class="lbl">الهوامش</span><select data-sk="pd" title="هوامش الخانات"><option value="3">ضيقة</option><option value="8">عادية</option><option value="16">واسعة</option></select></div></div></div><div class="gl">الحدود</div></div>
+    <div class="grp"><div class="gb"><div class="st"><div class="rw"><span class="lbl">العرض</span><select data-sk="tw" title="عرض الجدول"><option value="">بعرض السطر</option><option value="85">٨٥٪</option><option value="70">٧٠٪</option><option value="55">٥٥٪</option></select><select data-sk="tal" title="مكان الجدول"><option value="">بداية السطر</option><option value="c">وسط السطر</option><option value="e">نهاية السطر</option></select></div><div class="rw"><span class="lbl">الارتفاع</span><select data-sk="rhm" title="ارتفاع الصفوف"><option value="">عادي</option><option value="1.3">مريح</option><option value="1.7">واسع</option></select></div><div class="rw"><span class="lbl">المحاذاة</span><select data-sk="ca" title="محاذاة النص في الخانات"><option value="">بداية الخانة</option><option value="c">وسط الخانة</option><option value="e">نهاية الخانة</option></select><select data-sk="cv" title="المحاذاة الرأسية للعبارة" data-only=tf><option value="">وسط</option><option value="t">أعلى</option><option value="e">أسفل</option></select></div></div></div><div class="gl">الحجم والمحاذاة</div></div>
+    <div class="grp"><div class="gb"><div class="st"><div class="rw"><button data-a="setRowA" title="عبارة جديدة قبل هذه">⤒ صف أعلى</button><button data-a="setRowB" title="عبارة جديدة بعد هذه (أو Enter)">⤓ صف أسفل</button></div><div class="rw"><button data-a="setRowDel" title="احذف هذه العبارة">✕ حذف صف</button><button data-a="setAll" title="اجعل كل المجموعات في الورقة بنفس الشكل والحدود والعرض">⇉ طبّق على الكل</button></div></div><button class="big" data-a="setdel"><i>🗑</i>حذف المجموعة</button></div><div class="gl">الصفوف</div></div>
+  </div>
+  <div class="pane" data-pane="shp">
+    <div class="grp"><div class="gb"><div class="st"><div class="rw"><select id="shKind" title="الشكل"><option value="">مستطيل</option><option value="round">مستطيل مستدير</option><option value="ellipse">بيضاوي</option><option value="line">خط</option></select></div><div class="rw"><select id="shWrap" title="التفاف النص"><option value="tb">التفاف: أعلى وأسفل</option><option value="front">أمام النص</option><option value="behind">خلف النص</option></select></div></div></div><div class="gl">الشكل</div></div>
+    <div class="grp"><div class="gb"><div class="st"><div class="rw"><select id="shBs" title="نمط الحد"><option value="solid">━ متصل</option><option value="dashed">┅ متقطع</option><option value="dotted">┈ منقط</option><option value="double">═ مزدوج</option><option value="">بلا حد</option></select><select id="shBw" title="عرض الحد"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="6">6</option></select></div><div class="rw"><label class="clr" title="لون الحد">✎<input type="color" id="shBc" value="#000000" list="grays"></label><label class="clr" title="تعبئة (الأبيض = بلا تعبئة)">▇<input type="color" id="shBg" value="#ffffff" list="grays"></label></div></div></div><div class="gl">الحد والتعبئة</div></div>
+    <div class="grp"><div class="gb"><button class="big" data-a="shDel"><i>🗑</i>حذف الشكل</button></div><div class="gl">حذف</div></div>
+  </div>
+  <div class="pane" data-pane="pic">
+    <div class="grp"><div class="gb"><div class="st"><div class="rw"><select id="iWrap" title="التفاف النص"><option value="">في السطر مع النص</option><option value="r">مربع: يمين والنص حولها</option><option value="l">مربع: يسار والنص حولها</option><option value="tb">أعلى وأسفل</option><option value="front">أمام النص (اسحبها)</option><option value="behind">خلف النص (اسحبها)</option></select></div><div class="rw lbl">اسحب الزوايا لتغيير الحجم</div></div></div><div class="gl">التفاف النص</div></div>
+    <div class="grp"><div class="gb"><button class="big" data-a="eqEdit" data-eqonly title="عدّل المعادلة أو الرسم في المحرر"><i>✎</i>تعديل في المحرر</button><button class="big" data-a="picDel"><i>🗑</i>حذف</button></div><div class="gl">ترتيب</div></div>
+  </div>
+<div id="ruler" hidden><div class="rl-p"><div class="rl-mr"></div><div class="rl-ml"></div><div class="rl-t"></div><span class="rl-er" title="اسحب لتغيير الهامش الأيمن"></span><span class="rl-el" title="اسحب لتغيير الهامش الأيسر"></span><span class="rl-k fi" data-rm="fi" title="مسافة السطر الأول البادئة"></span><span class="rl-k hg" data-rm="hg" title="مسافة بادئة معلّقة"></span><span class="rl-k st" data-rm="st" title="المسافة البادئة من اليمين"></span><span class="rl-k ie" data-rm="ie" title="المسافة البادئة من اليسار"></span></div><div class="rl-tip" hidden></div></div>
+</div>
+<datalist id="grays"><option>#000000</option><option>#404040</option><option>#808080</option><option>#bfbfbf</option><option>#d9d9d9</option><option>#f2f2f2</option><option>#ffffff</option></datalist>
+<div id="msg" role="status"></div>
+<div id="findP" class="fpanel" hidden><input id="fText" placeholder="ابحث في الورقة" aria-label="ابحث"><span id="fCnt"></span><button id="fPrev" title="السابق">▲</button><button id="fNext" title="التالي">▼</button><span id="fRepW"><input id="rText" placeholder="استبدل بـ" aria-label="استبدل بـ"><button id="fOne">استبدال</button><button id="fAll">استبدال الكل</button></span><button id="fX" title="إغلاق">✕</button></div>
+<div id="sb"><span id="pc"></span><button id="rlBtn" title="المسطرة: إظهار أو إخفاء">📏</button><span class="z"><button id="zOut" title="تصغير">−</button><button id="zPct" title="١٠٠٪">100%</button><button id="zIn" title="تكبير">+</button></span></div>
+<div class="pop" id="tgPop" hidden><div id="tgGrid"></div><div id="tgLbl">جدول</div></div>
+<div class="pop" id="shpPop" hidden><button data-shp="rect">▭ مستطيل</button><button data-shp="round">▢ مستطيل مستدير</button><button data-shp="ellipse">◯ بيضاوي</button><button data-shp="line">━ خط</button></div>
+<div class="pop" id="pnPop" hidden><button data-pn="ftr">في التذييل: الصفحة # من ##</button><button data-pn="ftr1">في التذييل: # فقط</button><button data-pn="hdr">في الرأس: الصفحة #</button></div>
+<div class="pop menu" id="bgPop" hidden><button data-bg="">بلا لون</button><button data-bg="#fffbe6">أصفر فاتح</button><button data-bg="#eef6ff">أزرق فاتح</button><button data-bg="#eefaf0">أخضر فاتح</button><button data-bg="#fff0f4">وردي فاتح</button><button data-bg="#f3f3f3">رمادي فاتح</button><hr><button data-bg="img">🖼 صورة خلف الصفحة…</button><button data-bgop="0.1">شفافية الصورة ١٠٪</button><button data-bgop="0.2">شفافية الصورة ٢٠٪</button><button data-bgop="0.35">شفافية الصورة ٣٥٪</button><button data-bgop="0.5">شفافية الصورة ٥٠٪</button><button data-bg="noimg">إزالة الصورة</button><hr><button data-bg="none">إزالة الخلفية كلها</button></div>
+<input type="file" id="bgIn" accept="image/*" hidden>
+<div class="pop menu" id="modPop" hidden><button data-mod="ب">نموذج ب</button><button data-mod="جـ">نموذج جـ</button><button data-mod="د">نموذج د</button></div>
+<div class="pop menu" id="sepPop" hidden><button data-ss="line">ـــــ خط</button><button data-ss="dash">- - - شرطات</button><button data-ss="dot">· · · · نقاط</button><button data-ss="double">═══ مزدوج</button><button data-ss="thick">▬▬ عريض</button><button data-ss="none">سطر فارغ فقط</button></div>
+<div class="pop menu hdp" id="hdPop" hidden></div>
+<div class="pop" id="wmPop" hidden><button data-wm="نموذج">نموذج</button><button data-wm="سري">سري</button><button data-wm="مسودة">مسودة</button><button data-wm="?">نص آخر…</button><button data-wm="">إزالة العلامة المائية</button></div>
+<div class="pop sym" id="symPop" hidden></div>
+<div class="pop menu tsh" id="tshPop" hidden></div>
+<div class="pop menu" id="delPop" hidden><button data-del="pick">☑ بنود أختارها…</button><button data-del="page">📄 محتوى الصفحة الحالية</button><button data-del="eq">∑ كل المعادلات والرسوم</button><button data-del="img">🖼 كل الصور</button></div>
+<div class="pop menu" id="ctxM" hidden></div>
+<p class="note">صفحة تجريبية فقط، منفصلة عن المحرر وورقة العمل الحالية. ما تكتبه يُحفظ على هذا الجهاز. انقر المعادلة مرتين لتعديلها.</p>
+<div class="paper"><div id="page"></div></div>
+<input type="file" id="imgIn" accept="image/*" hidden>
+<input type="file" id="fontIn" accept=".ttf,.otf,font/ttf,font/otf" hidden>
+<input type="file" id="docIn" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+<div class="dlg" id="eqDlg" hidden>
+  <div class="box">
+    <div class="hd"><b id="eqTitle">معادلة جديدة</b><button id="eqCancel">إلغاء</button><button id="eqOk" class="pri">أدرج في الورقة</button></div>
+    <iframe id="eqFrame" title="محرر المعادلات"></iframe>
+  </div>
+</div>
+<div class="dlg" id="ansDlg" hidden>
+  <div class="box sm">
+    <div class="hd"><b>الإجابة النموذجية</b><button id="ansCancel">إلغاء</button><button id="ansOk" class="pri">حفظ</button></div>
+    <p class="hint">لا تظهر للطالب. تظهر فقط مع «مفتاح الإجابة»، ومن طولها يُحسب عدد أسطر الإجابة مع سطرين احتياطيين.</p>
+    <div class="mtb" id="ansTb"><button data-m="eq" class="pri">∑ معادلة</button><button data-m="sym">Ω رمز</button><button data-m="img">🖼 صورة</button></div>
+    <div id="ansEd" class="mini tall"></div>
+  </div>
+</div>
+<div class="dlg" id="pgDlg" hidden>
+  <div class="box sm">
+    <div class="hd"><b>إعداد الصفحة وخط الورقة</b><button id="pgCancel">إلغاء</button><button id="pgOk" class="pri">تطبيق</button></div>
+    <div class="form">
+      <label for="pgSz">المقاس</label><div class="row"><select id="pgSz"><option value="a4">A4 (21 × 29.7 سم)</option><option value="a5">A5 (14.8 × 21 سم)</option><option value="b5">B5 (17.6 × 25 سم)</option><option value="letter">Letter</option><option value="legal">Legal</option></select><select id="pgOr" aria-label="الاتجاه"><option value="p">عمودي</option><option value="l">أفقي</option></select></div>
+      <span>الهوامش (سم)</span><div class="mg"><label>أعلى<input id="pgT" inputmode="decimal"></label><label>أسفل<input id="pgB" inputmode="decimal"></label><label>يمين<input id="pgR" inputmode="decimal"></label><label>يسار<input id="pgL" inputmode="decimal"></label></div>
+      <h4>خط الورقة: لكل ما لم تختر له خطًا أو حجمًا بنفسك، وهو خط ملف Word الأساسي</h4>
+      <label for="pgF">الخط</label><select id="pgF"></select>
+      <label for="pgS">الحجم</label><select id="pgS"><option value="">18 (الأصل)</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>20</option><option>22</option><option>24</option><option>26</option><option>28</option></select>
+    </div>
+  </div>
+</div>
+<div class="dlg" id="lstDlg" hidden>
+  <div class="box sm">
+    <div class="hd"><b id="lstT"></b><button id="lstCancel">إغلاق</button></div>
+    <div id="lstL" class="olist"></div>
+  </div>
+</div>
+<div class="dlg" id="chkDlg" hidden>
+  <div class="box sm">
+    <div class="hd"><b>فحص الورقة</b><button id="chkClose">إغلاق</button></div>
+    <div id="chkList" class="olist"></div>
+    <div class="olist"><button id="chkGo" hidden>تجاهل الملاحظات وتابع</button></div>
+  </div>
+</div>
+<div class="dlg" id="pqDlg" hidden>
+  <div class="box sm">
+    <div class="hd"><b>لصق أسئلة</b><button id="pqX">إغلاق</button></div>
+    <p class="hint">الصق الأسئلة هنا: كل سؤال في سطر. إن كان للسؤال عدة أسطر فافصل بين الأسئلة بسطر فارغ. الترقيم القديم (١- أو 1. أو أ-) يُحذف تلقائيًا.</p>
+    <textarea id="pqTa" rows="9" dir="auto" style="width:calc(100% - 24px);box-sizing:border-box;display:block"></textarea>
+    <label style="display:block;margin:0 12px">عدد أسطر الإجابة لكل سؤال <input id="pqN" type="number" min="0" max="12" value="3" style="width:64px;font:inherit"></label>
+    <div class="olist"><button id="pqGo" class="pri">أضف الأسئلة</button></div>
+  </div>
+</div>
+<div class="dlg" id="outDlg" hidden>
+  <div class="box sm">
+    <div class="hd"><b>قائمة البنود</b><button id="outX">إغلاق</button></div>
+    <p class="hint">انقر اسم البند لتنتقل إليه، أو علّم عدة بنود واحذفها معًا.</p>
+    <div id="outList" class="olist"></div>
+    <div class="olist"><button id="outDel">🗑 احذف البنود المعلّمة</button></div>
+  </div>
+</div>
+<div class="dlg" id="oldDlg" hidden>
+  <div class="box sm">
+    <div class="hd"><b>أوراقي المحفوظة</b><button id="oldCancel">إغلاق</button></div>
+    <p class="hint">أوراق حفظتها هنا باسم، وأوراق ورقة العمل القديمة تُفتح بالصيغة الجديدة والأصل يبقى كما هو.</p>
+    <div id="oldList" class="olist"></div>
+  </div>
+</div>
+<div class="dlg" id="libDlg" hidden>
+  <div class="box sm">
+    <div class="hd"><button id="libBack" hidden>→ رجوع</button><b id="libT">مكتبتي</b><button id="libX">إغلاق</button></div>
+    <p class="hint" id="libHint"></p>
+    <div id="libList" class="olist"></div>
+  </div>
+</div>
+<div class="dlg" id="hfDlg" hidden>
+  <div class="box sm wide">
+    <div class="hd"><b>الرأس والتذييل</b><button id="hfCancel">إلغاء</button><button id="hfOk" class="pri">تطبيق</button></div>
+    <div class="hfo"><select id="hfSec" title="القسم"></select><label><input type="checkbox" id="hfFirst"> صفحة أولى مختلفة</label><select id="hfWhich" hidden><option value="">باقي الصفحات</option><option value="f">الصفحة الأولى</option></select></div>
+    <div class="mtb" id="hfTb"><button data-m="bold"><b>غ</b></button><button data-m="italic"><i>م</i></button><button data-m="underline"><u>ت</u></button><select data-m="size"><option value="">الحجم</option><option>10</option><option>11</option><option>12</option><option>14</option><option>16</option><option>18</option><option>20</option></select><button data-m="right">⇥</button><button data-m="center">≡</button><button data-m="left">⇤</button><button data-m="eq" class="pri">∑ معادلة</button><button data-m="img">🖼 صورة</button><button data-m="pnum"># رقم الصفحة</button><button data-m="pcount">## عدد الصفحات</button><button data-m="sym">Ω رمز</button></div>
+    <div class="hfl">رأس الصفحة</div><div id="hfH" class="mini"></div>
+    <div class="hfl">تذييل الصفحة</div><div id="hfF" class="mini"></div>
+  </div>
+</div>
+<div class="dlg" id="bdDlg" hidden>
+  <div class="box sm">
+    <div class="hd"><b>حدود الصفحة</b><button id="bdCancel">إلغاء</button><button id="bdOk" class="pri">تطبيق</button></div>
+    <div class="form">
+      <label for="pbS">النمط</label><select id="pbS"><option value="none">بلا إطار</option><option value="single">خط مفرد</option><option value="thick">خط سميك</option><option value="double">خط مزدوج</option><option value="triple">خط ثلاثي</option><option value="thinThickSmallGap">رفيع ثم سميك</option><option value="thickThinSmallGap">سميك ثم رفيع</option><option value="dashed">متقطع</option><option value="dotted">منقط</option><option value="dotDash">شرطة ونقطة</option><option value="keep">كما جاء من Word</option></select>
+      <label for="pbW">العرض</label><select id="pbW"><option value="2">¼ نقطة</option><option value="4">½ نقطة</option><option value="6">¾ نقطة</option><option value="8">1 نقطة</option><option value="12">1½ نقطة</option><option value="18">2¼ نقطة</option><option value="24">3 نقاط</option><option value="36">4½ نقاط</option><option value="48">6 نقاط</option></select>
+      <label for="pbC">اللون</label><div class="row"><input type="color" id="pbC" value="#000000" list="grays"></div>
+      <span>الجوانب</span><div class="sides"><label><input type="checkbox" id="pbT" checked> أعلى</label><label><input type="checkbox" id="pbB" checked> أسفل</label><label><input type="checkbox" id="pbR" checked> يمين</label><label><input type="checkbox" id="pbL" checked> يسار</label></div>
+      <label for="pbF">يُقاس من</label><select id="pbF"><option value="page">حافة الصفحة</option><option value="text">النص</option></select>
+      <label for="pbD">المسافة (نقطة)</label><input id="pbD" inputmode="numeric" value="24">
+      <div id="pbPrev" class="bprev"><div></div></div>
+    </div>
+  </div>
+</div>
+<script src="ws.js?v=70"></script>
+</body>
+</html>

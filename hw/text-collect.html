@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>تجربة: جمع جمل عربية بخط اليد (نسخة المراجعة)</title>
+<style>
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#f4f7f6;color:#1b2230;touch-action:none}
+header{background:#0e6658;color:#fff;padding:10px 16px;font-weight:700}
+main{max-width:1000px;margin:0 auto;padding:12px}
+#prompt{font-size:30px;line-height:1.6;background:#fff;border:2px solid #0e6658;border-radius:12px;padding:14px 18px;margin:10px 0;min-height:60px}
+#pad{display:block;width:100%;height:260px;background:#fff;border:2px dashed #9bb;border-radius:12px;touch-action:none;
+background-image:linear-gradient(#dfe8e5 1px,transparent 1px);background-size:100% 64px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+button{font:inherit;border:1px solid #9bb;background:#fff;border-radius:8px;padding:8px 16px;cursor:pointer}
+button.go{background:#0e6658;color:#fff;border-color:#0e6658;font-weight:700}
+small{color:#5b6474}
+input{font:inherit;padding:8px;border:1px solid #9bb;border-radius:8px;flex:1;min-width:200px}
+</style></head><body>
+<header>جمع جمل عربية بخط اليد — تجربة على رابط المراجعة (لا يُرسَل شيء إلى أي خادم)</header>
+<main>
+<small>اكتب الجملة التالية بخطك الطبيعي بالقلم أو الإصبع، سطراً واحداً، ثم اضغط «حفظ والتالي». الحفظ داخل متصفحك فقط، ويمكنك نسخ كل ما كتبته.</small>
+<div id="prompt"></div>
+<canvas id="pad"></canvas>
+<div class="row">
+<button class="go" id="save">حفظ والتالي ⏎</button><button id="undo">تراجع</button><button id="clear">مسح</button><button id="skip">تخطَّ الجملة</button>
+<span id="cnt"></span></div>
+<div class="row"><input id="own" placeholder="أو اكتب هنا جملة من عندك ثم اضغط «استعمل جملتي» وارسمها"><button id="useown">استعمل جملتي</button></div>
+<div class="row"><button id="copy">نسخ كل العينات (JSON)</button><button id="wipe">حذف عيناتي من هذا المتصفح</button><small id="msg"></small></div>
+</main>
+<script>
+(function(){
+var S=["الزاوية القائمة قياسها تسعون درجة","مجموع زوايا المثلث يساوي مئة وثمانين درجة","نحل المعادلة لإيجاد قيمة المجهول","الكسر العشري يمكن كتابته على صورة كسر اعتيادي","مساحة المستطيل تساوي الطول في العرض","نضرب طرفي المعادلة في العدد نفسه","المحيط هو مجموع أطوال أضلاع الشكل","الجذر التربيعي لتسعة يساوي ثلاثة","نرسم المستقيم العمودي على القطعة من منتصفها","ما قيمة س التي تحقق المعادلة","اكتب الناتج في أبسط صورة","نوجد الوسيط والمنوال والمتوسط الحسابي","الدالة الخطية تمثل بخط مستقيم","نطبق نظرية فيثاغورس في المثلث القائم","المضلع التكراري يوضح توزيع البيانات","احسب حجم الأسطوانة بدلالة نصف القطر","التقدير يعطينا قيمة قريبة من الناتج","نكتب الأعداد من الأكبر إلى الأصغر","الأعداد النسبية تشمل الصحيحة والكسرية","ارسم الشكل ثم حدد عليه المعطيات","في الصف التاسع ندرس الهندسة والجبر","يا أبنائي راجعوا الدرس قبل الاختبار","أحسنت يا بطل إجابتك صحيحة","اكتبوا الواجب في دفاتركم","موعد الاختبار القصير يوم الأحد القادم","الكويت دولة عربية تقع في شمال غرب الخليج العربي","عاصمة الكويت هي مدينة الكويت","يحتفل الشعب الكويتي باليوم الوطني في الخامس والعشرين من فبراير","نهر النيل أطول أنهار الأفريقية","اللغة العربية لغة القرآن الكريم","الشمس تشرق من الشرق وتغرب من الغرب","الماء ضروري لحياة الإنسان والحيوان والنبات","قرأت كتاباً مفيداً عن تاريخ الحضارة الإسلامية","نحافظ على نظافة مدرستنا وصفنا","جاء الطالب إلى المدرسة مبكراً","العلم نور والجهل ظلام","من جد وجد ومن زرع حصد","الصدق منجاة والكذب مهلكة","خرج الأولاد إلى الحديقة بعد الظهر","سافر والدي إلى مدينة جدة لزيارة أقاربه","يتكون الجسم من خلايا كثيرة","تدور الأرض حول الشمس في سنة كاملة","الخليج العربي غني بالنفط والثروات البحرية","ذهبت مع أصدقائي إلى المكتبة العامة","الوقت كالسيف إن لم تقطعه قطعك","خمسة وعشرون زائد سبعة عشر يساوي اثنين وأربعين","كتب المعلم المسألة على السبورة","يجب أن نحترم المعلم والزملاء","في هذا الدرس نتعلم كيف نحسب المساحة","ما هو العدد الذي إذا ضرب في نفسه أعطى ستة عشر","بعد انتهاء الحصة خرج الطلاب إلى الساحة","ضع علامة صح أمام العبارة الصحيحة","أكمل الجملة بما يناسبها من الكلمات","الطقس اليوم حار والرطوبة مرتفعة","شكراً لكم على حسن استماعكم وانتباهكم","نسأل الله لكم التوفيق والنجاح","يقع الجمل في الصحراء ويتحمل العطش والحر","زرنا متحف الكويت الوطني في رحلة مدرسية"];
+var pad=document.getElementById('pad'),ctx=pad.getContext('2d'),strokes=[],cur=null,idx=0,cnt=document.getElementById('cnt'),pr=document.getElementById('prompt'),msg=document.getElementById('msg');
+var data=[];try{data=JSON.parse(localStorage.getItem('hwtext')||'[]');}catch(e){}
+var wid=localStorage.getItem('hwtextw')||(function(){var w='w'+Math.random().toString(36).slice(2,8);localStorage.setItem('hwtextw',w);return w;})();
+var order=S.map(function(_,i){return i;}).sort(function(){return Math.random()-.5;}),text=S[order[0]];
+function size(){var r=pad.getBoundingClientRect(),d=window.devicePixelRatio||1;pad.width=r.width*d;pad.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);redraw();}
+function redraw(){var r=pad.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#1b1b1b';
+strokes.forEach(function(s){ctx.beginPath();s.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});if(s.length==1)ctx.lineTo(s[0][0]+.1,s[0][1]);ctx.stroke();});}
+function show(){pr.textContent=text;cnt.textContent='حُفظت '+data.length+' جملة';strokes=[];redraw();}
+function pos(e){var r=pad.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top,Math.round(performance.now())];}
+pad.addEventListener('pointerdown',function(e){if(e.button>0)return;e.preventDefault();pad.setPointerCapture(e.pointerId);cur=[pos(e)];strokes.push(cur);redraw();});
+pad.addEventListener('pointermove',function(e){if(!cur)return;(e.getCoalescedEvents?e.getCoalescedEvents():[e]).forEach(function(q){cur.push(pos(q));});redraw();});
+function up(){cur=null;}pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
+function next(){idx++;text=S[order[idx%S.length]];show();}
+document.getElementById('save').onclick=function(){if(!strokes.length){msg.textContent='اكتب الجملة أولاً';return;}
+data.push({id:data.length+1,writer:wid,text:text,w:Math.round(pad.getBoundingClientRect().width),h:Math.round(pad.getBoundingClientRect().height),ts:Date.now(),ua:/Mobi|Android|iPad/.test(navigator.userAgent)?'touch':'desktop',strokes:strokes.map(function(s){return s.map(function(p){return[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10,p[2]];});})});
+try{localStorage.setItem('hwtext',JSON.stringify(data));msg.textContent='تم الحفظ';}catch(e){msg.textContent='امتلأ التخزين: انسخ العينات ثم احذفها';}next();};
+document.getElementById('undo').onclick=function(){strokes.pop();redraw();};
+document.getElementById('clear').onclick=function(){strokes=[];redraw();};
+document.getElementById('skip').onclick=next;
+document.getElementById('useown').onclick=function(){var v=document.getElementById('own').value.trim();if(v){text=v;document.getElementById('own').value='';show();}};
+document.getElementById('copy').onclick=function(){var t=JSON.stringify(data);(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){msg.textContent='نُسخ '+data.length+' عينة';},function(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');msg.textContent='نُسخ '+data.length+' عينة';}catch(e){msg.textContent='تعذّر النسخ';}ta.remove();});};
+document.getElementById('wipe').onclick=function(){if(confirm('حذف كل العينات المحفوظة في هذا المتصفح؟')){data=[];localStorage.removeItem('hwtext');show();}};
+window.addEventListener('resize',size);size();show();
+})();
+</script></body></html>

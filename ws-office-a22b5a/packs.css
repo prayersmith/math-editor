@@ -1,0 +1,10 @@
+/* font packs teachers know from MathType, carried with their authors' names: Mazeri pack by Mohamed Mazeri, Mathar by Ahmed Shokry, Al-Ksor and Al-Tkamol (Zulfi math fonts) by Ahmed bin Abdulrahman Al-Jaser, with his permission */
+@font-face{font-family:'Mazeri Arabic';src:url(../fonts/font_0140.ttf)}
+@font-face{font-family:'Mazeri Normal Letters';src:url(../fonts/font_0141.ttf)}
+@font-face{font-family:'mazeri normal arabic letters';src:url(../fonts/font_0136.ttf)}
+@font-face{font-family:'Mazeri Arabic Math symbol';src:url(../fonts/font_0138.ttf)}
+@font-face{font-family:'Mazeri Arabic Math symbol2';src:url(../fonts/font_0137.ttf)}
+@font-face{font-family:'Mazeri Arabic Math Termenology2';src:url(../fonts/font_0139.ttf)}
+@font-face{font-family:'Mathar';src:url(../fonts/mathar.otf)}
+@font-face{font-family:'Al-KsorZulfiMath';src:url(../fonts/alksor.ttf)}
+@font-face{font-family:'Al-TkamolZulfiMath';src:url(../fonts/atkamol.ttf)}
