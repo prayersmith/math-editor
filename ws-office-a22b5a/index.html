@@ -190,6 +190,7 @@ body{padding-bottom:30px}
 .tiptap .qset[data-cl="2"] .qrow:has(>.qrn){grid-template-columns:auto 1fr 1fr}.tiptap .qset[data-cl="2"] .qrow:not(:has(>.qrn)){grid-template-columns:1fr 1fr}
 .tiptap .qset[data-cl="1"] .qrow:has(>.qrn){grid-template-columns:auto 1fr}.tiptap .qset[data-cl="1"] .qrow:not(:has(>.qrn)){grid-template-columns:1fr}
 .tiptap .qset[data-cl] .qrow:not(:has(>.qrn))>.qop{grid-column-start:auto}
+.tiptap .qset[data-ns] .qrow>.qst:has(>br.ProseMirror-trailingBreak:only-child){display:none}
 .tiptap .qset[data-cl="2"] .qrow:has(>.qrn)>.qop:nth-of-type(even),.tiptap .qset[data-cl="1"] .qrow:has(>.qrn)>.qop{grid-column-start:2}
 .tiptap .qset[data-ly="f"] .qlt{border:none;width:auto;font-size:1em}.tiptap .qset[data-ly="f"] .qlt::after{content:")"}
 .tiptap .qset[data-nv="t"] .qrn{align-self:start;align-items:flex-start!important}.tiptap .qset[data-nv="m"] .qrn{align-self:center;align-items:center!important}
@@ -652,6 +653,6 @@ html.rzc .tiptap,html.rzc .tiptap *{cursor:col-resize!important}html.rzr .tiptap
     <div class="ft"><button id="bdOk" class="pri">موافق</button><button id="bdCancel">إلغاء</button></div>
   </div>
 </div>
-<script src="ws.js?v=141"></script>
+<script src="ws.js?v=142"></script>
 </body>
 </html>
