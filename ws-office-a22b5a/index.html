@@ -277,10 +277,16 @@ body{padding-bottom:30px}
 .tiptap [data-resize-handle]{opacity:0}.tiptap [data-resize-container]:hover [data-resize-handle],.tiptap .ProseMirror-selectednode [data-resize-handle],.tiptap [data-resize-container].ProseMirror-selectednode [data-resize-handle]{opacity:1}
 .tiptap img.eq.ProseMirror-selectednode,.tiptap .ProseMirror-selectednode img.eq{outline:2px solid #1f5fbf}
 /* shapes and text boxes: a bar on top to move them, a corner to size them */
-.tiptap .fbx-in.act{outline:1px dashed #1f5fbf}
+.tiptap .fbx-in.act{outline:1px dashed #1f5fbf}.tiptap.fbmv,.tiptap.fbmv *{cursor:move!important}
+.bar .gl .lnch{border:0;background:none;font:inherit;font-size:10px;color:inherit;padding:0 3px;margin-inline-start:4px;cursor:pointer}.bar .gl .lnch:hover{color:#1f5fbf}
+.tiptap.shmarks p::after,.tiptap.shmarks h1::after,.tiptap.shmarks h2::after,.tiptap.shmarks h3::after,.tiptap.shmarks h4::after{content:"¶";color:#7a8fb5;font:12px Arial,sans-serif;margin-inline-start:2px}
+@counter-style ar-alpha{system:alphabetic;symbols:"أ" "ب" "ت" "ث" "ج" "ح" "خ" "د" "ذ" "ر" "ز" "س" "ش" "ص" "ض" "ط" "ظ" "ع" "غ" "ف" "ق" "ك" "ل" "م" "ن" "هـ" "و" "ي";suffix:". "}
+.tiptap ol ol{list-style-type:ar-alpha}.tiptap ol ol ol{list-style-type:lower-roman}
+.tiptap h1{font-family:var(--hf,"PT Bold Heading"),"Simplified Arabic",Amiri,serif;font-size:calc(var(--hs,22pt) * 1.3);text-align:center;margin:.2em 0 .5em;color:var(--tcol,inherit)}.bar .sty .s0{font-weight:700;font-size:15px}
+@media print{.tiptap.shmarks *::after{content:none!important}}
 .tiptap .wabs,.tiptap img.ProseMirror-selectednode,.tiptap [data-resize-container].ProseMirror-selectednode,.tiptap [data-resize-handle],.tiptap .fbx-in.act{touch-action:none}
 @media (pointer:coarse){.tiptap [data-resize-handle]{width:20px;height:20px}.tiptap .fbx-in.act::after{width:18px;height:18px;right:-10px;bottom:-10px}}
-.tiptap .fbx-in.act::before{content:"⠿";position:absolute;top:-16px;left:50%;transform:translateX(-50%);height:14px;width:34px;background:#1f5fbf;color:#fff;font-size:11px;line-height:14px;text-align:center;border-radius:4px 4px 0 0;cursor:move}
+.tiptap .fbx-in.act::before{content:"⠿";position:absolute;top:-24px;left:50%;transform:translateX(-50%);height:14px;width:34px;background:#1f5fbf;color:#fff;font-size:11px;line-height:14px;text-align:center;border-radius:4px 4px 0 0;cursor:move}
 #fbh{position:fixed;z-index:4;pointer-events:none}#fbh i{position:absolute;width:9px;height:9px;margin:-5px 0 0 -5px;background:#fff;border:1.5px solid #1f5fbf;box-sizing:border-box;pointer-events:auto;touch-action:none}#fbh [data-d=nw]{left:0;top:0;cursor:nwse-resize}#fbh [data-d=n]{left:50%;top:0;cursor:ns-resize}#fbh [data-d=ne]{left:100%;top:0;cursor:nesw-resize}#fbh [data-d=e]{left:100%;top:50%;cursor:ew-resize}#fbh [data-d=se]{left:100%;top:100%;cursor:nwse-resize}#fbh [data-d=s]{left:50%;top:100%;cursor:ns-resize}#fbh [data-d=sw]{left:0;top:100%;cursor:nesw-resize}#fbh [data-d=w]{left:0;top:50%;cursor:ew-resize}@media (pointer:coarse){#fbh i{width:16px;height:16px;margin:-8px 0 0 -8px}}@media print{#fbh{display:none!important}}
 .tiptap .fbx-in[data-bh]{z-index:-1}
 .tiptap.painting{cursor:copy}
@@ -327,17 +333,17 @@ body{padding-bottom:30px}
     <div class="grp"><div class="gb"><button class="big" data-a="reset" title="تمسح هذه الصفحة التجريبية وتعود إلى المثال"><i>↺</i>مسح التجربة</button></div><div class="gl">التجربة</div></div>
   </div>
   <div class="pane" data-pane="home">
-    <div class="grp"><div class="gb"><button class="big" data-a="paste" title="لصق (Ctrl+V)"><i>📋</i>لصق</button><div class="st"><div class="rw"><button data-a="cut" title="قص (Ctrl+X)">✂ قص</button></div><div class="rw"><button data-a="copy" title="نسخ (Ctrl+C)">⧉ نسخ</button></div><div class="rw"><button data-a="fmt" id="bFmt" title="نسخ التنسيق: انقر مرة لتنسيق نص واحد، ومرتين لتنسيق عدة نصوص، وEsc للإيقاف">🖌 نسخ التنسيق</button></div></div></div><div class="gl">الحافظة</div></div>
+    <div class="grp"><div class="gb"><button class="big" data-a="paste" title="لصق (Ctrl+V)"><i>📋</i>لصق</button><div class="st"><div class="rw"><button data-a="cut" title="قص (Ctrl+X)">✂ قص</button><button data-a="pasteTxt" title="لصق نص فقط بلا تنسيق (Ctrl+Shift+V)">📄 نص فقط</button></div><div class="rw"><button data-a="copy" title="نسخ (Ctrl+C)">⧉ نسخ</button></div><div class="rw"><button data-a="fmt" id="bFmt" title="نسخ التنسيق: انقر مرة لتنسيق نص واحد، ومرتين لتنسيق عدة نصوص، وEsc للإيقاف">🖌 نسخ التنسيق</button></div></div></div><div class="gl">الحافظة</div></div>
     <div class="grp"><div class="gb"><div class="st">
       <div class="rw"><select id="fFam" title="الخط: خطوطك الأساسية، وخطوط أضفتها من ملفات، ومكتبة المحرر المجانية، وخطوط جهازك"><option value="">الخط</option></select><button id="fFav" title="أضف الخط الحالي إلى مفضلتي (أعلى قائمة الخطوط) أو أزله">☆</button><select id="fSize" title="حجم الخط"><option value="">الحجم</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>22</option><option>24</option><option>28</option><option>32</option><option>36</option><option>48</option><option>72</option></select><button data-a="fGrow" title="تكبير الخط">A⁺</button><button data-a="fShrink" title="تصغير الخط">A⁻</button><button data-a="clear" title="مسح التنسيق">⌫</button></div>
-      <div class="rw"><button data-a="bold" data-mark="bold" title="عريض (Ctrl+B)"><b>غ</b></button><button data-a="italic" data-mark="italic" title="مائل (Ctrl+I)"><i>م</i></button><button data-a="underline" data-mark="underline" title="تسطير (Ctrl+U)"><u>ت</u></button><button data-a="strike" data-mark="strike" title="يتوسطه خط"><s>ش</s></button><button data-a="sup" data-mark="superscript" title="أس">س²</button><button data-a="sub" data-mark="subscript" title="دليل">س₂</button><label class="clr" title="لون الخط">أ<input type="color" id="fCol" value="#000000" list="grays"></label><label class="clr hl" title="تظليل النص">أ<input type="color" id="fBg" value="#ffffff" list="grays"></label></div>
-    </div></div><div class="gl">الخط</div></div>
+      <div class="rw"><button data-a="bold" data-mark="bold" title="عريض (Ctrl+B)"><b>غ</b></button><button data-a="italic" data-mark="italic" title="مائل (Ctrl+I)"><i>م</i></button><button data-a="underline" data-mark="underline" title="تسطير (Ctrl+U)"><u>ت</u></button><button data-pop="ulPop" title="نمط التسطير" style="padding-inline:2px">▾</button><button data-a="strike" data-mark="strike" title="يتوسطه خط"><s>ش</s></button><button data-a="sup" data-mark="superscript" title="أس">س²</button><button data-a="sub" data-mark="subscript" title="دليل">س₂</button><label class="clr" title="لون الخط">أ<input type="color" id="fCol" value="#000000" list="grays"></label><label class="clr hl" title="تظليل النص">أ<input type="color" id="fBg" value="#ffffff" list="grays"></label></div>
+    </div></div><div class="gl">الخط<button class="lnch" data-a="fontDlg" title="مزيد من خيارات الخط: نمط التسطير وتباعد الأحرف">↘</button></div></div>
     <div class="grp"><div class="gb"><div class="st">
-      <div class="rw"><button data-a="ol" title="ترقيم">١.</button><button data-a="ul" title="تعداد نقطي">•</button><button data-a="indDec" title="إنقاص المسافة البادئة">⇤▯</button><button data-a="indInc" title="زيادة المسافة البادئة">▯⇥</button><select id="pLh" title="تباعد الأسطر"><option value="">↕ تباعد</option><option value="normal">مفرد</option><option value="1.38">1.15</option><option value="1.8">1.5</option><option value="2.4">مزدوج</option></select></div>
-      <div class="rw"><button data-a="right" data-al="right" title="محاذاة لليمين">⇥</button><button data-a="center" data-al="center" title="توسيط">≡</button><button data-a="left" data-al="left" title="محاذاة لليسار">⇤</button><button data-a="justify" data-al="justify" title="ضبط الطرفين">☰</button><button data-pop="pbxPop" title="حدود الفقرة وتظليلها (إطار حول البند أو لون خلفه)">▢ حدود ▾</button><button data-a="rtl" title="اتجاه الفقرة من اليمين إلى اليسار">¶⇠</button><button data-a="ltr" title="اتجاه الفقرة من اليسار إلى اليمين (للنص الإنجليزي)">⇢¶</button></div>
+      <div class="rw"><button data-a="ol" title="ترقيم">١.</button><button data-a="ul" title="تعداد نقطي">•</button><button data-a="mlist" title="قائمة متعددة المستويات: ١. ثم أ. ثم i.">١.أ.</button><button data-a="indDec" title="إنقاص المسافة البادئة">⇤▯</button><button data-a="indInc" title="زيادة المسافة البادئة">▯⇥</button><select id="pLh" title="تباعد الأسطر"><option value="">↕ تباعد</option><option value="normal">مفرد</option><option value="1.38">1.15</option><option value="1.8">1.5</option><option value="2.4">مزدوج</option></select></div>
+      <div class="rw"><button data-a="right" data-al="right" title="محاذاة لليمين">⇥</button><button data-a="center" data-al="center" title="توسيط">≡</button><button data-a="left" data-al="left" title="محاذاة لليسار">⇤</button><button data-a="justify" data-al="justify" title="ضبط الطرفين">☰</button><button data-pop="pbxPop" title="حدود الفقرة وتظليلها (إطار حول البند أو لون خلفه)">▢ حدود ▾</button><button data-a="rtl" title="اتجاه الفقرة من اليمين إلى اليسار">¶⇠</button><button data-a="ltr" title="اتجاه الفقرة من اليسار إلى اليمين (للنص الإنجليزي)">⇢¶</button><button data-pop="sortPop" title="فرز الفقرات أو البنود المحددة">↓أي</button><button data-a="marks" title="إظهار علامات الفقرات ¶ (لا تُطبع)">¶</button></div>
       <div class="rw"><span class="lbl">قبل</span><select id="spB" title="التباعد قبل الفقرة"><option value="">—</option><option value="0">0</option><option value="6">6 نقاط</option><option value="12">12 نقطة</option><option value="18">18 نقطة</option><option value="24">24 نقطة</option><option value="14">٠٫٥ سم</option><option value="28">١ سم</option><option value="43">١٫٥ سم</option><option value="57">٢ سم</option><option value="85">٣ سم</option><option value="113">٤ سم</option></select><span class="lbl">بعد</span><select id="spA" title="التباعد بعد الفقرة"><option value="">—</option><option value="0">0</option><option value="6">6 نقاط</option><option value="12">12 نقطة</option><option value="18">18 نقطة</option><option value="24">24 نقطة</option><option value="14">٠٫٥ سم</option><option value="28">١ سم</option><option value="43">١٫٥ سم</option><option value="57">٢ سم</option><option value="85">٣ سم</option><option value="113">٤ سم</option></select></div>
-    </div></div><div class="gl">فقرة</div></div>
-    <div class="grp"><div class="gb sty"><button data-sty="0" title="نص عادي"><span>عادي</span></button><button data-sty="2" title="عنوان ١"><span class="s1">عنوان ١</span></button><button data-sty="3" title="عنوان ٢"><span class="s2">عنوان ٢</span></button><button data-sty="4" title="عنوان ٣"><span class="s3">عنوان ٣</span></button></div><div class="gl">أنماط</div></div>
+    </div></div><div class="gl">فقرة<button class="lnch" data-a="paraDlg" title="إعدادات الفقرة: المحاذاة والاتجاه والمسافة البادئة والتباعد">↘</button></div></div>
+    <div class="grp"><div class="gb sty"><button data-sty="0" title="نص عادي"><span>عادي</span></button><button data-a="noSp" title="بلا تباعد: فقرة بلا مسافة قبلها وبعدها"><span>بلا تباعد</span></button><button data-sty="1" title="عنوان رئيسي للورقة"><span class="s0">عنوان رئيسي</span></button><button data-sty="2" title="عنوان ١"><span class="s1">عنوان ١</span></button><button data-sty="3" title="عنوان ٢"><span class="s2">عنوان ٢</span></button><button data-sty="4" title="عنوان ٣"><span class="s3">عنوان ٣</span></button></div><div class="gl">أنماط</div></div>
     <div class="grp"><div class="gb"><div class="st"><div class="rw"><button data-a="find" title="بحث (Ctrl+F)">🔍 بحث</button></div><div class="rw"><button data-a="replace" title="استبدال (Ctrl+H)">⇄ استبدال</button></div><div class="rw"><button data-a="selAll" title="تحديد الكل (Ctrl+A)">⬚ تحديد الكل</button></div></div></div><div class="gl">تحرير</div></div>
   </div>
   <div class="pane" data-pane="ins">
@@ -440,6 +446,8 @@ body{padding-bottom:30px}
 <div class="pop menu" id="modPop" hidden><label><input type="checkbox" id="modMcq" checked> اخلط البدائل</label><label><input type="checkbox" id="modRows" checked> اخلط عبارات الجداول</label><label><input type="checkbox" id="modEss"> اخلط ترتيب الأسئلة المقالية</label><hr><button data-mod="ب">نموذج ب</button><button data-mod="جـ">نموذج جـ</button><button data-mod="د">نموذج د</button><button data-mod="all">النماذج الثلاثة معًا</button></div>
 <div class="pop menu" id="sepPop" hidden><button data-ss="line">ـــــ خط</button><button data-ss="dash">- - - شرطات</button><button data-ss="dot">· · · · نقاط</button><button data-ss="double">═══ مزدوج</button><button data-ss="thick">▬▬ عريض</button><button data-ss="none">سطر فارغ فقط</button></div>
 <div class="pop menu hdp" id="hdPop" hidden></div>
+<div class="pop menu" id="ulPop" hidden><b>نمط التسطير</b><button data-ul="single"><u>تسطير مفرد</u></button><button data-ul="double"><span style="text-decoration:underline double">تسطير مزدوج</span></button><button data-ul="thick"><span style="text-decoration:underline solid 2px">تسطير سميك</span></button><button data-ul="dotted"><span style="text-decoration:underline dotted">تسطير منقّط</span></button><button data-ul="dash"><span style="text-decoration:underline dashed">تسطير متقطع</span></button><button data-ul="wave"><span style="text-decoration:underline wavy">تسطير متموّج</span></button><hr><button data-ul="">بلا تسطير</button></div>
+<div class="pop menu" id="sortPop" hidden><b>فرز المحدد</b><button data-a="sortAz">تصاعدي (أ ← ي، ١ ← ٩)</button><button data-a="sortZa">تنازلي (ي ← أ، ٩ ← ١)</button></div>
 <div class="pop menu bgp" id="pbxPop" hidden><b>إطار الفقرة</b><button data-pf="">بلا إطار</button><button data-pf="single">▭ مفرد</button><button data-pf="double">◫ مزدوج</button><button data-pf="thick">■ سميك</button><button data-pf="dashed">┅ متقطع</button><button data-pf="round">▢ مستدير الزوايا</button><div class="row">لون الإطار <input type="color" id="pfC" value="#000000"></div><b>تظليل</b><div class="pal" id="psPal"></div><button data-ps="">بلا تظليل</button></div>
 <div class="pop menu" id="fsPop" hidden><button data-fs="0">كلاسيكي هادئ <small>أميري / عارف رقعة، حجم ١٨</small></button><button data-fs="1">مدرسي واضح <small>تجوّل / القاهرة، حجم ٢٠</small></button><button data-fs="2">رسمي عصري <small>المراعي / المسيري، حجم ١٨</small></button><button data-fs="3">كوفي أنيق <small>نوتو كوفي / ريم كوفي، حجم ١٧</small></button><button data-fs="4">نسخ مريح للقراءة <small>شهرزاد / لطيف، حجم ٢١</small></button><button data-fs="5">للصغار: كبير ومرح <small>بالو بهيجان / مرحي، حجم ٢٣</small></button><button data-fs="6">مضغوط لتوفير الورق <small>تجوّل، حجم ١٥</small></button><hr><button data-fs="x">الخط الأصلي للورقة</button></div>
 <div class="pop menu" id="wmPop" hidden><button data-wm="سري">سري</button><button data-wm="عاجل">عاجل</button><button data-wm="لا تنسخ">لا تنسخ</button><button data-wm="نموذج">نموذج</button><button data-wm="مسودة">مسودة</button><button data-wm="اختبار">اختبار</button><hr><button data-wm="?">علامة مائية مخصصة…</button><button data-wm="">إزالة العلامة المائية</button></div>
@@ -574,6 +582,33 @@ body{padding-bottom:30px}
     <div class="ft"><button id="cropOk" class="pri">اقتصاص</button><button id="cropCancel">إلغاء</button></div>
   </div>
 </div>
+<div class="dlg" id="fontDlg" hidden>
+  <div class="box sm">
+    <div class="hd"><b>خط</b></div>
+    <div class="form">
+      <label for="fdUl">نمط التسطير</label><select id="fdUl"><option value="">بلا</option><option value="single">مفرد</option><option value="double">مزدوج</option><option value="thick">سميك</option><option value="dotted">منقّط</option><option value="dash">متقطع</option><option value="wave">متموّج</option></select>
+      <label for="fdLs">تباعد الأحرف</label><select id="fdLs"><option value="-1">مضغوط 1 نقطة</option><option value="">عادي</option><option value="1">موسّع 1 نقطة</option><option value="2">موسّع 2 نقطة</option><option value="3">موسّع 3 نقاط</option></select>
+      <span>تأثيرات</span><div class="sides"><label><input type="checkbox" id="fdS"> يتوسطه خط</label><label><input type="checkbox" id="fdSup"> أس</label><label><input type="checkbox" id="fdSub"> دليل</label></div>
+    </div>
+    <div class="ft"><button id="fdOk" class="pri">موافق</button><button id="fdCancel">إلغاء</button></div>
+  </div>
+</div>
+<div class="dlg" id="paraDlg" hidden>
+  <div class="box sm">
+    <div class="hd"><b>فقرة</b></div>
+    <div class="form">
+      <label for="pdAl">المحاذاة</label><select id="pdAl"><option value="right">يمين</option><option value="center">توسيط</option><option value="left">يسار</option><option value="justify">ضبط</option></select>
+      <label for="pdDir">الاتجاه</label><select id="pdDir"><option value="rtl">من اليمين إلى اليسار</option><option value="ltr">من اليسار إلى اليمين</option></select>
+      <label for="pdInd">مسافة بادئة قبل النص (سم)</label><input id="pdInd" inputmode="decimal">
+      <label for="pdIe">مسافة بادئة بعد النص (سم)</label><input id="pdIe" inputmode="decimal">
+      <label for="pdFs">خاص</label><div class="row"><select id="pdFs"><option value="">بلا</option><option value="first">السطر الأول</option><option value="hang">معلّق</option></select><input id="pdFi" inputmode="decimal" style="width:5em" title="بمقدار (سم)"> سم</div>
+      <label for="pdSb">التباعد قبل (نقطة)</label><input id="pdSb" inputmode="numeric">
+      <label for="pdSa">التباعد بعد (نقطة)</label><input id="pdSa" inputmode="numeric">
+      <label for="pdLh">تباعد الأسطر</label><select id="pdLh"><option value="">—</option><option value="normal">مفرد</option><option value="1.38">1.15</option><option value="1.8">1.5</option><option value="2.4">مزدوج</option></select>
+    </div>
+    <div class="ft"><button id="pdOk" class="pri">موافق</button><button id="pdCancel">إلغاء</button></div>
+  </div>
+</div>
 <div class="dlg" id="bdDlg" hidden>
   <div class="box sm">
     <div class="hd"><b>حدود الصفحة</b></div>
@@ -590,6 +625,6 @@ body{padding-bottom:30px}
     <div class="ft"><button id="bdOk" class="pri">موافق</button><button id="bdCancel">إلغاء</button></div>
   </div>
 </div>
-<script src="ws.js?v=105"></script>
+<script src="ws.js?v=106"></script>
 </body>
 </html>
