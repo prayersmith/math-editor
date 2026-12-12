@@ -1,0 +1,19 @@
+name: Move tags to clean commit
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  retag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - name: Move every tag to this commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          for t in $(git ls-remote --tags origin | sed 's#.*refs/tags/##' | grep -v '\^{}'); do
+            git tag -f "$t"
+            git push --force origin "refs/tags/$t"
+          done
