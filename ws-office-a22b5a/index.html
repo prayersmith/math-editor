@@ -45,7 +45,7 @@ body{margin:0;background:#e9ecef;color:var(--ink);font:15px/1.6 "IBM Plex Sans A
 .bar .clr:hover{background:#eef1f4;border-color:var(--line)}
 .bar .clr input{position:absolute;inset:auto 4px 3px 4px;width:auto;height:6px;padding:0;border:0;block-size:6px;cursor:pointer}
 .bar .clr.hl{background:linear-gradient(transparent 70%,#ddd 70%)}
-#msg{font-size:13px;color:#7a3b00;padding:4px 12px;min-height:1px}
+#msg{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:90;max-width:min(92vw,640px);background:#2c3e50;color:#fff;font-size:14px;line-height:1.6;padding:8px 16px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none}#msg:empty{display:none}#msg.err{background:#b3261e}@media print{#msg{display:none}}
 #sb{position:fixed;bottom:0;inset-inline:0;z-index:6;display:flex;align-items:center;gap:10px;height:28px;padding:0 10px;background:#f3f5f7;border-top:1px solid var(--line);font-size:12.5px;color:#4b5462}
 #sb #pc{flex:1}#sb .z{display:flex;align-items:center;gap:2px;direction:ltr}#sb button{font:inherit;min-width:26px;height:24px;border:1px solid transparent;border-radius:4px;background:transparent;cursor:pointer}#sb button:hover{background:#e3e7eb}#sb #zPct{min-width:52px}
 #ruler{position:relative;height:22px;background:#eef0f3;border-top:1px solid var(--line);touch-action:none;user-select:none;direction:ltr}
@@ -577,6 +577,6 @@ body{padding-bottom:30px}
     <div class="ft"><button id="bdOk" class="pri">موافق</button><button id="bdCancel">إلغاء</button></div>
   </div>
 </div>
-<script src="ws.js?v=95"></script>
+<script src="ws.js?v=96"></script>
 </body>
 </html>
