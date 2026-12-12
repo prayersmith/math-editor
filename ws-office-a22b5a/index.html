@@ -285,6 +285,7 @@ body{padding-bottom:30px}
 .tiptap h1{font-family:var(--hf,"PT Bold Heading"),"Simplified Arabic",Amiri,serif;font-size:calc(var(--hs,22pt) * 1.3);text-align:center;margin:.2em 0 .5em;color:var(--tcol,inherit)}.bar .sty .s0{font-weight:700;font-size:15px}
 @media print{.tiptap.shmarks *::after{content:none!important}}
 .tiptap .wabs,.tiptap img.ProseMirror-selectednode,.tiptap [data-resize-container].ProseMirror-selectednode,.tiptap [data-resize-handle],.tiptap .fbx-in.act{touch-action:none}
+.tiptap img,.tiptap [data-resize-container],.tiptap .ProseMirror-selectednode,.tiptap .wabs{-webkit-user-drag:none}
 @media (pointer:coarse){.tiptap [data-resize-handle]{width:20px;height:20px}.tiptap .fbx-in.act::after{width:18px;height:18px;right:-10px;bottom:-10px}}
 .tiptap .fbx-in.act::before{content:"⠿";position:absolute;top:-24px;left:50%;transform:translateX(-50%);height:14px;width:34px;background:#1f5fbf;color:#fff;font-size:11px;line-height:14px;text-align:center;border-radius:4px 4px 0 0;cursor:move}
 #inkL{position:absolute;z-index:5;touch-action:none;cursor:crosshair;overflow:visible}#inkL[hidden]{display:none}#inkL[data-tool=eraser]{cursor:cell}@media print{#inkL{display:none}}
@@ -638,6 +639,6 @@ body{padding-bottom:30px}
     <div class="ft"><button id="bdOk" class="pri">موافق</button><button id="bdCancel">إلغاء</button></div>
   </div>
 </div>
-<script src="ws.js?v=120"></script>
+<script src="ws.js?v=121"></script>
 </body>
 </html>
