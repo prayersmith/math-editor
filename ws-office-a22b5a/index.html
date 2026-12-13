@@ -439,9 +439,9 @@ body.pv .tiptap{caret-color:transparent}body.pv .tiptap ::selection{background:t
 
 .bar .eqst{gap:1px}.bar button.big.eqs{min-width:54px;max-width:70px;font-size:11.5px}.bar button.big.eqs .ico{height:30px;display:flex;align-items:center;justify-content:center;font:20px "Times New Roman",serif}.bar button.big.eqs .ico svg{height:28px;width:auto;max-width:56px}
 .eqkeys.strip{display:grid;grid-template-rows:repeat(2,32px);grid-auto-flow:column;grid-auto-columns:min-content;gap:2px;overflow-x:auto;overflow-y:hidden;max-width:min(36vw,340px);padding-bottom:2px}.eqkeys.strip .sep{display:none}.eqkeys.strip .key{height:32px}
-#eqGal{position:fixed;z-index:60;max-height:min(62vh,520px);overflow:auto;padding:8px;display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start;background:#fff;border:1px solid #c6d0dc;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18)}#eqGal[hidden]{display:none}#eqGal>b{flex-basis:100%;font-size:12.5px;color:#44505e;margin-bottom:2px}
+#eqGal{position:fixed;z-index:60;flex-direction:row;max-height:min(62vh,520px);overflow:auto;padding:8px;display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start;background:#fff;border:1px solid #c6d0dc;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18)}#eqGal[hidden]{display:none}#eqGal>b{flex-basis:100%;font-size:12.5px;color:#44505e;margin-bottom:2px}
 #eqGal .key{min-width:38px;height:38px;padding:3px 5px;border:1px solid #d6dde6;border-radius:6px;background:#fff;display:inline-flex;align-items:center;justify-content:center;gap:3px;cursor:pointer;color:#111}#eqGal .key:hover{background:#eaf1fb;border-color:#1f5fbf}#eqGal .key svg{height:28px;width:auto;max-width:150px}#eqGal .key.ch{font:20px "Times New Roman",serif}
-#eqGal .key.fcard{height:auto;min-width:118px;max-width:180px;flex-direction:column;padding:5px}#eqGal .fprev svg{height:36px;max-width:170px}#eqGal .fname{font-size:11.5px;white-space:normal;text-align:center}#eqGal .sep{flex-basis:100%;height:1px;background:#e3e8ee;margin:3px 0}#eqGal .addk,#eqGal .mine{display:none}#eqGal .ghd{flex-basis:100%;font-style:normal;font-size:12px;color:#5b6775}#eqGal .key.lx{height:auto;min-height:38px}#eqGal .key.lx svg{height:auto;max-height:46px;width:auto;max-width:220px}
+#eqGal .key.fcard{height:auto;min-width:118px;max-width:180px;flex-direction:column;padding:5px}#eqGal .fprev svg{height:36px;max-width:170px}#eqGal .fname{font-size:11.5px;white-space:normal;text-align:center}#eqGal .sep{flex-basis:100%;height:1px;background:#e3e8ee;margin:3px 0}#eqGal .addk,#eqGal .mine{display:none}#eqGal .ghd{flex-basis:100%;font-style:normal;font-size:12px;color:#5b6775}#eqGal .key.lx{height:auto;min-height:38px}#eqGal .key.lx{padding:4px 7px}#eqGal .key.lx svg{height:34px;width:auto;max-width:250px}
 #eqLxPop textarea{width:300px;font:14px monospace}#eTxt.on{background:#dce8f8;border-color:#1f5fbf}
 @media (max-width:640px){.bar button.big.eqs{min-width:46px;font-size:10.5px}.eqkeys.strip{max-width:58vw}#eqGal .key{min-width:34px;height:34px}}
 .eqkeys{display:flex;flex-wrap:wrap;gap:2px;max-width:min(60vw,560px);align-content:flex-start}.eqkeys .key.ch{font:18px "Times New Roman",serif;min-width:28px}
@@ -754,6 +754,6 @@ body.pv .tiptap{caret-color:transparent}body.pv .tiptap ::selection{background:t
     <div class="ft"><button id="bdOk" class="pri">موافق</button><button id="bdCancel">إلغاء</button></div>
   </div>
 </div>
-<script src="ws.js?v=182"></script>
+<script src="ws.js?v=183"></script>
 </body>
 </html>
