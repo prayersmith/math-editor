@@ -108,6 +108,8 @@ body{padding-bottom:30px}
 .tiptap.rm-with-pagination .tableWrapper.pgr table :is(td,th)[colspan="4"]{flex-grow:4}
 .tiptap.rm-with-pagination .tableWrapper.pgr table :is(td,th)[colspan="5"]{flex-grow:5}
 .tiptap.rm-with-pagination .tableWrapper.pgr table :is(td,th)[colspan="6"]{flex-grow:6}
+/* a merged cell stands for n cells that overlapped by 1px each: it keeps the overlaps, so the row lines up */
+.tiptap.rm-with-pagination .tableWrapper.pgr table :is(td,th)[colspan="2"]{margin-inline-end:-1px}.tiptap.rm-with-pagination .tableWrapper.pgr table :is(td,th)[colspan="3"]{margin-inline-end:-2px}.tiptap.rm-with-pagination .tableWrapper.pgr table :is(td,th)[colspan="4"]{margin-inline-end:-3px}.tiptap.rm-with-pagination .tableWrapper.pgr table :is(td,th)[colspan="5"]{margin-inline-end:-4px}.tiptap.rm-with-pagination .tableWrapper.pgr table :is(td,th)[colspan="6"]{margin-inline-end:-5px}
 .tiptap.rm-with-pagination .tableWrapper.pgr table tr:not(:has(:is(td,th):not([style*="--cw"]))) :is(td,th){flex:0 1 var(--cw)}
 /* a cell merged down: open at the bottom, and an empty slot below it in each row it covers */
 .tiptap.rm-with-pagination .tableWrapper.pgr table .rsTop{border-bottom-color:transparent}
@@ -724,6 +726,6 @@ body.pv .tiptap{caret-color:transparent}body.pv .tiptap ::selection{background:t
     <div class="ft"><button id="bdOk" class="pri">موافق</button><button id="bdCancel">إلغاء</button></div>
   </div>
 </div>
-<script src="ws.js?v=169"></script>
+<script src="ws.js?v=170"></script>
 </body>
 </html>
