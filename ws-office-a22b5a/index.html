@@ -420,6 +420,11 @@ body.pv .tiptap{caret-color:transparent}body.pv .tiptap ::selection{background:t
 .dlg .rep .bad{color:#b00020}
 .dlg .ft button.pri{background:#0e6658;color:#fff;border-color:#0e6658;font-weight:600}
 #gtL button{text-align:start}
+.bar .gb.sty{display:grid;grid-template-rows:repeat(2,29px);grid-auto-flow:column;gap:2px;height:60px}
+.bar .sty button{height:29px;min-width:70px;padding:0 6px}.bar .sty button span,.bar .sty .s1,.bar .sty .s2,.bar .sty .s3,.bar .sty .s0{font-size:13px}
+.bar .pane.ovf{height:90px;scrollbar-width:thin;scrollbar-color:#aab4be transparent}
+.bar .pane.ovf::-webkit-scrollbar{display:block;height:7px}.bar .pane.ovf::-webkit-scrollbar-thumb{background:#aab4be;border-radius:4px}
+@media (pointer:coarse){.bar .pane.ovf{height:92px}}
 </style>
 </head>
 <body>
@@ -716,6 +721,6 @@ body.pv .tiptap{caret-color:transparent}body.pv .tiptap ::selection{background:t
     <div class="ft"><button id="bdOk" class="pri">موافق</button><button id="bdCancel">إلغاء</button></div>
   </div>
 </div>
-<script src="ws.js?v=155"></script>
+<script src="ws.js?v=156"></script>
 </body>
 </html>
