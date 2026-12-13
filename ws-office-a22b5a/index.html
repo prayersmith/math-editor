@@ -275,7 +275,7 @@ body{padding-bottom:30px}
 .tiptap.rm-with-pagination .tableWrapper.pgr :is(td,th)[data-va="t"]{justify-content:flex-start}.tiptap.rm-with-pagination .tableWrapper.pgr :is(td,th)[data-va="b"]{justify-content:flex-end}
 .tiptap :is(td,th)[data-tdir]>*{writing-mode:vertical-rl}.tiptap :is(td,th)[data-tdir="btlr"]>*{transform:rotate(180deg)}
 .tiptap .tableWrapper[data-al="c"] table{margin-inline:auto}.tiptap .tableWrapper[data-al="l"] table{margin-inline-start:auto;margin-inline-end:0}
-.tiptap .tableWrapper[data-al] table{width:auto!important}
+.tiptap .tableWrapper[data-al] table{width:auto!important}.tiptap .tableWrapper.pgr[data-al="c"] table tr{justify-content:center}.tiptap .tableWrapper.pgr[data-al="l"] table tr{justify-content:flex-end}
 .tiptap .tableWrapper[style*="--tpad"] :is(td,th){padding:var(--tpad)!important}.tiptap .tableWrapper[data-vp0] :is(td,th){padding-block:0}
 /* pictures and drawings anywhere: in a cell they fit the cell; above and below the text; in front of or behind it */
 .tiptap{isolation:isolate}
@@ -732,6 +732,6 @@ body.pv .tiptap{caret-color:transparent}body.pv .tiptap ::selection{background:t
     <div class="ft"><button id="bdOk" class="pri">موافق</button><button id="bdCancel">إلغاء</button></div>
   </div>
 </div>
-<script src="ws.js?v=174"></script>
+<script src="ws.js?v=175"></script>
 </body>
 </html>
