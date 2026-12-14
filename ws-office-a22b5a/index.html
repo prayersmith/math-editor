@@ -472,7 +472,8 @@ body.pv .tiptap{caret-color:transparent}body.pv .tiptap ::selection{background:t
 .lvTb button i{font-style:normal;font-weight:700}.lvTb button:hover{background:#eef3f8}.lvTb button.on{background:#dcebe7;color:#0e5c4c}.lvTb button:disabled{opacity:.4;cursor:default}
 .lvIn{position:fixed;z-index:72;border:2px solid #0e7c66;border-radius:4px;padding:0 4px;background:#fff;color:#111;font-family:inherit;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.18);box-sizing:border-box}
 #fgLive.on{background:#dcebe7}
-@media print{.lvOv,.lvTb,.lvIn{display:none!important}}
+.lvMd{position:fixed;z-index:73;display:flex;gap:2px;padding:2px;background:#fff;border:1px solid #0e7c66;border-radius:5px;box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:12.5px}.lvMd button{border:0;background:none;color:#111;font:inherit;padding:4px 9px;border-radius:4px;cursor:pointer;touch-action:manipulation}.lvMd button.on{background:#0e7c66;color:#fff}
+@media print{.lvOv,.lvTb,.lvIn,.lvMd{display:none!important}}
 .grp.inkG.hid{display:none!important}
 </style>
 </head>
@@ -776,6 +777,6 @@ body.pv .tiptap{caret-color:transparent}body.pv .tiptap ::selection{background:t
     <div class="ft"><button id="bdOk" class="pri">موافق</button><button id="bdCancel">إلغاء</button></div>
   </div>
 </div>
-<script src="ws.js?v=234"></script>
+<script src="ws.js?v=235"></script>
 </body>
 </html>
