@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script>/* iPhone and iPad zoom the whole page in when a small box gets the cursor; this stops that, and pinching still zooms */ if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)))document.querySelector('meta[name=viewport]').content+=',maximum-scale=1'</script>
+<script>/* iPhone and iPad zoom the whole page in when a small box gets the cursor; this stops that, and pinching still zooms */ if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)))document.querySelector('meta[name=viewport]').content+=',maximum-scale=1'
+/* 14 Dec: ?probe opens the sheet inside the self-test's phone and iPad frames; it reads the saved sheet and settings but never writes them, so his work on this device stays as it was */
+if(/[?&]probe\b/.test(location.search))try{var real=window.localStorage,mem={},S={getItem:function(k){return k in mem?mem[k]:real.getItem(k)},setItem:function(k,v){mem[k]=String(v)},removeItem:function(k){mem[k]=null},clear:function(){},key:function(i){return real.key(i)},get length(){return real.length}};Object.defineProperty(window,'localStorage',{value:S,configurable:true})}catch(e){}</script>
 <meta name="robots" content="noindex,nofollow">
 <title>ورقة عمل تجريبية: بيئة تحرير جاهزة</title>
 <link rel="icon" href="../icon-192.png">
@@ -554,13 +556,46 @@ body.b3navOn .paper{margin-inline-start:300px}
 #qpPop{min-width:230px}#qpPop .qpr{display:flex;gap:2px}#qpPop .qpr button:first-child{flex:1;text-align:start}#qpPop .mt{color:#778;font-size:12px;margin:4px}
 .feq{display:inline-flex;align-items:center;gap:3px;font-size:13px;white-space:nowrap}
 @media print{.tiptap .lkd{outline:none}.tiptap .lkd::before,#b3Anc,.b3side,#b3Split,#b3Mp{display:none!important}.tiptap span.cmt{background:none;border:0}.tiptap span.tdel{display:none}.tiptap span.tins{color:inherit;text-decoration:none}.tiptap span.xref,.tiptap span.tfx{background:none}.tiptap .cbr{border:0}.tiptap .msel{outline:none!important}}
+.errR{white-space:pre-wrap;direction:rtl;font:12px/1.55 ui-monospace,Consolas,monospace;background:#f7f8fa;border:1px solid var(--line);border-radius:8px;padding:8px;margin:0 0 8px}
+</style>
+<style id="phmode">
+/* 14 Dec (his ask: the phone and the iPad matter most, the laptop stays as it is): html.ph is a touch phone, html.tch any touch screen; nothing here reaches a mouse laptop */
+.bar .tabs .tchb{flex:none;height:30px;min-width:34px;margin-inline-start:4px;padding:0 10px;border:0;border-radius:15px;background:rgba(255,255,255,.2);color:#fff;font:inherit;font-size:18px;line-height:1;align-self:center}
+html.tch .tiptap img{-webkit-touch-callout:none}
+html.tch .note{display:none}
+html.tch.kb #sb{display:none}
+html.ph .bar{box-shadow:none}
+html.ph .bar .tabs{padding:4px 4px;align-items:center;gap:3px;scroll-snap-type:x proximity}
+html.ph .bar .qa{padding-bottom:0;margin-inline-end:2px}
+html.ph .bar .qa button{height:34px;min-width:34px}
+html.ph .bar .tab{height:32px;padding:0 11px;border-radius:16px;font-size:13.5px;scroll-snap-align:start}
+html.ph .bar .tab.sel{box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+html.ph .bar.min .tab.sel{background:rgba(255,255,255,.22);color:#fff;font-weight:400}
+html.ph .bar .tabs .tell{padding:0 2px}
+html.ph #tellQ{width:34px;padding:3px 4px;font-size:16px}html.ph #tellQ:focus{width:62vw}
+html.ph #ruler{display:none!important}
+html.ph .bar .pane.sel{position:fixed;inset-inline:0;top:auto;bottom:var(--kb,0px);z-index:9;height:auto!important;min-height:0;max-height:calc(var(--vvh,100vh) * .44);overflow-x:hidden;overflow-y:auto;flex-wrap:wrap;align-content:flex-start;row-gap:6px;background:#eef1f4;border-top:1px solid #c9d0d8;border-radius:16px 16px 0 0;box-shadow:0 -8px 26px rgba(0,0,0,.2);padding:20px 4px calc(8px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+html.ph .bar .pane.sel::before{content:"";position:absolute;top:7px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:#b7c0ca}
+html.ph .bar .pane .grp{flex:0 1 auto;max-width:100%;background:#fff;border-radius:10px;padding:2px 6px}
+html.ph .bar .pane .grz{display:none}
+html.ph .bar .pane .eqkeys.strip{max-width:calc(100vw - 40px)!important}
+html.ph #phX{position:fixed;z-index:10;inset-inline-end:6px;width:40px;height:30px;border:0;border-radius:15px;background:#fff;color:#33404d;font-size:17px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+html.ph #phX[hidden]{display:none}
+html.ph .pop:not([hidden]),html.ph #eqGal:not([hidden]),html.ph #eqLxPop:not([hidden]),html.ph .bar .grp.open>.gb{left:0!important;right:0!important;top:auto!important;bottom:var(--kb,0px)!important;width:auto!important;max-width:none!important;max-height:calc(var(--vvh,100vh) * .62)!important;overflow:auto;border-radius:16px 16px 0 0;padding-bottom:calc(10px + env(safe-area-inset-bottom));z-index:30}
+html.ph .pop.menu:not([hidden]) button{padding:11px 14px;font-size:15px}
+html.ph #sb{height:26px;font-size:11.5px;gap:6px;padding:0 6px}
+html.ph.sheet #sb{display:none}
+html.ph .paper{max-width:none}
+html.ph.phclip body{overflow-x:hidden}@supports (overflow:clip){html.ph.phclip body{overflow-x:clip}}
+#phFit{display:none}html.ph #phFit{display:inline-block;min-width:30px}html.ph #phFit.on{background:#dce6f5}
+html.ph .dlg{padding:4px}html.ph .dlg .box{border-radius:10px}
 </style>
 </head>
 <body>
 <div class="bar" role="toolbar" aria-label="أدوات الورقة">
   <div class="tabs" role="tablist">
     <span class="qa"><button data-a="undo" title="تراجع (Ctrl+Z)">↶</button><button data-a="redo" title="إعادة (Ctrl+Y)">↷</button></span>
-    <button class="tab" data-tab="file" role="tab">ملف</button><button class="tab" data-tab="home" role="tab">الرئيسية</button><button class="tab" data-tab="ins" role="tab">إدراج</button><button class="tab" data-tab="bank" role="tab">البنوك والنماذج</button><button class="tab" data-tab="lay" role="tab">تخطيط</button><button class="tab" data-tab="rev" role="tab">مراجعة</button><button class="tab" data-tab="view" role="tab">عرض</button><button class="tab tws" data-tab="ws" role="tab" title="الورقة: الأسئلة وقوالبها، وعناصر الورقة، والترويسة والتنسيق">الورقة</button><button class="tab" data-tab="eq" role="tab">المعادلة</button><button class="tab" data-tab="drw" role="tab">الرسوم والأشكال</button><button class="tab ctx" data-tab="tbl" data-ctx="tbl" role="tab" hidden>تصميم الجدول</button><button class="tab ctx" data-tab="tlay" data-ctx="tbl" role="tab" hidden>تخطيط الجدول</button><button class="tab ctx" data-tab="set" data-ctx="set" role="tab" hidden>تصميم المجموعة</button><button class="tab ctx" data-tab="shp" data-ctx="shp" role="tab" hidden>تنسيق الشكل</button><button class="tab ctx" data-tab="pic" data-ctx="pic" role="tab" hidden>تنسيق الصورة</button><span class="tell"><input id="tellQ" type="search" autocomplete="off" placeholder="🔍 أخبرني بما تريد فعله" title="اكتب ما تريد فعله (مثل: جدول، كسر، ترقيم، طباعة) واختر الأمر، أو اضغط Enter لأولها. اختصار: Alt+Q" aria-label="أخبرني"></span>
+    <button class="tab" data-tab="file" role="tab">ملف</button><button class="tab" data-tab="home" role="tab">الرئيسية</button><button class="tab" data-tab="ins" role="tab">إدراج</button><button class="tab" data-tab="bank" role="tab">البنوك والنماذج</button><button class="tab" data-tab="lay" role="tab">تخطيط</button><button class="tab" data-tab="rev" role="tab">مراجعة</button><button class="tab" data-tab="view" role="tab">عرض</button><button class="tab tws" data-tab="ws" role="tab" title="الورقة: الأسئلة وقوالبها، وعناصر الورقة، والترويسة والتنسيق">الورقة</button><button class="tab" data-tab="eq" role="tab">المعادلة</button><button class="tab" data-tab="drw" role="tab">الرسوم والأشكال</button><button class="tab ctx" data-tab="tbl" data-ctx="tbl" role="tab" hidden>تصميم الجدول</button><button class="tab ctx" data-tab="tlay" data-ctx="tbl" role="tab" hidden>تخطيط الجدول</button><button class="tab ctx" data-tab="set" data-ctx="set" role="tab" hidden>تصميم المجموعة</button><button class="tab ctx" data-tab="shp" data-ctx="shp" role="tab" hidden>تنسيق الشكل</button><button class="tab ctx" data-tab="pic" data-ctx="pic" role="tab" hidden>تنسيق الصورة</button><button type="button" class="tchb tch" id="tchCtx" title="خيارات ما حددته (مثل النقر بالزر الأيمن)">⋯</button><span class="tell"><input id="tellQ" type="search" autocomplete="off" placeholder="🔍 أخبرني بما تريد فعله" title="اكتب ما تريد فعله (مثل: جدول، كسر، ترقيم، طباعة) واختر الأمر، أو اضغط Enter لأولها. اختصار: Alt+Q" aria-label="أخبرني"></span>
   </div>
   <div id="tellR" class="tellR" hidden role="listbox"></div>
   <div class="pane" data-pane="file">
@@ -569,6 +604,7 @@ body.b3navOn .paper{margin-inline-start:300px}
     <div class="grp"><div class="gb"><button class="big" data-a="print"><i>🖨</i>طباعة</button><button class="big" data-a="pv" title="الورقة كما ستُطبع، بلا أدوات التحرير"><i>🗎</i>معاينة الطباعة</button><button class="big" data-a="snap" title="الورقة صورًا: كل الصفحات في صورة، أو صورة لكل صفحة، أو نسخ للصق في Word وواتساب"><i>🖼</i>صور الورقة</button></div><div class="gl">طباعة</div></div>
     <div class="grp"><div class="gb"><button class="big" data-a="reset" title="تمسح هذه الصفحة التجريبية وتعود إلى المثال"><i>↺</i>مسح التجربة</button></div><div class="gl">التجربة</div></div>
   </div>
+    <div class="grp"><div class="gb"><button class="big" data-a="errDlg" title="أخطاء حدثت على هذا الجهاز مع آخر الخطوات قبلها، لنسخها وإرسالها بدل تصوير الشاشة. لا يُحفظ فيها شيء مما كُتب في الورقة"><i>🩺</i>تقرير الأخطاء</button></div><div class="gl">مساعدة</div></div>
   <div class="pane" data-pane="home">
     <div class="grp"><div class="gb"><button class="big" data-a="paste" title="لصق (Ctrl+V)"><i>📋</i>لصق</button><div class="st"><div class="rw"><button data-a="cut" title="قص (Ctrl+X)">✂ قص</button><button data-a="pasteTxt" title="لصق نص فقط بلا تنسيق (Ctrl+Shift+V)">📄 نص فقط</button></div><div class="rw"><button data-a="copy" title="نسخ (Ctrl+C)">⧉ نسخ</button></div><div class="rw"><button data-a="fmt" id="bFmt" title="نسخ التنسيق: انقر مرة لتنسيق نص واحد، ومرتين لتنسيق عدة نصوص، وEsc للإيقاف">🖌 نسخ التنسيق</button></div></div></div><div class="gl">الحافظة</div></div>
     <div class="grp" data-keep="1"><div class="gb"><div class="st">
@@ -666,7 +702,8 @@ body.b3navOn .paper{margin-inline-start:300px}
 <datalist id="grays"><option>#000000</option><option>#404040</option><option>#808080</option><option>#bfbfbf</option><option>#d9d9d9</option><option>#f2f2f2</option><option>#ffffff</option></datalist>
 <div id="msg" role="status"></div>
 <div id="findP" class="fpanel" hidden><input id="fText" placeholder="ابحث في الورقة" aria-label="ابحث"><span id="fCnt"></span><button id="fPrev" title="السابق">▲</button><button id="fNext" title="التالي">▼</button><span id="fRepW"><input id="rText" placeholder="استبدل بـ" aria-label="استبدل بـ"><button id="fOne">استبدال</button><button id="fAll">استبدال الكل</button></span><button id="fX" title="إغلاق">✕</button></div>
-<div id="sb"><span id="pc"></span><button id="mkS" title="مجموع الدرجات مقابل الدرجة الكاملة: انقر للتفاصيل"></button><span class="z"><button id="zOut" title="تصغير">−</button><button id="zPct" title="١٠٠٪ ثم ١٥٠٪ ثم ٢٠٠٪">١٠٠٪</button><button id="zIn" title="تكبير">+</button></span></div>
+<div class="dlg" id="errDlg" hidden><div class="box sm"><div class="hd"><b>تقرير الأخطاء</b></div><div class="bd" id="errList" style="max-height:60vh;overflow:auto;padding:8px 12px"></div><p class="hint">في كل تقرير: الإصدار والجهاز والمتصفح وحجم الشاشة والخطأ وآخر ما ضُغط من أزرار. لا شيء مما كُتب في الورقة.</p><div class="ft"><button id="errClear">مسح التقارير</button><button id="errCopy" class="pri">نسخ آخر التقارير</button><button id="errClose">إغلاق</button></div></div></div>
+<button type="button" id="phX" hidden title="إغلاق الأدوات">✕</button><div id="sb"><span id="pc"></span><button id="mkS" title="مجموع الدرجات مقابل الدرجة الكاملة: انقر للتفاصيل"></button><span class="z"><button id="phFit" title="الكتابة بعرض الشاشة، أو الصفحة كاملة">↔</button><button id="zOut" title="تصغير">−</button><button id="zPct" title="١٠٠٪ ثم ١٥٠٪ ثم ٢٠٠٪">١٠٠٪</button><button id="zIn" title="تكبير">+</button></span></div>
 <div id="tmv" hidden title="اسحب لتحريك الجدول كله">✥</div><div id="tcr" hidden title="اسحب لتغيير حجم الجدول كله"></div><div id="tpl" hidden title="إدراج هنا">+</div><div id="tcgs" hidden></div><div id="mini" hidden></div><div id="fbh" hidden><i title="اسحب لتغيير الحجم" data-d="nw"></i><i title="اسحب لتغيير الحجم" data-d="n"></i><i title="اسحب لتغيير الحجم" data-d="ne"></i><i title="اسحب لتغيير الحجم" data-d="e"></i><i title="اسحب لتغيير الحجم" data-d="se"></i><i title="اسحب لتغيير الحجم" data-d="s"></i><i title="اسحب لتغيير الحجم" data-d="sw"></i><i title="اسحب لتغيير الحجم" data-d="w"></i></div>
 <div class="pop menu" id="psPop" hidden><b>أنماط الصورة</b><button data-pst="">بلا نمط</button><button data-pst="thin">▭ إطار رفيع</button><button data-pst="thick">■ إطار سميك</button><button data-pst="dbl">◫ إطار مزدوج</button><button data-pst="mat">🖼 برواز أبيض بظل</button><button data-pst="blk">▣ برواز أسود</button><button data-pst="round">▢ زوايا مستديرة</button><button data-pst="oval">◯ بيضاوي</button><button data-pst="shadow">◪ ظل فقط</button><button data-pst="hard">◩ إطار وظل حاد</button></div>
 <div class="pop" id="spPop" hidden><b>تقسيم الخانة</b><label>عدد الأعمدة <input id="spC" class="num" type="number" min="1" max="20" value="2"></label><label>عدد الصفوف <input id="spR" class="num" type="number" min="1" max="40" value="1"></label><div class="rw"><button id="spOk">موافق</button><button id="spNo">إلغاء</button></div></div><div class="pop" id="tpPop" hidden><b>خصائص الجدول</b><i>الجدول</i><label>الموضع <select id="tpAl"><option value="r">يمين</option><option value="c">وسط</option><option value="l">يسار</option></select></label><label>العرض الكلي (سم) <input id="tpW" class="num" inputmode="decimal"></label><label>الإزاحة من البداية (سم) <input id="tpInd" class="num" inputmode="decimal" placeholder="٠"></label><i>الصف</i><label>الارتفاع (سم) <input id="tpRh" class="num" inputmode="decimal" placeholder="تلقائي"> <select id="tpRhx"><option value="">على الأقل</option><option value="1">بالضبط</option></select></label><label>السماح بانقسام الصف بين صفحتين <input type="checkbox" id="tpCs"></label><label>تكرار صف العنوان في كل صفحة <input type="checkbox" id="tpHdr"></label><i>العمود</i><label>العرض (سم) <input id="tpCw" class="num" inputmode="decimal"></label><i>الخانة</i><label>المحاذاة العمودية <select id="tpVa"><option value="t">أعلى</option><option value="m">وسط</option><option value="b">أسفل</option></select></label><label>اتجاه النص <select id="tpDir"><option value="">أفقي</option><option value="tbrl">من الأعلى للأسفل</option><option value="btlr">من الأسفل للأعلى</option></select></label><button data-a="tMar" type="button" title="هوامش الخانات من كل جهة، والتباعد بين الخانات">▭ هوامش الخانات…</button><div class="rw"><button id="tpOk">موافق</button><button id="tpNo">إلغاء</button></div></div>
@@ -877,6 +914,6 @@ body.b3navOn .paper{margin-inline-start:300px}
     <div class="ft"><button id="bdOk" class="pri">موافق</button><button id="bdCancel">إلغاء</button></div>
   </div>
 </div>
-<script src="ws.js?v=247"></script>
+<script src="ws.js?v=248"></script>
 </body>
 </html>
