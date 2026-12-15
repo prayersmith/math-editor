@@ -9,6 +9,7 @@ if(/[?&]probe\b/.test(location.search))try{var real=window.localStorage,mem={},S
 <meta name="robots" content="noindex,nofollow">
 <title>ورقة عمل تجريبية: بيئة تحرير جاهزة</title>
 <link rel="icon" href="../icon-192.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta name="theme-color" content="#1f5fbf"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ورقة العمل">
 <link rel="stylesheet" href="../fonts.css">
 <style>
 :root{--ink:#1b2230;--line:#d3d9e1;--acc:#0e6658}
@@ -589,6 +590,36 @@ html.ph .paper{max-width:none}
 /* the page's side margins that run off a phone's screen are clipped by a wrapper, not by body (body's overflow passes to the whole window, which then still scrolls sideways) */html.ph.phclip .pwrap{overflow-x:hidden}@supports (overflow:clip){html.ph.phclip .pwrap{overflow-x:clip}}@media print{.pwrap{overflow:visible!important}}
 #phFit{display:none}html.ph #phFit{display:inline-block;min-width:30px}html.ph #phFit.on{background:#dce6f5}
 html.ph .dlg{padding:4px}html.ph .dlg .box{border-radius:10px}
+
+/* 15 Dec (the thirty phone and iPad ideas): all of it under html.tch or html.ph, so a mouse laptop is as it was */
+html:not(.tch) .tchOnly,html:not(.tch) #kbBar,html:not(.tch) #zenB,html.ph .noPh{display:none!important}
+#kbBar{position:fixed;inset-inline:0;bottom:var(--kb,0px);z-index:12;display:flex;gap:4px;align-items:center;overflow-x:auto;overflow-y:hidden;padding:4px 6px;background:#e9edf2;border-top:1px solid #c9d0d8;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#kbBar[hidden]{display:none}#kbBar::-webkit-scrollbar{display:none}
+#kbBar button{flex:none;min-width:40px;height:38px;padding:0 8px;border:0;border-radius:9px;background:#fff;color:#1d2733;font:inherit;font-size:18px;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+#kbBar button:first-child{background:#1f5fbf;color:#fff}
+#kbBar .kbE{display:none;gap:4px}#kbBar.ie .kbE{display:flex}
+html.kbbar .paper{margin-bottom:calc(40vh + 50px)}
+html.tch #tcgs .gc::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:24px;margin:-12px 0 0 -2px;border-radius:2px;background:rgba(31,95,191,.45)}
+html.tch #tcgs .gr::after{content:"";position:absolute;left:50%;top:50%;width:24px;height:4px;margin:-2px 0 0 -12px;border-radius:2px;background:rgba(31,95,191,.45)}
+#tcgs .tpR,#tcgs .tpC,#tcgs .tmn{width:32px;height:32px;border-radius:16px;background:#fff;border:1px solid #9fb3cc;color:#1f5fbf;font:600 20px/30px system-ui;font-style:normal;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+html.tch .lvOv .lc{stroke-width:24px}
+html.pen #inkL{touch-action:pan-x pan-y}
+#hwInk{position:fixed;inset:0;width:100vw;height:100vh;z-index:40;pointer-events:none}#hwInk[hidden]{display:none}
+html.zen .bar,html.zen #sb,html.zen #ruler,html.zen #phX{display:none!important}
+#zenB{position:fixed;top:0;left:50%;z-index:15;width:64px;height:22px;margin-left:-32px;border:0;border-radius:0 0 12px 12px;background:rgba(31,95,191,.85);color:#fff;font-size:16px;line-height:1}#zenB[hidden]{display:none}
+html.tch #sb .qnav{display:inline-flex;gap:2px}#sb .qnav button{min-width:30px}
+#kbHelp{position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:60;min-width:280px;padding:10px 12px}#kbHelp[hidden]{display:none}#kbHelp .kr{display:flex;justify-content:space-between;gap:16px;padding:3px 0;font-size:14px}#kbHelp kbd{font:13px ui-monospace,Menlo,monospace;background:#f1f3f6;border:1px solid #cfd6de;border-radius:5px;padding:1px 6px}
+#t30Sh{position:fixed;inset-inline:8px;bottom:calc(var(--kb,0px) + 12px);z-index:45;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px;border-radius:12px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25);font-size:14px}#t30Sh[hidden]{display:none}#t30Sh span{flex:1 1 100%}#t30Sh button{min-height:40px;padding:0 14px;border:1px solid #c9d0d8;border-radius:9px;background:#f6f8fa;font:inherit}#t30Sh button:first-of-type{background:#1f5fbf;color:#fff;border-color:#1f5fbf}
+#camDlg .camW{position:relative;display:inline-block;touch-action:none;margin:4px auto}#camDlg canvas{display:block;max-width:100%}#camDlg .cq{position:absolute;width:28px;height:28px;border-radius:14px;background:rgba(31,95,191,.85);border:2px solid #fff;touch-action:none}
+#camDlg .camR{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:14px}#camDlg .camR input[type=range]{flex:1}#camDlg .camA{display:flex;gap:8px;margin:8px 0}#camDlg .camA button{min-height:42px;padding:0 16px}#camDlg .mt{color:#667;font-size:12.5px}
+html.ph .bar .grp.mu{background:#fffbe8}html.ph .bar .grp.mu .muB{min-width:44px}
+html.ph .bar .pane.sel button,html.ph .bar .pane.sel select{min-height:40px;min-width:40px}
+html.ph .tiptap .tableWrapper{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+html.ph #eqDlg:not(.inl){align-items:flex-end;padding:0;background:rgba(0,0,0,.12)}html.ph #eqDlg:not(.inl) .box{height:56%;width:100%;border-radius:16px 16px 0 0}
+html.side .bar .pane.sel{position:fixed;top:var(--sideTop,44px);bottom:0;inset-inline-end:0;width:300px;height:auto!important;z-index:8;flex-direction:column;flex-wrap:nowrap;align-items:stretch;overflow-y:auto;overflow-x:hidden;background:#eef1f4;border-inline-start:1px solid #c9d0d8;padding:6px}
+html.side .bar .pane.sel .grp{flex:none;max-width:none;background:#fff;border-radius:10px;margin-bottom:6px}html.side .bar .pane.sel .grz{display:none}
+html.side .pwrap{margin-inline-end:300px}
+@media print{#kbBar,#zenB,#t30Sh,#hwInk,#kbHelp{display:none!important}}
 </style>
 </head>
 <body>
@@ -602,6 +633,7 @@ html.ph .dlg{padding:4px}html.ph .dlg .box{border-radius:10px}
     <div class="grp"><div class="gb"><button class="big" data-a="word"><i>📂</i>فتح Word</button><button class="big" data-a="pdfT" title="اقرأ نص ملف PDF وحوّله إلى أسئلة تراجعها قبل الإضافة"><i>📄</i>PDF نصًّا</button><button class="big" data-a="pdfP" title="أدرج صفحات ملف PDF صورًا، كل صفحة في صفحة (حتى ٢٠ صفحة)"><i>🖼</i>PDF صورًا</button><button class="big" data-a="book" title="افتح كتابًا (PDF) أو صورة بجانب الورقة، حدّد السؤال وأدرجه صورة أو نصًّا أو معادلة"><i>📖</i>كتاب بجانب الورقة</button><button class="big" data-a="newDoc" title="ورقة جديدة فارغة، بعد سؤالك عن حفظ الحالية"><i>📄</i>ورقة جديدة</button><button class="big" data-a="old" title="افتح ورقة حفظتها باسم هنا أو في ورقة العمل القديمة"><i>📥</i>أوراقي المحفوظة</button></div><div class="gl">فتح</div></div>
     <div class="grp"><div class="gb"><button class="big" data-a="saveAs" title="احفظ الورقة باسم في أوراقي المحفوظة على هذا الجهاز"><i>🗂</i>حفظ باسم</button><button class="big" data-a="save"><i>💾</i>حفظ Word</button><button class="big" data-a="savePic" title="ملف Word تدخل فيه المعادلات صورًا، لنسخ Word القديمة التي لا تعرض المعادلات. تبقى تُفتح هنا للتعديل"><i>🖼</i>Word (المعادلات صور)</button><button class="big" data-a="pdf" title="ملف PDF فيه الخطوط كما تراها، يفتح كما هو على أي جهاز"><i>📄</i>حفظ PDF</button><button class="big" data-a="verDlg" title="النسخ السابقة: الورقة تُحفظ تلقائيًا وأنت تكتب، وتُحفظ منها نسخة كل بضع دقائق وقبل فتح ورقة أخرى مكانها. استعد أي نسخة"><i>🕘</i>النسخ السابقة</button></div><div class="gl">حفظ</div></div>
     <div class="grp"><div class="gb"><button class="big" data-a="print"><i>🖨</i>طباعة</button><button class="big" data-a="pv" title="الورقة كما ستُطبع، بلا أدوات التحرير"><i>🗎</i>معاينة الطباعة</button><button class="big" data-a="snap" title="الورقة صورًا: كل الصفحات في صورة، أو صورة لكل صفحة، أو نسخ للصق في Word وواتساب"><i>🖼</i>صور الورقة</button></div><div class="gl">طباعة</div></div>
+    <div class="grp tchOnly"><div class="gb"><button class="big" data-a="sharePdf" title="ملف PDF للصفحات كما تظهر، يُرسل من قائمة المشاركة في الجهاز (البريد، واتساب، الملفات)"><i>📤</i>مشاركة PDF</button></div><div class="gl">مشاركة</div></div>
     <div class="grp"><div class="gb"><button class="big" data-a="reset" title="تمسح هذه الصفحة التجريبية وتعود إلى المثال"><i>↺</i>مسح التجربة</button></div><div class="gl">التجربة</div></div>
     <div class="grp"><div class="gb"><button class="big" data-a="errDlg" title="أخطاء حدثت على هذا الجهاز مع آخر الخطوات قبلها، لنسخها وإرسالها بدل تصوير الشاشة. لا يُحفظ فيها شيء مما كُتب في الورقة"><i>🩺</i>تقرير الأخطاء</button></div><div class="gl">مساعدة</div></div>
   </div>
@@ -628,6 +660,7 @@ html.ph .dlg{padding:4px}html.ph .dlg .box{border-radius:10px}
     <div class="grp"><div class="gb"><div class="st"><div class="rw"><button data-pop="modPop" title="نموذج آخر: تُخلط البدائل وترتيب العبارات، ويتبعها المفتاح">🔀 نماذج ▾</button></div><div class="rw"><button data-a="bub" title="ورقة إجابة بالدوائر لكل بنود الصواب والخطأ والاختيار">◉ ورقة إجابة</button><button data-a="pkg" title="حزمة الاختبار: نسخة الطالب ونسخة المعلم بالمفتاح لكل نموذج، ملفات Word في ملف مضغوط واحد">📦 حزمة النسخ</button></div><div class="rw"><button data-a="big" title="نسخة من الورقة بخط أكبر ١٫٣٥ مرة تُحفظ في أوراقي">🔠 خط كبير</button><button data-a="par" title="أسئلة بأرقام متغيرة: اكتب {أ:٢-٩} في نص السؤال، و{أ} لتكراره، و{=أ×٣} لناتج حسابي، ثم وَلِّد نسخًا بأرقام جديدة">🎲 أرقام متغيرة</button></div></div></div><div class="gl">النماذج</div></div>
     <div class="grp"><div class="gb"><div class="st"><div class="rw"><button data-a="ibox" title="مربع بإطار داخل سطور الورقة، يتحرك مع النص. غيّر إطاره وتظليله من الرئيسية › حدود">▢ مربع في السطر</button></div><div class="rw"><button data-a="date" title="تاريخ اليوم في مكان المؤشر">📅 التاريخ</button></div><div class="rw"><button data-pop="qpPop" title="أجزاء تحفظها مرة (ترويسة، تعليمات، سؤال متكرر) وتدرجها بنقرة">⭐ أجزاء سريعة ▾</button></div><div class="rw"><button data-a="link" title="ارتباط تشعبي: حدّد النص ثم اضغط، واترك العنوان فارغًا لإزالته">🔗 ارتباط</button></div></div></div><div class="gl">نص</div></div>
     <div class="grp"><div class="gb"><button class="big" data-a="pb" title="فاصل صفحة (Ctrl+Enter)"><i>⤓</i>صفحة جديدة</button></div><div class="gl">صفحات</div></div>
+    <div class="grp tchOnly"><div class="gb"><button class="big" data-a="camQ" title="صوّر سؤالًا من كتاب، ثم قصّه حول السؤال وعدّل ميله قبل إدراجه"><i>📷</i>صورة سؤال</button></div><div class="gl">الكاميرا</div></div>
   </div>
   <div class="pane" data-pane="lay">
     <div class="grp"><div class="gb"><div class="st"><div class="rw"><select id="lMar" title="الهوامش"><option value="">▭ الهوامش</option><option value="n">عادية</option><option value="s">ضيقة</option><option value="m">متوسطة</option><option value="w">عريضة</option><option value="c">مخصصة…</option></select><select id="lOr" title="الاتجاه"><option value="">⤾ الاتجاه</option><option value="p">عمودي</option><option value="l">أفقي</option></select></div><div class="rw"><select id="lSz" title="حجم الورق"><option value="">📄 الحجم</option><option value="a4">A4</option><option value="a5">A5</option><option value="b5">B5</option><option value="letter">Letter</option><option value="legal">Legal</option></select><select id="lCols" title="أعمدة: للنص المحدد"><option value="">▥ أعمدة</option><option value="1">عمود واحد</option><option value="2">عمودان</option><option value="3">ثلاثة أعمدة</option></select></div><div class="rw"><button data-a="tabsDlg" title="علامات الجدولة: Tab يصفّ البدائل أ ب جـ د تحت بعضها">⇥ الجدولة</button><button data-a="colBrk" title="يبدأ السطر الذي فيه المؤشر عمودًا جديدًا">⫼ فاصل عمود</button></div></div></div><div class="gl">إعداد الصفحة</div></div>
@@ -639,6 +672,7 @@ html.ph .dlg{padding:4px}html.ph .dlg .box{border-radius:10px}
     <div class="grp"><div class="gb"><button class="big" data-a="multiPg" title="كل الصفحات مصغّرة متجاورة، انقر صفحة للذهاب إليها"><i>▦</i>صفحات متعددة</button><button class="big" data-a="board" title="عرض على السبورة: سؤال واحد في الشاشة كلها بخط كبير، وتنتقل بالأسهم، وتُظهر إجابته عند الحاجة"><i>📺</i>عرض على السبورة</button></div><div class="gl">العرض</div></div>
     <div class="grp"><div class="gb"><button class="big" data-a="z100" title="١٠٠٪، بعرض الشاشة على الهاتف"><i>🔍</i>١٠٠٪</button><button class="big" data-a="zPage" title="الصفحة كاملة في الشاشة"><i>▯</i>صفحة كاملة</button><div class="st"><div class="rw"><button data-a="zIn" title="تكبير">＋ تكبير</button></div><div class="rw"><button data-a="zOut" title="تصغير">－ تصغير</button></div><div class="rw"><button data-a="fitW" title="الورقة بعرض الشاشة">↔ عرض الصفحة</button></div></div></div><div class="gl">تكبير</div></div>
     <div class="grp"><div class="gb"><button class="big" data-a="goto" title="انتقل إلى سؤال أو مجموعة أو جدول (Ctrl+G)"><i>⤵</i>الانتقال السريع</button><div class="st"><div class="rw"><button data-a="clean" title="يحذف الأسطر الفارغة الزائدة فقط ويوحّد المسافات والأرقام، ويُلغى كله بتراجع واحد">🧹 تنظيف وتوحيد</button></div><div class="rw"><button data-a="impRep" title="ما نُقل وما لم يُنقل عند فتح Word أو ورقة قديمة أو الإدراج من البنك، وملخص الورقة الحالية">📋 تقرير الترحيل</button></div><div class="rw"><button data-a="keys" title="اختصارات لوحة المفاتيح: أضف اختصارك لأي أمر، واطبع ورقة بها كلها">⌨ الاختصارات</button></div></div></div><div class="gl">أدوات الورقة</div></div>
+    <div class="grp tchOnly"><div class="gb"><button class="big" data-a="zen" title="تختفي الأشرطة كلها لتبقى الورقة، وتعود بالسحب من أعلى الشاشة إلى أسفل"><i>✍</i>الكتابة فقط</button><button class="big noPh" data-a="side" title="أدوات التبويب المفتوح في عمود بجانب الصفحة حين يكون الآيباد بالعرض"><i>⇥</i>لوحة جانبية</button><button class="big" data-a="penEq" title="قلم الآيباد يكتب على الورقة وتتحول كتابته إلى معادلة في مكانها؛ اضغط لإيقافه أو تشغيله"><i>✎</i>القلم للمعادلات</button></div><div class="gl">اللمس</div></div>
     <div class="grp"><div class="gb"><button class="big" id="ribReset" title="أعد كل مجموعات الشريط إلى عرضها الأصلي بعد توسيعها أو تضييقها بسحب حدودها"><i>↺</i>استرجاع الشريط</button></div><div class="gl">الشريط</div></div>
   </div>
   <div class="pane" data-pane="rev">
@@ -913,6 +947,6 @@ html.ph .dlg{padding:4px}html.ph .dlg .box{border-radius:10px}
     <div class="ft"><button id="bdOk" class="pri">موافق</button><button id="bdCancel">إلغاء</button></div>
   </div>
 </div>
-<script src="ws.js?v=253"></script>
+<script src="ws.js?v=254"></script>
 </body>
 </html>
