@@ -157,6 +157,9 @@ body{padding-bottom:30px}
 .tiptap .qst,.tiptap .qop{min-height:1.2em;min-width:0;padding:calc(var(--qpd,8px) / 2) var(--qpd,8px)}
 .tiptap .qset :is(.qst,.qop) :is(img,[data-resize-container]){max-width:100%}.tiptap .qset :is(.qst,.qop) img{height:auto}
 .tiptap .qop{display:flex;align-items:baseline;gap:6px}
+.tiptap .qph::before{content:attr(data-ph);color:#9e9e9e;font-weight:400;pointer-events:none;user-select:none;white-space:nowrap}
+.tiptap .qst.qph::before{float:inline-start;height:0}.tiptap .qop.qph::before{order:1}
+@media print{.tiptap .qph::before{content:none!important}}body.printing .tiptap .qph::before{content:none!important}
 .tiptap .qbox{display:inline-flex;align-items:center;justify-content:center;width:2.4em;height:1.5em;border:1.5px solid #000;border-radius:4px;font-weight:700;user-select:none}
 .tiptap .qab{display:inline-flex;gap:.7em;align-items:center;user-select:none}
 .tiptap .qlt{display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;flex:none;border:1.5px solid #000;border-radius:50%;font-size:.8em;font-weight:700;user-select:none}
@@ -998,6 +1001,6 @@ html.org:not(.ph):not(.side) .bar .pane .gb:not(.dyn) .eqkeys.strip .key{height:
     <div class="ft"><button id="bdOk" class="pri">موافق</button><button id="bdCancel">إلغاء</button></div>
   </div>
 </div>
-<script src="ws.js?v=262"></script>
+<script src="ws.js?v=263"></script>
 </body>
 </html>
