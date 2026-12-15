@@ -619,6 +619,53 @@ html.ph #eqDlg:not(.inl){align-items:flex-end;padding:0;background:rgba(0,0,0,.1
 html.side .bar .pane.sel{position:fixed;top:var(--sideTop,44px);bottom:0;inset-inline-end:0;width:300px;height:auto!important;z-index:8;flex-direction:column;flex-wrap:nowrap;align-items:stretch;overflow-y:auto;overflow-x:hidden;background:#eef1f4;border-inline-start:1px solid #c9d0d8;padding:6px}
 html.side .bar .pane.sel .grp{flex:none;max-width:none;background:#fff;border-radius:10px;margin-bottom:6px}html.side .bar .pane.sel .grz{display:none}
 html.side .pwrap{margin-inline-end:300px}
+/* 15 Dec (his ask «أريد تنظيم شامل يناسب الجوال والايباد ويجعل الكتابة سهلة»; org.js puts html.org on touch screens only, so a mouse laptop is as it was):
+   phone = each group a card the width of the screen, its title on top, even tiles with a name under each sign, and a row of the groups' names at the top;
+   iPad = the ribbon stays at the top, one row of named tiles per group that scrolls sideways, no taller than before */
+html.org .bar .pane .grp>.gl{order:-1;font-weight:600}
+html.org .bar .pane .grp>.clb,html.org .bar .pane .grz{display:none!important}
+html.org .bar .pane .grp{width:auto!important}
+html.org .bar .pane .gb:not(.dyn){display:grid;gap:5px;height:auto!important;min-height:0!important;align-items:stretch}
+html.org .bar .pane .gb:not(.dyn) .st,html.org .bar .pane .gb:not(.dyn) .rw{display:contents}
+html.org .bar .pane .gb [hidden],html.org .bar .pane .grp[hidden]{display:none!important}
+html.org .bar .pane .gb:not(.dyn) button,html.org .bar .pane .gb:not(.dyn) .clr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:auto!important;min-height:54px;min-width:0!important;max-width:none!important;width:auto;padding:4px 3px!important;border:1px solid #dde3ea;border-radius:10px;font-size:15px;line-height:1.15;white-space:normal;text-align:center;overflow:hidden}
+html.org .bar .pane .gb:not(.dyn) button:not(.on):not(.pri),html.org .bar .pane .gb:not(.dyn) .clr{background:#f7f9fb}
+html.org .bar .pane .gb:not(.dyn) button.big{font-size:12px}html.org .bar .pane .gb:not(.dyn) button.big i{font-size:21px}
+html.org .bar .pane .gb button[data-lb]::after{content:attr(data-lb);display:block;font-size:11px;font-weight:400;font-style:normal;text-decoration:none;color:#4a5562;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html.org .bar .pane .gb:not(.dyn) .pair{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0}
+html.org .bar .pane .gb:not(.dyn) .pair>.lbl{font-size:11px;color:#4a5562;padding:0 2px;white-space:nowrap}
+html.org .bar .pane .gb:not(.dyn) select,html.org .bar .pane .gb:not(.dyn) input.num{height:40px!important;min-height:40px;font-size:15px;border-radius:8px;max-width:none;width:100%;box-sizing:border-box}
+html.org .bar .pane .gb:not(.dyn) label.lbl{display:flex;align-items:center;gap:6px;font-size:13px;padding:0 4px;min-height:44px}
+html.org .bar .pane .gb:not(.dyn) .cag{align-self:center}
+/* phone */
+html.org.ph .bar .pane.sel{flex-direction:column;flex-wrap:nowrap;align-items:stretch;row-gap:8px;padding-inline:8px}
+html.org.ph .bar .pane.sel>.grp{flex:none;max-width:none;width:auto!important;padding:6px 8px 8px;border:0;border-radius:12px;margin:0}
+html.org.ph .bar .pane .grp>.gl{text-align:start;font-size:12.5px;color:#33404d;padding:0 2px 5px}
+html.org.ph .bar .pane .gb:not(.dyn){grid-template-columns:repeat(auto-fill,minmax(66px,1fr))}
+html.org.ph .bar .pane .gb:not(.dyn) .pair,html.org.ph .bar .pane .gb:not(.dyn)>select,html.org.ph .bar .pane .gb:not(.dyn) .rw>select,html.org.ph .bar .pane .gb:not(.dyn) label.lbl,html.org.ph .bar .pane .gb:not(.dyn) .cag{grid-column:span 2}
+html.org.ph .bar .pane .gb:not(.dyn) .wide,html.org.ph .bar .pane .gb:not(.dyn) .pair:has(.wide),html.org.ph .bar .pane .gb:not(.dyn) .eqkeys.strip,html.org.ph .bar .pane .gb:not(.dyn) .eqsm{grid-column:1/-1}
+html.org.ph .bar .pane .gb:not(.dyn) .eqkeys.strip{max-width:none!important;width:auto!important}
+html.org.ph .bar .pane .gb.dyn{display:flex;flex-wrap:wrap;gap:5px;height:auto!important}html.org.ph .bar .pane .gb.dyn .rw{flex-wrap:wrap}
+html.org.ph .bar .pane .ogNav{order:-1000;position:sticky;top:0;z-index:2;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-4px -8px 0;padding:4px 8px 6px;background:inherit;flex:none}
+html.org.ph .bar .pane .ogNav::-webkit-scrollbar{display:none}
+html.org.ph .bar .pane .ogNav[hidden]{display:none}
+html.org.ph .bar .pane .ogNav button{flex:none;height:32px;padding:0 13px;border-radius:16px;border:1px solid #cfd8e2;background:#fff;color:#26313d;font:inherit;font-size:13px;white-space:nowrap}
+html.tch #libDlg .eqg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html.tch #libDlg .eqg>button{display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:4px;min-height:96px;padding:8px;font-size:11.5px;color:#5f6b7a;background:#fff}
+html.tch #libDlg .eqg>.lrow{grid-column:1/-1}
+html.tch #libDlg .eqg img{max-height:72px;max-width:100%;object-fit:contain}
+html.tch #libDlg .olist>button{min-height:44px}
+/* iPad */
+html.org:not(.ph):not(.side) .bar .pane.sel{height:84px!important;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;align-items:stretch;padding:2px 4px 0}
+html.org:not(.ph) .bar .pane .ogNav{display:none}
+html.org:not(.ph):not(.side) .bar .pane>.grp{justify-content:flex-start;padding:0 6px}
+html.org:not(.ph):not(.side) .bar .pane .grp>.gl{font-size:11px;line-height:14px;padding:1px 0 2px;text-align:center}
+html.org:not(.ph):not(.side) .bar .pane .gb:not(.dyn){grid-auto-flow:column;grid-auto-columns:minmax(52px,auto);grid-template-rows:62px;gap:3px}
+html.org:not(.ph):not(.side) .bar .pane .gb:not(.dyn) button,html.org:not(.ph):not(.side) .bar .pane .gb:not(.dyn) .clr{min-height:0;height:62px!important;padding:3px 6px!important}
+html.org:not(.ph):not(.side) .bar .pane .gb:not(.dyn) .pair{min-width:110px}html.org:not(.ph):not(.side) .bar .pane .gb:not(.dyn) .wide{min-width:150px}
+html.org:not(.ph):not(.side) .bar .pane .gb:not(.dyn) .rw>select{min-width:110px;align-self:center}
+html.org:not(.ph):not(.side) .bar .pane .gb:not(.dyn) .eqkeys.strip{align-self:center;max-height:62px}
+html.org:not(.ph):not(.side) .bar .pane .gb:not(.dyn) .cag{transform:scale(.9)}
 @media print{#kbBar,#zenB,#t30Sh,#hwInk,#kbHelp{display:none!important}}
 </style>
 </head>
@@ -947,6 +994,6 @@ html.side .pwrap{margin-inline-end:300px}
     <div class="ft"><button id="bdOk" class="pri">موافق</button><button id="bdCancel">إلغاء</button></div>
   </div>
 </div>
-<script src="ws.js?v=254"></script>
+<script src="ws.js?v=255"></script>
 </body>
 </html>
