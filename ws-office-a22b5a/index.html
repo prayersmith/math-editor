@@ -230,7 +230,7 @@ body{padding-bottom:30px}
 .tiptap .pb{display:block;margin:0;padding:0;background:linear-gradient(#c3cad4,#c3cad4) top/100% 1px no-repeat}
 .tiptap .pb.ProseMirror-selectednode{outline:2px solid #1f5fbf}
 .tiptap .fbx{position:relative;height:0;margin:0;padding:0}
-.tiptap .fbx-in{position:absolute;box-sizing:border-box;z-index:1;overflow:visible}
+.tiptap .fbx-in{position:absolute;box-sizing:border-box;z-index:1;overflow:visible}.fbx[data-fig]{height:auto}.fbx[data-fig]>.fbx-in{position:relative;width:-webkit-fit-content;width:-moz-fit-content;width:fit-content;max-width:100%;z-index:auto;outline:0!important}.fbx[data-fig]>.fbx-in::before,.fbx[data-fig]>.fbx-in::after{display:none!important}.tiptap .fbx[data-fig] img{cursor:move}
 .tiptap .fbx-in.ln{padding:0!important}.tiptap .fbx-in.ln>*{display:none}
 .pbl{position:absolute;inset:0;pointer-events:none;z-index:3;mix-blend-mode:multiply}
 .pbl .pbd{position:absolute;top:calc(var(--t) + var(--in))}
@@ -487,7 +487,7 @@ body.pv .tiptap{caret-color:transparent}body.pv .tiptap ::selection{background:t
 .lvTb button i{font-style:normal;font-weight:700}.lvTb button:hover{background:#eef3f8}.lvTb button.on{background:#dcebe7;color:#0e5c4c}.lvTb button:disabled{opacity:.4;cursor:default}
 .lvIn{position:fixed;z-index:72;border:2px solid #0e7c66;border-radius:4px;padding:0 4px;background:#fff;color:#111;font-family:inherit;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.18);box-sizing:border-box}
 #fgLive.on{background:#dcebe7}
-.lvMd{position:fixed;z-index:74;display:flex;gap:2px;padding:2px;background:#fff;border:1px solid #0e7c66;border-radius:5px;box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:12.5px}.lvMd button{border:0;background:none;color:#111;font:inherit;padding:4px 9px;border-radius:4px;cursor:pointer;touch-action:manipulation}.lvMd button.on{background:#0e7c66;color:#fff}
+.lvMd{position:fixed;z-index:74;display:flex;gap:2px;padding:2px;background:#fff;border:1px solid #0e7c66;border-radius:5px;box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:12.5px}.lvMd button{border:0;background:none;color:#111;font:inherit;padding:4px 9px;border-radius:4px;cursor:pointer;touch-action:manipulation}.lvMd button.on{background:#0e7c66;color:#fff}.lvMd button.off{color:#9a9a9a;cursor:not-allowed}@media (pointer:coarse){.lvMd button{padding:9px 12px;font-size:14px}}
 @media print{.lvOv,.lvTb,.lvIn,.lvMd{display:none!important}}
 .bar .pane .grp{position:relative}.grz{position:absolute;top:2px;bottom:2px;inset-inline-end:-5px;width:9px;cursor:col-resize;touch-action:none;z-index:3;border-radius:4px}.grz:hover,.grz.on{background:rgba(14,124,102,.28)}.grp.uw{flex:0 0 auto;overflow:hidden}.grp.uw>.gb{justify-content:center;min-width:0}.grp.uw .eqkeys.strip{max-width:none;flex:1 1 0;min-width:60px}.grp.cl>.grz{inset-inline-end:-4px}.bar .grp.uw.cl{width:auto!important}@media (pointer:coarse){.grz{width:14px;inset-inline-end:-7px}}
 .grp.inkG.hid{display:none!important}
@@ -1017,6 +1017,6 @@ html.ph #itDlg button{min-height:40px}
     <div class="ft"><button id="bdOk" class="pri">موافق</button><button id="bdCancel">إلغاء</button></div>
   </div>
 </div>
-<script src="ws.js?v=267"></script>
+<script src="ws.js?v=268"></script>
 </body>
 </html>
