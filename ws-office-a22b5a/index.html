@@ -681,7 +681,7 @@ html.org:not(.ph):not(.side) .bar .pane .gb:not(.dyn) .eqkeys.strip .key{height:
 
 /* 15 Dec: item-edit window (double click on a question, part, set or table); bottom panel on the phone */
 #itDlg{position:fixed;top:150px;left:14px;width:300px;max-height:calc(100vh - 170px);overflow:auto;z-index:60;background:#fff;border:1px solid #c9d3e0;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:8px 10px;font-size:13px;direction:rtl}
-#itDlg .ih{display:flex;align-items:center;gap:4px;margin-bottom:6px}#itDlg .ih b{flex:1;font-size:13.5px}
+#itDlg .ih{display:flex;align-items:center;gap:4px;margin-bottom:6px}html:not(.ph) #itDlg .ih{cursor:move;touch-action:none}#itDlg .ih b{flex:1;font-size:13.5px}
 #itDlg .ir{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px 0;border-top:1px solid #eef1f5}#itDlg .ir>span{width:100%;color:#667;font-size:12px}
 #itDlg button{border:1px solid #cfd7e2;background:#f7f9fc;border-radius:6px;padding:3px 7px;font:inherit;cursor:pointer}#itDlg button:hover{background:#e8eef7}#itDlg button.on{background:#dbe7fb;border-color:#7aa0dd}
 #itMark{width:70px;padding:3px 5px;border:1px solid #cfd7e2;border-radius:6px;font:inherit}#itDlg .hint{color:#667;margin:6px 0}
@@ -1017,6 +1017,6 @@ html.ph #itDlg button{min-height:40px}
     <div class="ft"><button id="bdOk" class="pri">موافق</button><button id="bdCancel">إلغاء</button></div>
   </div>
 </div>
-<script src="ws.js?v=266"></script>
+<script src="ws.js?v=267"></script>
 </body>
 </html>
