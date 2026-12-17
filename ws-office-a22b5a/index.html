@@ -223,6 +223,7 @@ body{padding-bottom:30px}
 .dlg .form .mg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.dlg .form .mg label{display:flex;flex-direction:column;font-size:12px;color:#5b6474}
 .dlg .form .row{display:flex;gap:6px}.dlg .form .row select{flex:1;width:auto}.dlg .form .row input[type=color]{flex:0 0 44px}
 .dlg .hint{margin:8px 12px 0;font-size:13px;color:#5b6474}
+.dlg .hint.hl{background:#fff4c2;padding:6px 8px;border-radius:6px}
 .dlg textarea{margin:8px 12px 12px;font:18px/1.7 "Traditional Arabic",Amiri,serif;border:1px solid var(--line);border-radius:8px;padding:8px}
 #page{position:relative}
 .tiptap .hff{display:flex;flex-direction:column;justify-content:flex-end}
@@ -926,6 +927,8 @@ html.ph #itDlg button{min-height:40px}
     <div class="hd"><b>أوراقي المحفوظة</b><button id="oldCancel">إغلاق</button></div>
     <p class="hint">أوراق حفظتها هنا باسم، وأوراق ورقة العمل القديمة تُفتح بالصيغة الجديدة والأصل يبقى كما هو.</p>
     <div id="oldList" class="olist"></div>
+    <p class="hint" id="oldFileHint">ورقة نزّلتها من برنامج ويندوز أو من جهاز آخر: <button type="button" id="oldFile">افتح ملف ورقة…</button></p>
+    <input type="file" id="oldFileIn" accept=".json,application/json" hidden>
   </div>
 </div>
 <div class="dlg" id="libDlg" hidden>
@@ -1017,6 +1020,6 @@ html.ph #itDlg button{min-height:40px}
     <div class="ft"><button id="bdOk" class="pri">موافق</button><button id="bdCancel">إلغاء</button></div>
   </div>
 </div>
-<script src="ws.js?v=270"></script>
+<script src="ws.js?v=271"></script>
 </body>
 </html>
