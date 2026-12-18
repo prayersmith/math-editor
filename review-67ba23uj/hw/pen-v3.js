@@ -24,6 +24,37 @@
       });
     return ready;
   }
+  /* محرك hw5 للوحة القلم: يُحمَّل (مع النموذج ~٧ م.ب) عند أول فتح للوحة فقط، دون أن يمسّ HW القديم الذي يستعمله التحويل التلقائي */
+  var VOCAB5 = ["%", "(", ")", "+", ".", "/", ":", "<", "=", ">", "°", "±", "×", "÷", "Δ", "θ", "π", "،", "ء", "ؤ", "ئ", "ا", "ب", "ة", "ت", "ث", "ج", "ح", "خ", "د", "ذ", "ر", "ز", "س", "ش", "ص", "ض", "ط", "ظ", "ع", "غ", "ف", "ق", "ك", "ل", "م", "ن", "ه", "و", "ى", "ي", "٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩", "′", "→", "⇒", "⇔", "∈", "∉", "∑", "−", "√", "∞", "∠", "∥", "∩", "∪", "∫", "∴", "∵", "≠", "≤", "≥", "⊂", "⊥"];
+  var R5 = null, ready5 = null, recSeq = 0;
+  function boot5() {
+    if (ready5) return ready5;
+    var B = BASE + 'v5/', q = '?v=' + VER + '5', keep = { HW: window.HW, SE: window.StructEngine }, core;
+    ready5 = load(B + 'ort.min.js' + q).then(function () { return load(B + 'hw_core.js' + q); })
+      .then(function () { return load(B + 'engine.js' + q); }).then(function () { return load(B + 'hw5.js' + q); })
+      .then(function () {
+        core = { HW: window.HW, SE: window.StructEngine }; window.HW = keep.HW; window.StructEngine = keep.SE;
+        ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = B;
+        return ort.InferenceSession.create(B + 'arabic_hw.onnx' + q, { executionProviders: ['wasm'] });
+      })
+      .then(function (s) { R5 = HW5.make(core.HW, core.SE, ort, s, VOCAB5); });
+    ready5.catch(function () { ready5 = null; });
+    return ready5;
+  }
+  /* محوّل نتيجة hw5 (tokens/tree) إلى الشكل الذي تبني منه اللوحة العرض وعقد المحرر (كسر، أس، جذر، رموز) */
+  function conv5(r) {
+    var tokens = r.tokens.map(function (t) { var a = t.alts || []; return { label: t.ch, conf: t.conf, alts: a.map(function (x) { return x.ch; }), ranked: a.map(function (x) { return [x.ch, x.p]; }), strokes: t.strokes.slice(), relH: 0 }; });
+    function tr(n) {
+      if (!n) return null;
+      if (n.t === 'seq') return { seq: n.items.map(tr) };
+      if (n.t === 'sym') return { sym: 1, ti: n.i };
+      if (n.t === 'frac') return { frac: [tr(n.num), tr(n.den)] };
+      if (n.t === 'root') return { root: tr(n.body) };
+      if (n.t === 'sup') return { script: tr(n.base), sup: [tr(n.sup)], sub: [] };
+      return null;
+    }
+    return { tokens: tokens, tree: tr(r.tree), text: r.text };
+  }
 
   function css() {
     if (document.getElementById('hwpCss')) return;
@@ -141,15 +172,14 @@
   function recognize() {
     clearTimeout(timer);
     if (!strokes.length) return;
-    boot().then(function () {
-      try {
-        var t0 = performance.now();
-        lines = splitLines(strokes).map(function (ids) { var ls = ids.map(function (k) { return strokes[k].map(function (p) { return [p[0], p[1]]; }); }); return { strokes: ls, ids: ids, res: HW.recognize(ls, {}) }; });
-        res = lines.length ? lines[0].res : null;
-        st.textContent = lines.length + ' سطر — زمن التعرف ' + Math.round(performance.now() - t0) + ' ملّي ثانية'; render();
-      }
-      catch (e) { st.textContent = 'خطأ: ' + e.message; console.error(e); }
-    }).catch(function (e) { st.textContent = String(e.message || e); });
+    var my = ++recSeq, t0 = performance.now();
+    boot5().then(function () {
+      return Promise.all(splitLines(strokes).map(function (ids) { var ls = ids.map(function (k) { return strokes[k].map(function (p) { return [p[0], p[1]]; }); }); return R5.read(ls).then(function (r) { return { strokes: ls, ids: ids, res: conv5(r) }; }); }));
+    }).then(function (ls) {
+      if (my !== recSeq) return;
+      lines = ls; res = lines.length ? lines[0].res : null;
+      st.textContent = lines.length + ' سطر — زمن التعرف ' + Math.round(performance.now() - t0) + ' ملّي ثانية'; render();
+    }).catch(function (e) { if (my === recSeq) { st.textContent = 'خطأ: ' + (e.message || e); console.error(e); } });
   }
   function onTok(e) {
     var el = e.target.closest('.tok'); if (!el || !lines.length) return;
@@ -248,8 +278,8 @@
   function open() {
     build(); panel.style.display = 'block';
     if (!isBoard()) document.body.style.paddingBottom = Math.round(panel.getBoundingClientRect().height + 8) + 'px';
-    size(); st.textContent = 'جارٍ تحميل النموذج…';
-    boot().then(function (n) { st.textContent = 'جاهز — ' + n + ' عيّنة'; if (strokes.length) recognize(); }).catch(function (e) { st.textContent = String(e.message || e); });
+    size(); if (!R5) st.textContent = 'جارٍ تحميل نموذج التعرف (مرة واحدة)…';
+    boot5().then(function () { st.textContent = 'جاهز — اكتب المعادلة'; if (strokes.length) recognize(); }).catch(function (e) { st.textContent = String(e.message || e); });
   }
   function close() { if (panel) { panel.style.display = 'none'; alts.style.display = 'none'; document.body.style.paddingBottom = ''; } }
   window.PenInput = { open: open, close: close, _dbg: function () { return { strokes: strokes, res: res }; }, _set: function (s) { build(); strokes = s; redraw(); } };
