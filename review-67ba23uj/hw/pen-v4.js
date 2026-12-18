@@ -41,6 +41,29 @@
     ready5.catch(function () { ready5 = null; });
     return ready5;
   }
+  /* تصحيح الميل: إن كُتب السطر مائلاً يُدار ليصبح أفقياً قبل التعرف (لا يغيّر الضربات على السبورة) — deskew a slanted line before reading */
+  function deskew(ls) {
+    try {
+      var c = ls.map(function (q) { var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; q.forEach(function (p) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }); return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, h: y1 - y0, w: x1 - x0 }; });
+      if (c.length < 3) return ls;
+      var hs = c.map(function (o) { return Math.max(o.h, o.w); }).sort(function (a, b) { return a - b; }), mh = hs[hs.length >> 1] || 1;
+      var sl = [];
+      for (var i = 0; i < c.length; i++) for (var j = i + 1; j < c.length; j++) { var dx = c[j].x - c[i].x; if (Math.abs(dx) > Math.max(mh * 0.7, 6)) sl.push((c[j].y - c[i].y) / dx); }
+      if (sl.length < 2) return ls;
+      sl.sort(function (a, b) { return a - b; });
+      var ang = Math.atan(sl[sl.length >> 1]);
+      if (Math.abs(ang) < 0.06 || Math.abs(ang) > 0.7) return ls;                       /* أقل من ~3.5° أو أكثر من ~40°: اتركه */
+      var cx = 0, cy = 0; c.forEach(function (o) { cx += o.x; cy += o.y; }); cx /= c.length; cy /= c.length;
+      var co = Math.cos(-ang), si = Math.sin(-ang);
+      var rot = function (p) { var x = p[0] - cx, y = p[1] - cy; var r = [cx + x * co - y * si, cy + x * si + y * co]; for (var k = 2; k < p.length; k++) r.push(p[k]); return r; };
+      var out = ls.map(function (q) { return q.map(rot); });
+      var ys = out.map(function (q) { var a = 1e9, b = -1e9; q.forEach(function (p) { if (p[1] < a) a = p[1]; if (p[1] > b) b = p[1]; }); return (a + b) / 2; });
+      if (Math.max.apply(null, ys) - Math.min.apply(null, ys) > 2.4 * mh) return ls;      /* يبدو أكثر من سطر: لا تدوير */
+      ev('deskew', { deg: Math.round(ang * 180 / Math.PI) });
+      return out;
+    } catch (_) { return ls; }
+  }
+  function read5(ls) { return R5.read(deskew(ls)); }
   /* محوّل نتيجة hw5 (tokens/tree) إلى الشكل الذي تبني منه اللوحة العرض وعقد المحرر (كسر، أس، جذر، رموز) */
   function conv5(r) {
     var tokens = r.tokens.map(function (t) { var a = t.alts || []; return { label: t.ch, conf: t.conf, alts: a.map(function (x) { return x.ch; }), ranked: a.map(function (x) { return [x.ch, x.p]; }), strokes: t.strokes.slice(), relH: 0 }; });
@@ -175,7 +198,7 @@
     if (!strokes.length) return;
     var my = ++recSeq, t0 = performance.now();
     boot5().then(function () {
-      return Promise.all(splitLines(strokes).map(function (ids) { var ls = ids.map(function (k) { return strokes[k].map(function (p) { return [p[0], p[1]]; }); }); return R5.read(ls).then(function (r) { return { strokes: ls, ids: ids, res: conv5(r) }; }); }));
+      return Promise.all(splitLines(strokes).map(function (ids) { var ls = ids.map(function (k) { return strokes[k].map(function (p) { return [p[0], p[1]]; }); }); return read5(ls).then(function (r) { return { strokes: ls, ids: ids, res: conv5(r) }; }); }));
     }).then(function (ls) {
       if (my !== recSeq) return;
       lines = ls; res = lines.length ? lines[0].res : null;
@@ -351,17 +374,18 @@
     auto.heldSig = null;
     autoConvert(pg, pend);
   }
-  function autoConvert(pg, pend) {
+  function autoConvert(pg, pend, force) {
     auto.busy = true; document.body.classList.add('hwq'); pend.forEach(function (o) { auto.ids[o.id] = 1; delete auto.held[o.id]; }); say('جارٍ التعرف على ' + pend.length + ' ضربة…');
-    var strokes = pend.map(function (o) { return o.pts.map(function (p) { return [p[0], p[1]]; }); }), realCommit = window.commit, n = 0;
-    function fin() { window.commit = realCommit; if (n) { try { realCommit(); window.render(); window.toast && window.toast('حُوّلت إلى معادلة. Ctrl+Z يعيد خطك اليدوي'); } catch (_) { } } auto.busy = false; auto.sig = ''; document.body.classList.remove('hwq'); }
+    var strokes = deskew(pend.map(function (o) { return o.pts.map(function (p) { return [p[0], p[1]]; }); })), realCommit = window.commit, n = 0, skipped = [];
+    function fin() { window.commit = realCommit; if (n) { try { realCommit(); window.render(); window.toast && window.toast('حُوّلت إلى معادلة. Ctrl+Z يعيد خطك اليدوي'); } catch (_) { } } auto.busy = false; auto.sig = ''; document.body.classList.remove('hwq'); if (skipped.length) skipNotice(skipped); }
     auto.dbg = [];
     var items;
     try {
       /* في وضع المدرسة: يُقسم السطر عند الفراغات الكبيرة ويُترك النص العربي المتصل بخط المعلم دون تحويل (التصنيف هندسي وغير مقاس الدقة) */
-      var gate = !!(window.__hwCap && window.__hwCap.on), segs = [];
+      var gate = !force && !!(window.__hwCap && window.__hwCap.on), segs = [];
       splitLines(strokes).forEach(function (ids) { (gate ? splitWide(strokes.map(function (q) { return q; }), ids) : [ids]).forEach(function (g) { segs.push(g); }); });
-      if (gate) segs = segs.filter(function (g) { if (kindOf(g.map(function (k) { return strokes[k]; })) !== 'text') return true; g.forEach(function (k) { auto.skip[pend[k].id] = 1; }); return false; });
+      if (gate) segs = segs.filter(function (g) { if (kindOf(g.map(function (k) { return strokes[k]; })) !== 'text') return true; g.forEach(function (k) { auto.skip[pend[k].id] = 1; skipped.push(pend[k].id); }); return false; });
+      if (!segs.length) { fin(); return; }
       var reads = Promise.all(segs.map(function (ids) { var ls = ids.map(function (k) { return strokes[k]; }); return R5.read(ls).then(function (r) { return { ids: ids, ls: ls, res: conv5(r) }; }); }));
     }
     catch (e) { console.error(e); say('خطأ في التعرف: ' + (e.message || e)); auto.busy = false; document.body.classList.remove('hwq'); return; }
@@ -394,7 +418,7 @@
               var rm = {}; it.ids.forEach(function (k) { rm[pend[k].id] = 1; });
               pg.objs = pg.objs.filter(function (o) { return !rm[o.id]; });
               try { sel.clear(); } catch (_) { }
-              n++;
+              n++; upCandidate(eq, it.ids.map(function (k) { return pend[k]; }), R);
               try { pushLog({ ts: Date.now(), auto: 1, s: it.ls.map(function (q2) { return q2.map(function (p) { return [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]; }); }), rec: R.tokens.map(function (t) { return t.from0 || t.label; }).join(' '), fin: R.tokens.map(function (t) { return t.label; }).join(' '), fixes: 0 }); } catch (_) { }
             }
             next();
@@ -412,7 +436,7 @@
   function capStore() { try { return JSON.parse(localStorage.getItem('hwcap') || '[]'); } catch (_) { return []; } }
   function capSave(a) { a = a.slice(-CAP_MAX); try { localStorage.setItem('hwcap', JSON.stringify(a)); return true; } catch (_) { try { localStorage.setItem('hwcap', JSON.stringify(a.slice(-Math.floor(CAP_MAX / 2)))); } catch (e) { } return false; } }
   function capBtn() { return document.getElementById('mbHwSchool'); }
-  function capUI() { var b = capBtn(); if (!b) return; b.style.background = cap.on ? '#7a4b00' : ''; b.style.color = cap.on ? '#fff' : ''; b.title = cap.on ? 'وضع المدرسة يعمل: كتابتك تُلتقط بصمت لتدريب المحرك (اضغط لإيقافه)' : 'وضع المدرسة (تجربة): التقاط صامت للكتابة الحرة لتدريب المحرك'; var n = capStore().length; b.lastChild && (b.lastChild.textContent = 'وضع المدرسة' + (n ? ' (' + n + ')' : '')); }
+  function capUI() { var b = capBtn(); if (!b) return; b.style.background = cap.on ? '#7a4b00' : ''; b.style.color = cap.on ? '#fff' : ''; b.title = cap.on ? 'وضع المدرسة يعمل: كتابتك تُلتقط بصمت لتدريب المحرك (اضغط لإيقافه)' : 'وضع المدرسة (تجربة): التقاط صامت للكتابة الحرة لتدريب المحرك'; var n = capStore().length; b.lastChild && (b.lastChild.textContent = 'وضع المدرسة' + (n ? ' (' + n + ')' : '')); try { var uq = upQ().length; if (upOK()) b.title += uq ? ' — بانتظار الإرسال: ' + uq : ' — العينات المؤكَّدة تُرسل لتدريب المحرك'; } catch (_) { } }
   function capConsent(cb) {
     if (localStorage.getItem('hwcapok') === '1') return cb(true);
     css(); var d = document.createElement('div');
@@ -425,7 +449,7 @@
   function capStart(quiet) {
     cap.on = true; localStorage.setItem('hwschool', '1');
     try { doc.pages.forEach(function (pg) { pg.objs.forEach(function (o) { cap.done[o.id] = 1; }); }); } catch (_) { }
-    capUI(); if (!quiet) say('وضع المدرسة يعمل: اكتب واشرح كعادتك');
+    capUI(); if (!quiet) { say('وضع المدرسة يعمل: اكتب واشرح كعادتك'); setTimeout(upConsent, 800); }
     boot5().then(function () { clearInterval(cap.iv); cap.iv = setInterval(capTick, 2000); }).catch(function (e) { say(String(e.message || e)); });
   }
   function capToggle() {
@@ -485,9 +509,9 @@
     var last = Math.max.apply(null, pend.map(function (o) { return cap.seen[o.id]; }));
     if (now - last < CAP_IDLE) return;
     cap.busy = true;
-    var ls = pend.map(function (o) { return o.pts.map(function (p) { return [p[0], p[1]]; }); }), jobs = [], li = 0;
+    var ls = deskew(pend.map(function (o) { return o.pts.map(function (p) { return [p[0], p[1]]; }); })), jobs = [], li = 0;
     try { splitLines(ls).forEach(function (ids) { var si = 0; li++; splitWide(ls, ids).forEach(function (seg) { jobs.push({ seg: seg, ln: li, sg: ++si }); }); }); } catch (e) { console.error(e); cap.busy = false; return; }
-    Promise.all(jobs.map(function (j) { return R5.read(j.seg.map(function (k) { return ls[k]; })).then(conv5, function () { return null; }); })).then(function (rs) {
+    Promise.all(jobs.map(function (j) { return read5(j.seg.map(function (k) { return ls[k]; })).then(conv5, function () { return null; }); })).then(function (rs) {
     try {
       var store = capStore(), n0 = store.length;
       jobs.forEach(function (j, ji) {
@@ -527,6 +551,137 @@
     b.onclick = function () { open(); };
     var after = document.getElementById('mbBoard') || document.getElementById('mbLib');
     after ? after.after(b) : nav.appendChild(b);
+  }
+
+  /* ===================== تحويل الكتابة المحددة أو التي تركها وضع المدرسة — convert selected / skipped handwriting ===================== */
+  function strokesById(ids) { var pg = page(), m = {}; ids.forEach(function (i) { m[i] = 1; }); return pg.objs.filter(function (o) { return m[o.id] && o.type === 'stroke'; }); }
+  function convertNow(list) {
+    list = (list || []).filter(function (o) { return o && o.type === 'stroke' && !o.hl && o.pts && o.pts.length > 1; });
+    if (!list.length) { say('حدّد كتابة يدوية أولاً'); return; }
+    if (auto.busy) { say('انتظر لحظة: تحويل آخر جارٍ'); return; }
+    say('جارٍ تجهيز التعرف على الخط…');
+    boot5().then(function () {
+      list.forEach(function (o) { delete auto.skip[o.id]; delete auto.held[o.id]; });
+      try { sel.clear(); } catch (_) { }
+      autoConvert(page(), list, true);
+    }).catch(function (e) { say(String(e && e.message || e)); });
+  }
+  window.__hwConvert = convertNow;
+  function skipNotice(ids) {
+    var msg = 'تُركت كتابة بخط اليد على أنها نص', act = function () { convertNow(strokesById(ids)); };
+    if (typeof window.toastAction === 'function') window.toastAction(msg, '✎ حوّلها إلى معادلة', act); else say(msg + ' — حدّدها واضغط «حوّلها إلى معادلة»');
+  }
+  var convBtn = null;
+  function convBtnTick() {
+    try {
+      if (!convBtn) {
+        css(); convBtn = document.createElement('button'); convBtn.id = 'hwConvSel'; convBtn.type = 'button';
+        convBtn.textContent = '✎ حوّلها إلى معادلة'; convBtn.title = 'تحويل الكتابة اليدوية المحددة إلى معادلة مطبوعة — Convert the selected handwriting to a typeset equation';
+        convBtn.style.cssText = 'position:fixed;z-index:31;display:none;background:#0e6658;color:#fff;border:0;border-radius:10px;padding:7px 14px;font:700 14px inherit;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;touch-action:manipulation';
+        convBtn.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); });
+        convBtn.onclick = function (e) { e.preventDefault(); convertNow(selObjs()); convBtn.style.display = 'none'; };
+        document.body.appendChild(convBtn);
+      }
+      var list = (typeof selObjs === 'function') ? selObjs() : [];
+      var ok = list.length && !editing && !auto.busy && !(document.body.classList.contains('present')) && list.every(function (o) { return o.type === 'stroke' && !o.hl; });
+      if (!ok) { convBtn.style.display = 'none'; return; }
+      var b = unionBB(list), c = toClient(b.x + b.w / 2, b.y + b.h), st = document.getElementById('stage').getBoundingClientRect();
+      var x = Math.max(st.left + 8, Math.min(st.right - 190, c.x - 85)), y = Math.min(st.bottom - 48, c.y + 14);
+      convBtn.style.left = x + 'px'; convBtn.style.top = y + 'px'; convBtn.style.display = 'block';
+    } catch (_) { }
+  }
+  setInterval(convBtnTick, 300);
+
+  /* ===================== رفع العينات المؤكَّدة إلى خادم المشروع — upload accepted samples (opt-in, queued, offline-safe) ===================== */
+  var UP = { url: 'https://api.arabmathlab.com/', key: 'mt-7Qx9-hw2026', busy: false, cand: [] };
+  var TR = { cur: null, byId: {} };                                    /* أثر القلم الخام مع الزمن لكل ضربة — raw pen trace with time per point */
+  function trAdd(e) { try { var w = toWorld(e.clientX, e.clientY); TR.cur.p.push([+w.x.toFixed(2), +w.y.toFixed(2), Math.round(e.timeStamp)]); } catch (_) { } }
+  window.addEventListener('pointerdown', function (e) {
+    if (!e.target || !e.target.closest || !e.target.closest('#stage') || e.button > 0) { TR.cur = null; return; }
+    if (TR.cur) { TR.cur = null; return; }                                /* إصبع ثانٍ: تكبير وليس كتابة */
+    TR.cur = { pid: e.pointerId, dev: e.pointerType, p: [] }; trAdd(e);
+  }, true);
+  window.addEventListener('pointermove', function (e) {
+    if (!TR.cur || e.pointerId !== TR.cur.pid) return;
+    var ce = e.getCoalescedEvents ? e.getCoalescedEvents() : []; (ce && ce.length ? ce : [e]).forEach(trAdd);
+  }, true);
+  function trEnd(e) {
+    var c = TR.cur; if (!c || e.pointerId !== c.pid) return; TR.cur = null;
+    if (c.p.length < 2) return;
+    setTimeout(function () {
+      try { var objs = page().objs, o = objs[objs.length - 1], z = view().z;
+        if (o && o.type === 'stroke' && !TR.byId[o.id] && Math.hypot(o.pts[0][0] - c.p[0][0], o.pts[0][1] - c.p[0][1]) < 8 / z) TR.byId[o.id] = { p: c.p, dev: c.dev };
+      } catch (_) { }
+    }, 0);
+  }
+  window.addEventListener('pointerup', trEnd, true); window.addEventListener('pointercancel', function () { TR.cur = null; }, true);
+  function upOK() { return localStorage.getItem('hwupok') === '1'; }
+  function upQ() { try { return JSON.parse(localStorage.getItem('hwupq') || '[]'); } catch (_) { return []; } }
+  function upSaveQ(q) { try { localStorage.setItem('hwupq', JSON.stringify(q.slice(-300))); } catch (_) { } }
+  function writerId() { var w = localStorage.getItem('wid'); if (!w || !/^[a-z0-9]{4,12}$/.test(w)) { w = Math.random().toString(36).slice(2, 8); try { localStorage.setItem('wid', w); } catch (_) { } } return w; }
+  /* تحويل أبقاه المعلم على السبورة دقيقة ونصف = تسمية مؤكَّدة؛ يُلغى إن تراجع عنه */
+  function upCandidate(eq, strokes, R) {
+    try { if (!(cap.on && upOK()) || !eq || !R) return;
+      UP.cand.push({ eq: eq.id, ts: Date.now(), R: R, st: strokes.map(function (o) { var t = TR.byId[o.id]; return t ? { p: t.p, dev: t.dev } : { p: o.pts.map(function (p, i) { return [p[0], p[1], i * 8]; }), dev: 'unknown', syn: 1 }; }) });
+    } catch (_) { }
+  }
+  function upMature() {
+    var now = Date.now(), keep = [];
+    UP.cand.forEach(function (c) {
+      if (now - c.ts < 90000) { keep.push(c); return; }
+      var eq = null; try { eq = findObj(c.eq); } catch (_) { }
+      if (!eq || eq.type !== 'eq') return;                                 /* تراجع عنه المعلم: لا يُرسل */
+      var text = c.R.tokens.map(function (t) { return t.label; }).join(' ').replace(/[<>\u0000-\u001f]/g, '').trim();
+      if (!text || text.length > 124) return;
+      var all = []; c.st.forEach(function (s) { s.p.forEach(function (p) { all.push(p); }); });
+      var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, t0 = 1e15; all.forEach(function (p) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); t0 = Math.min(t0, p[2]); });
+      var S = Math.max(x1 - x0, y1 - y0) || 1, npts = 0;
+      var strokes = c.st.map(function (s) { return s.p.map(function (p) { npts++; return [+((p[0] - x0) / S).toFixed(4), +((p[1] - y0) / S).toFixed(4), Math.round(p[2] - t0)]; }); });
+      if (strokes.length > 300 || npts > 20000) return;
+      var devs = c.st.map(function (s) { return s.dev; }), dev = devs.indexOf('pen') >= 0 ? 'pen' : devs.indexOf('touch') >= 0 ? 'touch' : devs.indexOf('mouse') >= 0 ? 'mouse' : 'unknown', w = writerId();
+      var q = upQ();
+      q.push({ id: w + '-b' + now.toString(36) + Math.random().toString(36).slice(2, 5), sym: 'TXT:' + text, kind: 'board-eq', text: text, src: 'board', writer: w, role: 'teacher', hand: localStorage.getItem('hand') === '"l"' ? 'l' : 'r',
+        dev: dev, pen: dev === 'pen', cssPx: Math.round(S * (view().z || 1)), ts: c.ts, tsyn: c.st.some(function (s) { return s.syn; }) ? 1 : 0, strokes: strokes });
+      upSaveQ(q); ev('upq', { n: q.length });
+    });
+    UP.cand = keep;
+  }
+  function upSend(s) {
+    var ac = window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(function () { ac.abort(); }, 15000) : 0;
+    return fetch(UP.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ key: UP.key }, s)), signal: ac ? ac.signal : undefined })
+      .then(function (r) { clearTimeout(tm); return r.json(); }).then(function (j) { return j && j.ok ? 'ok' : ('bad:' + (j && j.error || '')); }, function () { clearTimeout(tm); return 'net'; });
+  }
+  function upFlush() {
+    if (UP.busy || !upOK() || (navigator.onLine === false)) return;
+    var q = upQ(); if (!q.length) return;
+    UP.busy = true;
+    (function next() {
+      var q2 = upQ(); if (!q2.length) { UP.busy = false; capUI(); return; }
+      var s = q2[0];
+      upSend(s).then(function (r) {
+        var q3 = upQ(); if (!q3.length || q3[0].id !== s.id) { UP.busy = false; return; }
+        if (r === 'ok') { q3.shift(); upSaveQ(q3); ev('up', { ok: 1 }); return next(); }
+        if (r === 'net') { UP.busy = false; return; }                     /* لا شبكة: يبقى في الطابور */
+        s.tries = (s.tries || 0) + 1; ev('up', { err: r });
+        if (s.tries >= 6 || /unknown symbol|bad /.test(r)) { q3.shift(); try { var f = JSON.parse(localStorage.getItem('hwupfail') || '[]'); f.push(s); localStorage.setItem('hwupfail', JSON.stringify(f.slice(-100))); } catch (_) { } } else q3[0] = s;
+        upSaveQ(q3); UP.busy = false;
+      });
+    })();
+  }
+  setInterval(function () { try { upMature(); upFlush(); var live = {}; page().objs.forEach(function (o) { live[o.id] = 1; }); for (var k in TR.byId) if (!live[k] && Object.keys(TR.byId).length > 400) delete TR.byId[k]; } catch (_) { } }, 20000);
+  window.addEventListener('online', function () { setTimeout(upFlush, 1500); });
+  window.__hwUp = { UP: UP, TR: TR, mature: upMature, flush: upFlush, queue: upQ };   /* للفحص والمراجعة */
+  function upConsent() {
+    if (localStorage.getItem('hwupok') !== null) return;
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;inset:0;z-index:9995;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font-family:inherit';
+    d.innerHTML = '<div dir="rtl" style="background:#fff;max-width:440px;margin:16px;border-radius:14px;padding:18px 20px;line-height:1.9;font-size:15px;box-shadow:0 10px 40px rgba(0,0,0,.35)"><b style="font-size:17px">إرسال العينات المؤكَّدة لتدريب المحرك؟</b>'
+      + '<p style="margin:8px 0">المعادلة التي يحوّلها «بخط اليد» وتبقيها على السبورة تُعدّ قراءة صحيحة، فتُرسل إلى خادم المشروع: حركة القلم ونص المعادلة فقط، مع رمز عشوائي لهذا الجهاز.</p>'
+      + '<p style="margin:8px 0;color:#555;font-size:13.5px">لا أسماء ولا صور للسبورة. إن انقطع الإنترنت تنتظر العينات وتُرسل لاحقاً. Confirmed samples (pen strokes + equation text only) are sent to train the recognizer.</p>'
+      + '<div style="display:flex;gap:8px;margin-top:10px"><button id="upY" style="flex:1;padding:9px;border:0;border-radius:9px;background:#0e6658;color:#fff;font:inherit;font-weight:700;cursor:pointer">نعم، أرسلها</button><button id="upN" style="padding:9px 16px;border:1px solid #bbb;border-radius:9px;background:#fff;font:inherit;cursor:pointer">لا، تبقى على جهازي</button></div></div>';
+    document.body.appendChild(d);
+    d.querySelector('#upY').onclick = function () { localStorage.setItem('hwupok', '1'); d.remove(); upFlush(); };
+    d.querySelector('#upN').onclick = function () { localStorage.setItem('hwupok', '0'); d.remove(); };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(addBtn, 500); }); else setTimeout(addBtn, 500);
   setTimeout(addBtn, 1500);
