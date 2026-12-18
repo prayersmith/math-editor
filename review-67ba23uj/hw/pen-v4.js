@@ -524,6 +524,7 @@
             rec: R2 ? (R2.text || R2.tokens.map(function (t) { return t.label; }).join(' ')) : '',
             tok: R2 ? R2.tokens.map(function (t) { return (t.alts || []).slice(0, 3).map(function (a) { return a[0]; }); }) : [] });
       });
+      if (upOK()) for (var ri = n0; ri < store.length; ri++) rawQueue(store[ri]);
       pend.forEach(function (o) { cap.done[o.id] = 1; delete cap.seen[o.id]; });
       capSave(store); capUI();
       ev('capture', { n: store.length - n0 });
@@ -691,6 +692,48 @@
     d.querySelector('#upN').onclick = function () { localStorage.setItem('hwupok', '0'); d.remove(); };
   }
 
+
+  /* ===================== الكتابة الخام أولاً بأول + التأكيد لاحقاً — raw segments every minute, labels later (server: kind raw / label) ===================== */
+  function rawQ() { try { return JSON.parse(localStorage.getItem('hwrawq') || '[]'); } catch (_) { return []; } }
+  function rawSaveQ(q) { try { localStorage.setItem('hwrawq', JSON.stringify(q.slice(-600))); } catch (_) { try { localStorage.setItem('hwrawq', JSON.stringify(q.slice(-200))); } catch (e) { } } }
+  function rawSrv() { var v = localStorage.getItem('hwrawsrv') || ''; return v === 'yes' ? 'yes' : (/^no:\d+$/.test(v) && Date.now() - (+v.slice(3)) < 3600000) ? 'no' : '?'; }
+  function recTrace(r) { return r.tr && r.tr.every(function (t) { return t; }) ? r.tr : r.s.map(function (q) { return { p: q.map(function (p, k) { return [p[0], p[1], k * 8]; }), dev: 'unknown', syn: 1 }; }); }
+  function rawQueue(r) {
+    try {
+      var smp = mkSample(recTrace(r), 'RAW', 'raw', r.ts); if (!smp) return;
+      smp.id = smp.id.replace('-b', '-r'); smp.sym = 'RAW'; delete smp.text;
+      smp.guess = String(r.rec || '').replace(/[<>\u0000-\u001f]/g, '').slice(0, 200); smp.cls = r.kind || 'unsure'; smp.page = r.page; smp.ln = r.ln; smp.sg = r.sg;
+      r.rid = smp.id; var q = rawQ(); q.push(smp); rawSaveQ(q);
+    } catch (_) { }
+  }
+  function labelQueue(r, val) {
+    var w = writerId(), now = Date.now(), q = rawQ();
+    q.push({ kind: 'label', id: w + '-l' + now.toString(36) + Math.random().toString(36).slice(2, 5), ref: r.rid, writer: w, ts: now,
+      label: val === null ? '' : String(val).replace(/[<>\u0000-\u001f]/g, '').slice(0, 200), verdict: val === null ? 'notwriting' : (String(val).replace(/\s+/g, '') === String(r.rec || '').replace(/\s+/g, '') ? 'ok' : 'fixed') });
+    rawSaveQ(q);
+  }
+  var rawBusy = false;
+  function rawFlush() {
+    if (rawBusy || !upOK() || navigator.onLine === false || rawSrv() === 'no') return;
+    var q = rawQ(); if (!q.length) return;
+    rawBusy = true;
+    (function next() {
+      var q2 = rawQ(); if (!q2.length) { rawBusy = false; return; }
+      var s = q2[0];
+      upSend(s).then(function (r) {
+        var q3 = rawQ(); if (!q3.length || q3[0].id !== s.id) { rawBusy = false; return; }
+        if (r === 'ok') { q3.shift(); rawSaveQ(q3); try { localStorage.setItem('hwrawsrv', 'yes'); } catch (_) { } return next(); }
+        if (r === 'net') { rawBusy = false; return; }
+        if (rawSrv() !== 'yes' && (/^bad:(unknown symbol)?$/.test(r))) { try { localStorage.setItem('hwrawsrv', 'no:' + Date.now()); } catch (_) { } ev('raw', { srv: 'not-ready' }); rawBusy = false; return; }   /* الخادم لم يُحدَّث بعد: تنتظر وتُعاد بعد ساعة */
+        s.tries = (s.tries || 0) + 1; ev('raw', { err: r });
+        if (s.tries >= 6) { q3.shift(); try { var f = JSON.parse(localStorage.getItem('hwupfail') || '[]'); f.push(s); localStorage.setItem('hwupfail', JSON.stringify(f.slice(-100))); } catch (_) { } } else q3[0] = s;
+        rawSaveQ(q3); rawBusy = false;
+      });
+    })();
+  }
+  setInterval(rawFlush, 60000);
+  window.addEventListener('online', function () { setTimeout(rawFlush, 3000); });
+  window.__hwRaw = { queue: rawQ, flush: rawFlush, srv: rawSrv };
   /* ===================== مراجعة كتابة الحصة: ✓ أو تصحيح النص ثم الإرسال — end-of-lesson review: confirm or correct each captured segment ===================== */
   function revList() { return capStore().filter(function (r) { return r.src !== 'auto' && !r.rv; }); }
   function revUI() {
@@ -716,13 +759,15 @@
     var d = document.createElement('div'); d.id = 'hwRev';
     d.style.cssText = 'position:fixed;inset:0;z-index:9996;background:rgba(12,20,28,.5);display:flex;align-items:center;justify-content:center;font-family:inherit';
     document.body.appendChild(d);
-    function close() { d.remove(); revUI(); capUI(); if (done) say('رُوجع ' + done + (sent ? ' — أُضيف للإرسال ' + sent : '')); upFlush(); }
+    function close() { d.remove(); revUI(); capUI(); if (done) say('رُوجع ' + done + (sent ? ' — أُضيف للإرسال ' + sent : '')); upFlush(); rawFlush(); }
     function mark(r, val) {
       var st = capStore(), j = -1; st.forEach(function (x, k) { if (x.id === r.id) j = k; }); if (j < 0) return;
-      if (val === null) { st[j].rv = 'del'; delete st[j].tr; }
+      var useLab = rawSrv() === 'yes' && st[j].rid && upOK();
+      if (val === null) { st[j].rv = 'del'; delete st[j].tr; if (useLab) labelQueue(st[j], null); }
       else {
         st[j].rv = 'ok'; st[j].lab = val; done++;
-        if (upOK()) {
+        if (useLab) { labelQueue(st[j], val); sent++; st[j].sent = 1; }
+        else if (upOK()) {
           var tr = st[j].tr && st[j].tr.every(function (t) { return t; }) ? st[j].tr : st[j].s.map(function (q) { return { p: q.map(function (p, k) { return [p[0], p[1], k * 8]; }), dev: 'unknown', syn: 1 }; });
           var smp = mkSample(tr, val, st[j].kind === 'eq' ? 'board-eq' : st[j].kind === 'text' ? 'board-text' : 'board-mixed', st[j].ts);
           if (smp) { var q = upQ(); q.push(smp); upSaveQ(q); sent++; st[j].sent = 1; }
