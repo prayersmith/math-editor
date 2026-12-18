@@ -31,7 +31,7 @@
     if (ready5) return ready5;
     var B = BASE + 'v5/', q = '?v=' + VER + '5', keep = { HW: window.HW, SE: window.StructEngine }, core;
     ready5 = load(B + 'ort.min.js' + q).then(function () { return load(B + 'hw_core.js' + q); })
-      .then(function () { return load(B + 'engine.js' + q); }).then(function () { return load(B + 'hw5.js' + q); })
+      .then(function () { return load(B + 'engine.js' + q); }).then(function () { return load(B + 'hw5-pr13.js' + q); })
       .then(function () {
         core = { HW: window.HW, SE: window.StructEngine }; window.HW = keep.HW; window.StructEngine = keep.SE;
         ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = B;
