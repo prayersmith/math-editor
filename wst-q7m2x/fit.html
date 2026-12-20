@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>fit</title>
+<style>body{margin:0;background:#888;display:flex;flex-wrap:wrap;gap:8px;padding:6px;align-items:flex-start;font:12px monospace}.w{background:#fff;overflow:hidden;position:relative}.w b{position:absolute;top:0;left:0;z-index:2;background:#000;color:#fff;font:11px monospace;padding:1px 3px}iframe{border:0;transform-origin:0 0;display:block}#rep{width:100%;background:#fff;white-space:pre-wrap;padding:6px}</style>
+<script>
+const q=new URLSearchParams(location.search), sc=+(q.get('k')||1), sz=(q.get('s')||'360x800,390x844,430x932').split(','), u=q.get('u')||'./';
+for(const s of sz){ const [w,h]=s.split('x').map(Number); document.write(`<div class="w" style="width:${w*sc}px;height:${h*sc}px"><b>${s}</b><iframe src="${u}" style="width:${w}px;height:${h}px;transform:scale(${sc})"></iframe></div>`); }
+document.write('<div id="rep">…</div>');
+// a report of what spills past each frame's width (the page should never scroll sideways)
+function diag(){ const out=[]; document.querySelectorAll('iframe').forEach(f=>{ try{ const d=f.contentDocument, de=d.documentElement, cw=de.clientWidth, iw=f.contentWindow.innerWidth, lo=f.contentWindow.getComputedStyle(de).direction==='rtl'||d.dir==='rtl'?iw-cw:0, hi=lo+cw; const sb=d.getElementById('sb'); const l=[`${f.style.width}x${f.style.height}: scrollW=${de.scrollWidth} clientW=${cw} innerW=${f.contentWindow.innerWidth} zoom=${f.contentWindow.__wsZoom} | ${sb?sb.textContent.replace(/\s+/g,' ').slice(0,60):''}`];
+  const bad=[]; d.querySelectorAll('body *').forEach(e=>{ const r=e.getBoundingClientRect(); if(!r.width) return; if(r.right>hi+1||r.left<lo-1){ const cs=f.contentWindow.getComputedStyle(e); if(cs.position==='fixed'&&e.hidden) return; let p=e.parentElement, clip=false; while(p&&p!==d.body){ const o=f.contentWindow.getComputedStyle(p).overflowX; if(o!=='visible'){ const pr=p.getBoundingClientRect(); if(pr.right<=hi+1&&pr.left>=lo-1){ clip=true; break; } } p=p.parentElement; } if(!clip) bad.push(e); } });
+  const top=bad.filter(e=>!bad.includes(e.parentElement)).slice(0,8); top.forEach(e=>{ const r=e.getBoundingClientRect(); l.push(`  spill: <${e.tagName.toLowerCase()} id=${e.id} class="${(e.className&&e.className.baseVal!=null?e.className.baseVal:e.className)||''}"> L=${Math.round(r.left)} R=${Math.round(r.right)} W=${Math.round(r.width)}`); });
+  out.push(l.join('\n')); }catch(e){ out.push('err '+e); } }); document.getElementById('rep').textContent=out.join('\n'); }
+addEventListener('load',()=>{ setTimeout(diag,7000); setInterval(diag,15000); });
+</script>
