@@ -1,0 +1,3 @@
+Third-party software in pm.js:
+- Tiptap 3 (MIT) https://github.com/ueberdosis/tiptap
+- ProseMirror (MIT) https://prosemirror.net
