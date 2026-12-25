@@ -548,17 +548,17 @@
   }
   function autoConvert(pg, pend, force) {
     auto.busy = true; document.body.classList.add('hwq'); pend.forEach(function (o) { auto.ids[o.id] = 1; delete auto.held[o.id]; }); say('جارٍ التعرف على ' + pend.length + ' ضربة…');
-    var strokes = deskew(pend.map(function (o) { return o.pts.map(function (p) { return [p[0], p[1]]; }); })), realCommit = window.commit, n = 0, skipped = [];
+    var raw = pend.map(function (o) { return o.pts.map(function (p) { return [p[0], p[1]]; }); }), realCommit = window.commit, n = 0, skipped = [];
     function fin() { window.commit = realCommit; if (n) { try { realCommit(); window.render(); window.toast && window.toast('حُوّلت إلى معادلة. Ctrl+Z يعيد خطك اليدوي'); } catch (_) { } } auto.busy = false; auto.sig = ''; document.body.classList.remove('hwq'); if (skipped.length) skipNotice(skipped); }
     auto.dbg = [];
     var items;
     try {
       /* في وضع المدرسة: يُقسم السطر عند الفراغات الكبيرة ويُترك النص العربي المتصل بخط المعلم دون تحويل (التصنيف هندسي وغير مقاس الدقة) */
-      var gate = !force && !!(window.__hwCap && window.__hwCap.on), segs = [];
-      splitLines(strokes).forEach(function (ids) { (gate ? splitWide(strokes.map(function (q) { return q; }), ids) : [ids]).forEach(function (g) { segs.push(g); }); });
+      var gate = !force && !!(window.__hwCap && window.__hwCap.on), segs = [], K = linesOf(raw, auto.ang), strokes = K.q;   /* الأسطر بزاوية الكتابة أيًا كانت، كما في المحرر */
+      K.g.forEach(function (ids) { (gate ? splitWide(strokes.map(function (q) { return q; }), ids) : [ids]).forEach(function (g) { segs.push(g); }); });
       if (gate) segs = segs.filter(function (g) { if (kindOf(g.map(function (k) { return strokes[k]; })) !== 'text') return true; g.forEach(function (k) { auto.skip[pend[k].id] = 1; skipped.push(pend[k].id); }); return false; });
       if (!segs.length) { fin(); return; }
-      var reads = Promise.all(segs.map(function (ids) { var ls = ids.map(function (k) { return strokes[k]; }); return R5.read(ls).then(function (r) { return { ids: ids, ls: ls, res: conv5(r) }; }); }));
+      var reads = Promise.all(segs.map(function (ids) { var ls = ids.map(function (k) { return raw[k]; }); return read5(ls, K.t).then(function (r) { if (ls.length > 3) auto.ang = r.ang; return { ids: ids, ls: ls, res: conv5(r) }; }); }));
     }
     catch (e) { console.error(e); say('خطأ في التعرف: ' + (e.message || e)); auto.busy = false; document.body.classList.remove('hwq'); return; }
     reads.then(function (its) { items = its; place(); }, function (e) { console.error(e); say('خطأ في التعرف: ' + (e.message || e)); auto.busy = false; document.body.classList.remove('hwq'); });
@@ -812,8 +812,9 @@
   }
   function inkIdle() { clearTimeout(itm); itm = setTimeout(function () { inkSplit(false); }, 900); }
   /* الأسطر بزاوية الكتابة. خط كسر ينتظر مقامه لا يُعدّ سطراً جديداً */
-  function inkLines() {
-    var a = ink.live, t = tilt(a, ink.ang), q = turn(a, t), g = splitLines(q), i; ink.tilt = t;
+  function inkLines() { var r = linesOf(ink.live, ink.ang); ink.tilt = r.t; return r.g; }
+  function linesOf(a, prior) {
+    var t = tilt(a, prior || 0), q = turn(a, t), g = splitLines(q), i;
     function box(m) { return bboxOf(m.map(function (k) { return q[k]; })); }
     function flat(k) { var b = bboxOf([q[k]]); return b.x1 - b.x0 > 28 && b.y1 - b.y0 < 0.25 * (b.x1 - b.x0); }
     g.sort(function (m, n) { return box(m).y0 - box(n).y0; });
@@ -839,7 +840,7 @@
       });
       o.push(c);
     });
-    return o;
+    return { g: o, t: t, q: q };
   }
   function inkSplit(all) {
     clearTimeout(itm); if (!ink.live.length || ink.mode === 'fig') return Promise.resolve(); if (ink.busy) return ink.busy.then(function () { return inkSplit(all); });
@@ -922,7 +923,9 @@
   }
   function inkBtn() { ['btnPen', 'phPen', 'wsPen'].forEach(function (i) { var b = document.getElementById(i); if (b) b.setAttribute('aria-pressed', String(ink.on)); }); }
   function inkToggle() { if (ink.on) inkEnd(); else inkOpen(); }
-  window.InkPage = { toggle: inkToggle, _s: ink, _lines: inkLines };
+  /* أسطر بدأت قبل فتح القلم (قلم الآيباد على ورقة العمل ج)، بإحداثيات الصفحة */
+  function inkAdd(list) { ink.pen = true; list.forEach(function (s) { ink.live.push(s); }); inkDraw(); inkIdle(); }
+  window.InkPage = { toggle: inkToggle, add: inkAdd, _s: ink, _lines: inkLines };
   /* زر «القلم» الواحد: يفتح الكتابة على الصفحة بدل اللوحة القديمة */
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#btnPen,#wsPen'); if (!b || !IA() || isBoard()) return; e.preventDefault(); e.stopImmediatePropagation(); inkToggle(); }, true);
 
