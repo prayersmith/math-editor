@@ -868,9 +868,21 @@
   function inkFar() { return lsGet('hwacc2') === '1' && !ink.off && navigator.onLine !== false; }
   function inkIdle() { clearTimeout(itm); itm = setTimeout(function () { inkSplit(false); }, 900); }
   /* الأسطر بزاوية الكتابة. خط كسر ينتظر مقامه لا يُعدّ سطراً جديداً */
-  function inkLines() { var r = linesOf(ink.live.filter(function (q) { return !q.txt; }), ink.ang); ink.tilt = r.t; return r.g; }
-  function linesOf(a, prior) {
-    var t = tilt(a, prior || 0), q = turn(a, t), g = splitLines(q), i;
+  function inkLines() {
+    var a = ink.live.filter(function (q) { return !q.txt; }), r = linesOf(a, ink.ang);
+    /* ميل السطر السابق قد يدمج سطرين متلاصقين: تُجرَّب زوايا قريبة من الاستواء، ويُقبل فصل أكثر فقط إن كُتب كل سطر بعد الذي قبله وعاد القلم إلى أوله */
+    if (a.length > 5) [0, -0.1, 0.1].forEach(function (t) { var c = linesOf(a, t, true); if (c.g.length > r.g.length ? returns(a, c.g) : !t && c.g.length === 1 && r.g.length > 1 && !returns(a, r.g)) r = c; });
+    ink.tilt = r.t; return r.g;
+  }
+  function returns(a, g) {
+    var o = g.slice().sort(function (m, n) { return m[0] - n[0]; });
+    return o.every(function (m, i) {
+      if (m.length < 3) return false; if (!i) return true; var p = o[i - 1], u = bboxOf(p.map(function (k) { return a[k]; })), l = bboxOf([a[p[p.length - 1]]]), f = bboxOf([a[m[0]]]), v = bboxOf(m.map(function (k) { return a[k]; }));
+      return p[p.length - 1] < m[0] && (f.x0 + f.x1 - l.x0 - l.x1) / 2 > 0.4 * (u.x1 - u.x0) && v.y0 + v.y1 > u.y0 + u.y1;
+    });
+  }
+  function linesOf(a, prior, still) {
+    var t = still ? prior : tilt(a, prior || 0), q = turn(a, t), g = splitLines(q), i;
     function box(m) { return bboxOf(m.map(function (k) { return q[k]; })); }
     function flat(k) { var b = bboxOf([q[k]]); return b.x1 - b.x0 > 28 && b.y1 - b.y0 < 0.25 * (b.x1 - b.x0); }
     g.sort(function (m, n) { return box(m).y0 - box(n).y0; });
