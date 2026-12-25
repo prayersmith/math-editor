@@ -858,8 +858,10 @@
       if (ls.length > 3) ink.ang = r.ang;
       var L = { id: 'k' + Date.now().toString(36) + ink.recs.length, strokes: ls, ink: s, flat: r.flat, res: conv5(r), box: bboxOf(ls), ws: surf().k };
       L.rec = recText(L.res); var o = org();
-      if (!IA().put(L.id, inkItems(L), { x0: L.box.x0 + o[0], x1: L.box.x1 + o[0], y0: L.box.y0 + o[1], y1: L.box.y1 + o[1] })) { inkSay(T('لا مكان لإدراج المعادلة هنا.', 'No place for the equation here.')); return; }
-      L.sig = IA().get(L.id); ink.recs.push(L); ink.live = ink.live.filter(function (q) { return s.indexOf(q) < 0; }); ink.end = 0; inkSay(''); if (!ink.live.length && !ink.cur) IA().space(); inkFit();
+      return Promise.resolve(IA().put(L.id, inkItems(L), { x0: L.box.x0 + o[0], x1: L.box.x1 + o[0], y0: L.box.y0 + o[1], y1: L.box.y1 + o[1] })).then(function (ok) {   /* ورقة العمل (ج) ترسم المعادلة ثم تضعها، فتجيب بعد لحظة */
+        if (!ok) { inkSay(T('لا مكان لإدراج المعادلة هنا.', 'No place for the equation here.')); return; }
+        L.sig = IA().get(L.id); ink.recs.push(L); ink.live = ink.live.filter(function (q) { return s.indexOf(q) < 0; }); ink.end = 0; inkSay(''); if (!ink.live.length && !ink.cur) IA().space(); inkFit();
+      });
     });
   }
   function inkUnmark(L) { Object.keys(ink.marks).forEach(function (k) { if (ink.marks[k].L === L) delete ink.marks[k]; }); }
@@ -880,8 +882,10 @@
   }
   function inkFig() {
     var s = ink.live; if (!s.length) return; var b = bboxOf(s), o = org(), L = { id: 'k' + Date.now().toString(36) + 'f', ink: s, fig: 1 };
-    if (!IA().put(L.id, [IA().fig(s, b)], { x0: b.x0 + o[0], x1: b.x1 + o[0], y0: b.y0 + o[1], y1: b.y1 + o[1] })) return;
-    L.sig = IA().get(L.id); ink.recs.push(L); ink.live = []; inkFit();
+    ink.live = [];
+    return Promise.resolve(IA().put(L.id, [IA().fig(s, b)], { x0: b.x0 + o[0], x1: b.x1 + o[0], y0: b.y0 + o[1], y1: b.y1 + o[1] })).then(function (ok) {
+      if (ok) { L.sig = IA().get(L.id); ink.recs.push(L); } else ink.live = s.concat(ink.live); inkFit();
+    });
   }
   /* القراءة الأدق في الخلفية: كل ٥ معادلات، والباقي عند الإنهاء */
   function inkSend(all, only) {
@@ -905,7 +909,7 @@
     clearInterval(iiv); iiv = setInterval(function () { if (surf().k !== ink.k) { inkClose(); return; } inkFit(); }, 300);
   }
   function inkEnd() {
-    if (ink.live.length) { ink.end = 1; (ink.mode === 'fig' ? Promise.resolve(inkFig()) : inkSplit(true)).then(function () { if (!ink.live.length) inkEnd(); else ink.end = 0; }); return; }
+    if (ink.live.length) { ink.end = 1; (ink.mode === 'fig' ? inkFig() : inkSplit(true)).then(function () { if (!ink.live.length) inkEnd(); else ink.end = 0; }); return; }
     var again = ink.end === 2; inkSend(true);
     if (!again && ink.sent) { ink.end = 1; return; }
     if (!again && Object.keys(ink.marks).length) { ink.end = 2; IA().show(ink.marks); inkFit(); inkSay(T('بقيت رموز صفراء: المسها لتصحيحها، أو اضغط «إنهاء» مرة أخرى.', 'Yellow symbols remain: tap to correct them, or press Done again.')); return; }
