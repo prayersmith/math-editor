@@ -165,12 +165,12 @@
     if (navigator.onLine === false) { accMsg.textContent = st.textContent = 'القراءة الأدق تحتاج إلى إنترنت.'; return; }
     var ls = lines.filter(function (L) { return L.src !== 'g'; }).slice(0, 20); if (!ls.length) return;
     accBusy = true; accUI(); accMsg.textContent = ''; var t0 = Date.now(), tick = setInterval(function () { if (!accBusy) { clearInterval(tick); return; } panel.querySelector('#hwpAcc').textContent = 'جارٍ القراءة الأدق… ' + Math.round((Date.now() - t0) / 1000) + ' ث'; }, 1000); ev('acc', { n: ls.length });
-    post('/read', { w: writerId(), img: sheet(ls) }).then(function (r) {
+    post('/read', { w: writerId(), n: ls.length, img: sheet(ls) }).then(function (r) {
       accBusy = false;
       if (!r.lines) { accMsg.textContent = st.textContent = SAY[r.e] || SAY.busy; accUI(); return; }
       var k = 0, d = 0;
       r.lines.forEach(function (x) { var L = ls[x.n - 1]; if (!L || L.src === 'g' || lines.indexOf(L) < 0) return; var g = parseRead(x.t); if (!g.tokens.length) return; align(g, L.res); L.rec = L.rec || recText(L.res); L.res = g; L.src = 'g'; k++; g.tokens.forEach(function (t) { if (t.doubt) d++; }); });
-      render(); accMsg.textContent = st.textContent = k ? 'قراءة أدق: ' + k + ' سطر' + (d ? '، و' + d + ' رمز أصفر يحتاج نظرة' : '') + (r.left != null ? ' — بقي لك اليوم ' + r.left : '') : 'تغيّرت الكتابة أثناء القراءة. اضغط «قراءة أدق» مرة أخرى.';
+      render(); accMsg.textContent = st.textContent = k ? 'قراءة أدق: ' + k + ' سطر' + (k < ls.length ? ' من ' + ls.length + ' (اضغط مرة أخرى للباقي)' : '') + (d ? '، و' + d + ' رمز أصفر يحتاج نظرة' : '') + (r.left != null ? ' — بقي لك اليوم ' + r.left : '') : 'تغيّرت الكتابة أثناء القراءة. اضغط «قراءة أدق» مرة أخرى.';
     }).catch(function () { accBusy = false; accUI(); accMsg.textContent = st.textContent = 'تعذّر الاتصال بخدمة القراءة. القراءة العادية تعمل.'; });
   }
   function recText(r) { return r.tokens.map(function (t) { return t.from0 || t.label; }).join(' '); }
