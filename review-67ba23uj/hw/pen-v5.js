@@ -722,7 +722,7 @@
 
   /* ===================== الكتابة على الصفحة نفسها — ink straight on the page (25 Dec 2026) =====================
      طبقة شفافة فوق نافذة الكتابة أو ورقة العمل. السطر المنتهي يُحوَّل عند بدء التالي أو بزر «حوّل الآن»، والقراءة الأدق تعمل في الخلفية كل ٥ معادلات. */
-  var BATCH = 5, ink = { on: false, mode: 'pen', live: [], recs: [], ang: 0, cur: null, busy: false, sent: false, pen: false, marks: {}, nMark: 0, end: 0, texts: [], sel: null, cut: null }, icv, ictx, bar, isay, iset, idel, itok, itm, iiv, ist;
+  var BATCH = 20, ink = { on: false, mode: 'pen', live: [], recs: [], ang: 0, cur: null, busy: false, sent: 0, pen: false, marks: {}, nMark: 0, end: 0, texts: [], sel: null, cut: null }, icv, ictx, bar, isay, iset, idel, itok, itm, iiv;
   function IA() { return window.__ink; }
   function T(ar, en) { return IA() && IA().en() ? en : ar; }
   function surf() { return IA().surface(); }
@@ -756,7 +756,7 @@
       if (k === 'pen' || k === 'era' || k === 'fig' || k === 'las') inkMode(k); else if (k === 'undo') inkUndo(); else if (k === 'now') inkNow(); else if (k === 'end') inkEnd(); else if (k === 'acc') { if (iset.hidden) inkSetOpen(); else iset.hidden = true; }
     });
     iset.addEventListener('click', function (e) { if (e.target.closest('button')) { if (lsGet('hwacc2') == null) lsSet('hwacc2', '0'); if (lsGet('hwsamp') == null) lsSet('hwsamp', '0'); iset.hidden = true; } });
-    iset.addEventListener('change', function (e) { if (e.target.id === 'inkAcc') { lsSet('hwacc2', e.target.checked ? '1' : '0'); if (e.target.checked) { ink.off = ''; inkSend(ink.texts.length > 0); } inkBar(); } if (e.target.id === 'inkShare') lsSet('hwsamp', e.target.checked ? '1' : '0'); });
+    iset.addEventListener('change', function (e) { if (e.target.id === 'inkAcc') { lsSet('hwacc2', e.target.checked ? '1' : '0'); if (e.target.checked) { ink.off = ''; if (ink.want) inkSend(true); } inkBar(); } if (e.target.id === 'inkShare') lsSet('hwsamp', e.target.checked ? '1' : '0'); });
     icv.addEventListener('pointerdown', inkDown); icv.addEventListener('pointermove', inkMove); icv.addEventListener('pointerup', inkUp); icv.addEventListener('pointercancel', inkUp);
     icv.addEventListener('wheel', function (e) { e.preventDefault(); inkScroll(e.deltaX, e.deltaY); }, { passive: false });
     window.addEventListener('scroll', function () { if (ink.on) inkFit(); }, true); window.addEventListener('resize', function () { if (ink.on) inkFit(); });
@@ -852,7 +852,7 @@
     if (ink.mode === 'fig') { var t = IA().tidy(s); if (t) s = t; }
     /* إضافة إلى سطر ينتظر القراءة: يعود السطر ليُقرأ كاملًا */
     if (ink.mode === 'pen') { var mx = (b.x0 + b.x1) / 2, my = (b.y0 + b.y1) / 2; ink.texts.filter(function (G) { return mx > G.box.x0 - 50 && mx < G.box.x1 + 50 && my > G.box.y0 - 4 && my < G.box.y1 + 4; }).forEach(function (G) { inkLoose(G.ink[0]); }); }
-    ink.last = Date.now(); ink.live.push(s); ink.cut = null; inkDraw(); IA().room(b.y1); if (ink.mode === 'pen') inkIdle();
+    ink.live.push(s); ink.cut = null; inkDraw(); IA().room(b.y1); if (ink.mode === 'pen') inkIdle();
   }
   /* لمسة على رمز أصفر أو على معادلة في ورقة العمل: بدائل الرمز */
   function inkTap(x, y) {
@@ -916,8 +916,8 @@
       if (far || word) { var G = { strokes: ls, ink: s, flat: r && r.flat, box: bboxOf(ls), word: word, pre: r && !word ? conv5(r) : null }; s.forEach(function (q) { q.txt = G; }); ink.texts.push(G); inkDraw();
         if (!far) inkSay(T('هذا كلام وليس معادلة، فبقي بخطك. ليتحول فعّل «قراءة أدق».', 'These are words, so your writing stays. Turn on “Better reading” to convert them.')); return; }
       var L = { id: 'k' + Date.now().toString(36) + ink.recs.length, strokes: ls, ink: s, flat: r.flat, res: conv5(r), box: bboxOf(ls), ws: surf().k, prelim: lsGet('hwacc2') === '1' };
-      L.rec = recText(L.res); var o = org();
-      return Promise.resolve(IA().put(L.id, inkItems(L), { x0: L.box.x0 + o[0], x1: L.box.x1 + o[0], y0: L.box.y0 + o[1], y1: L.box.y1 + o[1] })).then(function (ok) {   /* ورقة العمل (ج) ترسم المعادلة ثم تضعها، فتجيب بعد لحظة */
+      L.rec = recText(L.res);
+      return Promise.resolve(inkPut(L, inkItems(L))).then(function (ok) {   /* ورقة العمل (ج) ترسم المعادلة ثم تضعها، فتجيب بعد لحظة */
         if (!ok) { inkSay(T('لا مكان لإدراج المعادلة هنا.', 'No place for the equation here.')); return; }
         L.sig = IA().get(L.id); ink.recs.push(L); ink.live = ink.live.filter(function (q) { return s.indexOf(q) < 0; }); inkSay(''); if (!ink.live.length && !ink.cur) IA().space(); inkFit();
       });
@@ -943,7 +943,7 @@
     R = L.res; return rowItems(R.tree, window.__hwApi);
   }
   function inkSwap(L) { if (IA().get(L.id) !== L.sig) return false; if (!IA().swap(L.id, inkItems(L))) return false; L.sig = IA().get(L.id); inkFit(); return true; }
-  function inkNow() { if (!ink.live.length) { inkSay(T('اكتب معادلة أولًا.', 'Write an equation first.')); return; } inkSplit(true).then(function () { if (ink.texts.length) { if (lsGet('hwacc2') === '1') { if (ink.sent) ink.want = 1; else ink.texts.forEach(function (G) { G.tried = false; }); inkSend(true); } else inkSetOpen(); } }); }
+  function inkNow() { if (!ink.live.length) { inkSay(T('اكتب معادلة أولًا.', 'Write an equation first.')); return; } inkSplit(true).then(function () { if (ink.texts.length) { if (lsGet('hwacc2') === '1') { if (ink.sent) ink.want = 1; else ink.texts.forEach(function (G) { G.tried = false; }); inkSend(true); } else { ink.want = 1; inkSetOpen(); } } }); }
   function inkUndo() {
     ink.sel = null; idel.hidden = true;
     if (ink.cut) { var K = ink.cut; ink.cut = null; ink.live = K.live; K.recs.forEach(function (u) { if (!u.gone) { IA().swap(u.L.id, u.was); u.L.sig = IA().get(u.L.id); } else if (u.L.ink) { u.L.ink.forEach(function (q) { q.hold = 1; }); ink.live = ink.live.concat(u.L.ink); } }); inkFit(); inkSay(T('رجع ما حذفته.', 'Restored.')); return; }
@@ -961,26 +961,28 @@
     return g.reduce(function (p, z) { return p.then(function () { return inkPutFig(z.s, 'f'); }); }, Promise.resolve());
   }
   function inkPutFig(s, k, G) {
-    var b = bboxOf(s), o = org(), L = { id: 'k' + Date.now().toString(36) + k + ink.recs.length, ink: s, fig: 1, words: !!G, strokes: G && G.strokes, flat: G && G.flat, box: b, ws: surf().k }; if (G) { G.L = L; L.word = G.word; L.pre = G.pre; L.tried = G.tried; }
-    return Promise.resolve(IA().put(L.id, [IA().fig(s, b)], { x0: b.x0 + o[0], x1: b.x1 + o[0], y0: b.y0 + o[1], y1: b.y1 + o[1] })).then(function (ok) { if (ok) { L.sig = IA().get(L.id); ink.recs.push(L); } else ink.live = s.concat(ink.live); if (ink.on) inkFit(); });
+    var b = bboxOf(s), L = { id: 'k' + Date.now().toString(36) + k + ink.recs.length, ink: s, fig: 1, words: !!G, strokes: G && G.strokes, flat: G && G.flat, box: b, ws: surf().k }; if (G) { G.L = L; L.word = G.word; L.pre = G.pre; L.tried = G.tried; }
+    return Promise.resolve(inkPut(L, [IA().fig(s, b)])).then(function (ok) { if (ok) { L.sig = IA().get(L.id); ink.recs.push(L); } else ink.live = s.concat(ink.live); if (ink.on) inkFit(); });
   }
-  /* القراءة: كل ٥ أسطر، أو بعد ٣ ثوانٍ من توقف الكتابة، أو بزر «حوّل الآن»، والباقي عند الإنهاء */
+  /* لا شيء يُرسل أثناء الكتابة: كل الأسطر معًا بزر «حوّل الآن» أو «إنهاء»، حتى ٢٠ سطرًا في الطلب (الدقة نفسها ٩٦٪ وأوفر من إرسالها متفرقة)، وما زاد في طلبات متزامنة */
   function inkSend(all, only) {
-    clearTimeout(ist); if (ink.sent || !inkFar()) return;
+    if (!all || ink.sent || !inkFar()) return;
     var q = only || ink.texts.filter(function (G) { return !G.tried; }).concat(ink.recs.filter(function (L) { return (!L.fig || L.words) && L.src !== 'g' && !L.tried; })); if (!q.length) return;
-    if (!all && q.length < BATCH) { ist = setTimeout(function () { inkSend(Date.now() - (ink.last || 0) > 2800 && !ink.cur); }, 3000); return; }
-    q = q.slice(0, all ? 20 : BATCH); ink.want = 0;
-    var run = ink.run, slow; ink.sent = true; q.forEach(function (L) { L.tried = true; }); inkSay(ink.on ? T('جارٍ قراءة خطك… أكمل الكتابة', 'Reading your writing… keep going') : T('جارٍ قراءة خطك، وتحل محله بعد لحظات…', 'Reading your writing; it will be replaced shortly…'));
-    slow = setTimeout(function () { if (run === ink.run) inkPre(q); }, 25000);
-    post('/read', { w: writerId(), c: 1, n: q.length, img: sheet(q) }).then(function (r) {
-      clearTimeout(slow); if (run !== ink.run) return; ink.sent = false;
+    q.sort(function (a, b) { return a.box.y0 - b.box.y0; }); ink.want = 0; inkSay(ink.on ? T('جارٍ قراءة خطك… أكمل الكتابة', 'Reading your writing… keep going') : T('جارٍ قراءة خطك، وتحل محله بعد لحظات…', 'Reading your writing; it will be replaced shortly…'));
+    for (var k = Math.ceil(q.length / Math.ceil(q.length / BATCH)), i = 0, p = Promise.resolve(); i < q.length; i += k) p = inkAsk(q.slice(i, i + k), p);
+  }
+  function inkAsk(q, before) {
+    var run = ink.run, slow, out = 1; ink.sent++; q.forEach(function (L) { L.tried = true; });
+    slow = setTimeout(function () { if (run === ink.run) inkPre(q); }, 45000);
+    return post('/read', { w: writerId(), c: 1, n: q.length, img: sheet(q) }).then(function (r) { return before.then(function () { return r; }); }).then(function (r) {
+      clearTimeout(slow); if (run !== ink.run) return; out = 0; ink.sent--;
       if (!r.lines) { if (r.e !== 'busy') { ink.off = r.e; if (ink.on) inkBar(); } return inkPre(ink.off ? q.concat(ink.texts) : q).then(function () { inkSay(SAY[r.e] || SAY.busy); }); }
       var k = 0, d = 0, P = Promise.resolve(), left = q.slice(); r.lines.forEach(function (x) {
         var G = q[x.n - 1]; if (!G || left.indexOf(G) < 0) return; left.splice(left.indexOf(G), 1);
         P = P.then(function () { return inkGot(G, x.t, r.model); }).then(function (L) { if (!L) return; k++; L.res.tokens.forEach(function (t) { if (t.doubt) d++; }); });
       });
-      return P.then(function () { return inkPre(left); }).then(function () { inkSay(k ? T('تمت القراءة' + (d ? '. والأصفر يحتاج نظرة: المسه لتصحيحه' : ''), 'Done' + (d ? '. Tap a yellow symbol to correct it' : '')) : ''); inkSend(!ink.on || !!ink.want); });
-    }).catch(function (e) { console.error(e); clearTimeout(slow); if (run !== ink.run) return; ink.sent = false; return inkPre(q).then(function () { inkSay(T('تعذّر الاتصال بخدمة القراءة. هذه قراءة مبدئية من محرك المحرر، راجعها.', 'The reading service is unreachable. This is a first reading by the built-in reader; check it.')); }); })
+      return P.then(function () { return inkPre(left); }).then(function () { if (!ink.sent) inkSay(k ? T('تمت القراءة' + (d ? '. والأصفر يحتاج نظرة: المسه لتصحيحه' : ''), 'Done' + (d ? '. Tap a yellow symbol to correct it' : '')) : ''); inkSend(!ink.on || !!ink.want); });
+    }).catch(function (e) { console.error(e); clearTimeout(slow); if (run !== ink.run) return; ink.sent -= out; return inkPre(q).then(function () { inkSay(T('تعذّر الاتصال بخدمة القراءة. هذه قراءة مبدئية من محرك المحرر، راجعها.', 'The reading service is unreachable. This is a first reading by the built-in reader; check it.')); }); })
       .then(function () { if (run === ink.run && !ink.on && !ink.sent) inkFinish(); });
   }
   /* سطر قرأته الخدمة: يحل محل خطه (أو محل القراءة المبدئية أو الرسم الذي بقي بعد الإنهاء) */
@@ -992,10 +994,16 @@
     if (!IA().swap(L.id, txt ? rowItems(g.tree, window.__hwApi) : inkItems(L))) { L.res = old; L.prelim = was; return; }
     L.sig = IA().get(L.id); L.src = 'g'; L.by = by; L.line = t; L.text = txt ? 1 : 0; inkFit(); return L;
   }
+  /* المعادلات المدرجة قد تأخذ ارتفاعًا أكبر من خطها فتنزل عن مكانه، فلا يسبق سطرٌ السطرَ المكتوب فوقه */
+  function inkPut(L, items) {
+    var o = org(), b = L.box, y0 = b.y0 + o[1], y1 = b.y1 + o[1], up = ink.recs.filter(function (q) { return q.box && (q.box.y0 + q.box.y1) / 2 < b.y0; }).sort(function (a, c) { return c.box.y0 - a.box.y0; })[0], r = up && IA().rect && IA().rect(up.id);
+    var d = r ? Math.max(0, r.top + 0.7 * (r.bottom - r.top) - (y0 + y1) / 2) : 0;
+    return IA().put(L.id, items, { x0: b.x0 + o[0], x1: b.x1 + o[0], y0: y0 + d, y1: y1 + d });
+  }
   function inkPlace(G, res, x) {
     if (ink.texts.indexOf(G) < 0 || !G.ink.every(function (q) { return ink.live.indexOf(q) >= 0; })) return Promise.resolve();
-    var o = org(), b = G.box, L = Object.assign({ id: 'k' + Date.now().toString(36) + 't' + ink.recs.length, strokes: G.strokes, ink: G.ink, flat: G.flat, res: res, rec: G.pre ? recText(G.pre) : '', box: b, ws: surf().k, tried: true }, x); if (x.src === 'g' && G.pre) align(res, G.pre); R = res;
-    return Promise.resolve(IA().put(L.id, L.text ? rowItems(res.tree, window.__hwApi) : inkItems(L), { x0: b.x0 + o[0], x1: b.x1 + o[0], y0: b.y0 + o[1], y1: b.y1 + o[1] })).then(function (ok) { if (!ok) return; G.L = L; L.sig = IA().get(L.id); ink.recs.push(L); G.ink.forEach(function (q) { q.txt = null; }); ink.texts = ink.texts.filter(function (z) { return z !== G; }); ink.live = ink.live.filter(function (q) { return G.ink.indexOf(q) < 0; }); inkFit(); return L; });
+    var L = Object.assign({ id: 'k' + Date.now().toString(36) + 't' + ink.recs.length, strokes: G.strokes, ink: G.ink, flat: G.flat, res: res, rec: G.pre ? recText(G.pre) : '', box: G.box, ws: surf().k, tried: true }, x); if (x.src === 'g' && G.pre) align(res, G.pre); R = res;
+    return Promise.resolve(inkPut(L, L.text ? rowItems(res.tree, window.__hwApi) : inkItems(L))).then(function (ok) { if (!ok) return; G.L = L; L.sig = IA().get(L.id); ink.recs.push(L); G.ink.forEach(function (q) { q.txt = null; }); ink.texts = ink.texts.filter(function (z) { return z !== G; }); ink.live = ink.live.filter(function (q) { return G.ink.indexOf(q) < 0; }); inkFit(); return L; });
   }
   /* الخدمة لم تُجب: قراءة محرك المحرر تظهر مبدئية، والكلام يبقى بخط صاحبه */
   function inkPre(q) {
@@ -1010,22 +1018,28 @@
     return g.reduce(function (p, G) { return p.then(function () { return inkPutFig(G.ink, 'w', G); }); }, Promise.resolve());
   }
   function inkOpen() {
-    if (!IA()) return; inkBuild(); if (ink.ending) return; var again = ink.after && ink.sent && surf().k === ink.k; if (ink.after && !again) inkFinish(); ink.after = false; if (!again) { ink.run = (ink.run || 0) + 1; ink.sent = false; ink.recs = []; ink.marks = {}; ink.off = ''; } IA().open(); ink.on = true; ink.live = []; ink.texts = []; ink.sel = ink.cut = null; ink.mode = 'pen'; ink.k = surf().k;
+    if (!IA()) return; inkBuild(); if (ink.ending) return; var again = ink.after && ink.sent && surf().k === ink.k; if (ink.after && !again) inkFinish(); ink.after = false; if (!again) { ink.run = (ink.run || 0) + 1; ink.sent = 0; ink.recs = []; ink.marks = {}; ink.off = ''; } IA().open(); ink.on = true; ink.live = []; ink.texts = []; ink.sel = ink.cut = null; ink.mode = 'pen'; ink.k = surf().k;
     document.documentElement.classList.add('inkon'); icv.style.display = ''; bar.style.display = 'flex'; inkBar(); IA().space(); inkFit(); inkBtn();
-    inkSay(T('اكتب على الصفحة مباشرة. يتحول السطر بعد أن تبدأ الذي يليه، أو بزر «حوّل الآن».', 'Write on the page. A line converts after you start the next one, or with “Convert now”.'));
+    if (!inkBack()) inkSay(inkFar() ? T('اكتب كل أسطرك على الصفحة، ثم اضغط «حوّل الآن» أو «إنهاء» لتتحول معًا.', 'Write all your lines on the page, then press “Convert now” or “Done” to convert them together.') : T('اكتب على الصفحة مباشرة. يتحول السطر بعد أن تبدأ الذي يليه، أو بزر «حوّل الآن».', 'Write on the page. A line converts after you start the next one, or with “Convert now”.'));
     boot5().catch(function (e) { inkSay(String(e.message || e)); });
     if (lsGet('hwacc2') == null || lsGet('hwsamp') == null) inkSetOpen();
     clearInterval(iiv); iiv = setInterval(function () { if (surf().k !== ink.k) { inkClose(); return; } inkFit(); }, 300);
   }
   /* «إنهاء» يغلق القلم من أول ضغطة: ما لم يُحوَّل يُحوَّل، وما لا يُقرأ يبقى رسمًا، والقراءة الأدق تكمل في الخلفية */
   function inkEnd() {
-    if (ink.ending) return; ink.ending = true; clearInterval(iiv); clearTimeout(itm); clearTimeout(ist); document.documentElement.classList.remove('inkon', 'inktight'); iset.hidden = idel.hidden = true; ink.sel = null; bar.style.display = alts.style.display = itok.style.display = 'none'; icv.style.pointerEvents = 'none';
+    if (ink.ending) return; ink.ending = true; clearInterval(iiv); clearTimeout(itm); document.documentElement.classList.remove('inkon', 'inktight'); iset.hidden = idel.hidden = true; ink.sel = null; bar.style.display = alts.style.display = itok.style.display = 'none'; icv.style.pointerEvents = 'none';
     (ink.mode === 'fig' ? inkFig() : inkSplit(true)).then(function () { return ink.busy; }).then(function () { return inkFig(); }).then(inkTextFigs).catch(function (e) { console.error(e); }).then(function () {
       ink.ending = false; ink.on = false; ink.cur = null; icv.style.display = 'none'; icv.style.pointerEvents = ''; inkSay(''); inkBtn(); ink.after = true; inkSend(true); if (!ink.sent) inkFinish(); });
   }
-  function inkClose() { ink.live = []; ink.texts = []; inkEnd(); }
+  function inkClose() { inkKeep(); ink.live = []; ink.texts = []; inkEnd(); }
   function inkShare() { ink.recs.forEach(function (L) { if (L.shared || L.cut || !L.res) return; var eq = IA().get(L.id); if (eq || L.text && L.ws === 'sheet' /* هناك الكلام نص عادي بلا معرّف */) { L.shared = 1; share(L, eq); } }); }
-  window.addEventListener('pagehide', function () { if (ink.on || ink.after) inkShare(); });
+  /* الخط الذي لم يُحوَّل بعد لا يضيع إن أُغلقت الصفحة أو تبدلت النافذة: يُحفظ في الجهاز ويعود عند فتح القلم في المكان نفسه */
+  function inkKeep() { if (!ink.on || ink.ending) return; var K = 'hwkeep:' + ink.k; if (!ink.live.length) { try { localStorage.removeItem(K); } catch (_) { } return; }
+    lsSet(K, JSON.stringify({ ts: Date.now(), s: ink.live.map(function (q) { return { p: q.map(function (p) { return [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]; }), tm: q.tm, dev: q.dev }; }) })); }
+  function inkBack() { var K = 'hwkeep:' + ink.k, o = null; try { o = JSON.parse(lsGet(K) || 'null'); localStorage.removeItem(K); } catch (_) { } if (!o || Date.now() - o.ts > 864e5) return false;
+    ink.live = o.s.map(function (q) { var p = q.p; p.tm = q.tm; p.dev = q.dev; return p; }); inkFit(); inkIdle(); inkSay(T('عاد خطك الذي لم تحوّله في المرة السابقة.', 'Your unconverted writing from last time is back.')); return true; }
+  window.addEventListener('pagehide', function () { inkKeep(); if (ink.on || ink.after) inkShare(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) inkKeep(); });
   function inkFinish() {
     if (!ink.after) return; ink.after = false; inkShare();
     ink.recs.forEach(function (L) { if (L.fig || L.cut || L.text) return; pushLog({ ts: Date.now(), s: L.strokes.map(function (q) { return q.map(function (p) { return [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]; }); }), rec: L.rec, fin: L.res.tokens.map(function (t) { return t.label; }).join(' '), fixes: L.res.tokens.filter(function (t) { return t.fixed; }).length }); });
