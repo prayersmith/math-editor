@@ -299,6 +299,18 @@
       if (g && o.y0 <= g.y1 + 0.3 * ref) { g.m.push(o.i); g.y1 = Math.max(g.y1, o.y1); return; }
       groups.push({ m: [o.i], y1: o.y1 });
     });
+    /* أس أو حد مرتفع/منخفض انفصل عن معادلته: مجموعة صغيرة قريبة، فوق المعادلة أو تحتها وضمن عرضها، تعود إليها */
+    var box = function (g) { return bboxOf(g.m.map(function (i) { return all[i]; })); };
+    var owns = function (g, t) { var a = box(g), b = box(t); return Math.max(a.y0 - b.y1, b.y0 - a.y1) <= 0.8 * ref && a.y1 - a.y0 <= 0.65 * (b.y1 - b.y0) && g.m.length <= t.m.length / 2 && a.x0 >= b.x0 - ref && a.x1 <= b.x1 + ref; };
+    /* بسط ينتهي بخط الكسر والمقام تحته مباشرة: معادلة واحدة */
+    var bar = function (u, d) { var b = box(u), c = box(d); return c.y0 - b.y1 <= 0.8 * ref && u.m.length > 1 && u.m.some(function (i) { var s = bboxOf([all[i]]), w = s.x1 - s.x0; return s.y1 >= b.y1 - 1 && w >= 2 * ref && s.y1 - s.y0 <= 0.2 * w && Math.min(s.x1, c.x1) - Math.max(s.x0, c.x0) > 0; }); };
+    for (var j = 0; j < groups.length - 1; j++) if (bar(groups[j], groups[j + 1])) { groups[j].m = groups[j].m.concat(groups[j + 1].m); groups.splice(j + 1, 1); j--; }
+    for (var k = 0; k < groups.length; k++) {
+      var up = groups[k - 1], dn = groups[k + 1], me = groups[k], toUp = up && owns(me, up), toDn = dn && owns(me, dn);
+      if (toUp && toDn) { if (box(me).y0 - box(up).y1 < box(dn).y0 - box(me).y1) toDn = false; else toUp = false; }
+      if (!toUp && !toDn) continue;
+      var to = toUp ? up : dn; to.m = to.m.concat(me.m); groups.splice(k, 1); k = Math.max(-1, k - 2);
+    }
     return groups.map(function (g) { return g.m.sort(function (a, b) { return a - b; }); });
   }
     function render() {
