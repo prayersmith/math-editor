@@ -115,13 +115,16 @@
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (_) { } }
   function post(path, o) { return fetch(SRV + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then(function (r) { return r.json().catch(function () { return { e: 'busy' }; }); }); }
   /* نص القراءة -> {tokens, tree} */
+  var angN = false; function numbered(ls) { angN = ls.some(function (x) { return /∠\s*[2-9٢-٩]/.test(x.t); }); }
   function parseRead(txt, asText) {
     var c = Array.from(String(txt).replace(/[\u200e\u200f\u2066-\u2069]/g, '').replace(/([^هج]|^)\u0640+/g, '$1').replace(/\u0640+/g, 'ـ').replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; })
       .replace(/([٠-٩])\s*[,،.٫]\s*(?=[٠-٩])/g, '$1٫').replace(/,/g, '،').replace(/[-–—]/g, '−').replace(/<=|⩽/g, '≤').replace(/>=|⩾/g, '≥').replace(/\/\/|‖/g, '∥').replace(/\*/g, '×').replace(/[ٱا](?=$|[^ء-ي])/g, function (m, i, a) { return i && /[ء-ي]/.test(a[i - 1]) ? m : 'أ'; }).trim());
     if (/[<>]/.test(c[0]) && /^\s*[ء-ي]/.test(c.slice(1).join(''))) c[0] = '∠';
+    /* بعد ∠ يُقرأ الألف واحدًا: «∠١» تصير «∠أ» بالأصفر إلا إن كانت زوايا الصفحة مرقّمة (∠٢…)، و«∠١ ب ج» ألف قطعًا */
+    c = Array.from(c.join('').replace(/∠\s*((?:[ء-ي١]\s*)+)(?![٠-٩])/g, function (m, w) { return /[ء-ي]/.test(w) ? m.replace(/١/g, 'أ') : /^١\s*$/.test(w) && !angN ? m.replace('١', '\uE001') : m; }));
     var i = 0, toks = [], L = /[ء-ي]/, words = c.join('').match(/[ء-ي]{3,}/g) || [], isTxt = words.filter(function (w) { return FNS.indexOf(w) < 0; }).length > 1 || !!asText;
     function sp() { while (c[i] === ' ') i++; }
-    function sym(l, k) { toks.push({ label: l, conf: 1, alts: [], ranked: [], strokes: [], relH: 0, kind: k }); return { sym: 1, ti: toks.length - 1 }; }
+    function sym(l, k) { if (l === '\uE001') { toks.push({ label: 'أ', conf: 1, doubt: 1, alts: ['١'], ranked: [], strokes: [], relH: 0, kind: k }); return { sym: 1, ti: toks.length - 1 }; } toks.push({ label: l, conf: 1, alts: [], ranked: [], strokes: [], relH: 0, kind: k }); return { sym: 1, ti: toks.length - 1 }; }
     function wrap(a) { return a.length === 1 ? a[0] : { seq: a }; }
     function seq(end) { var a = []; while (i < c.length) { sp(); if (i >= c.length) break; if (end && c[i] === end) { i++; break; } var x = item(); if (x) a.push(x); } return a; }
     function num() { var a = []; while (i < c.length && DIGITS.indexOf(c[i]) >= 0) a.push(sym(c[i++])); return wrap(a); }
@@ -164,7 +167,7 @@
     for (i = 0; i <= n; i++) { D[i] = []; for (j = 0; j <= m; j++) D[i][j] = !i ? j : !j ? i : Math.min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + (same(g.tokens[a[i - 1]].label, e.tokens[b[j - 1]].label) ? 0 : 1.2)); }
     for (i = n, j = m; i && j;) {
       var t = g.tokens[a[i - 1]], u = e.tokens[b[j - 1]], eq = same(t.label, u.label);
-      if (D[i][j] === D[i - 1][j - 1] + (eq ? 0 : 1.2)) { t.strokes = u.strokes.slice(); t.relH = u.relH; t.ranked = u.ranked; if (!eq) { t.doubt = 1; t.alts = [u.label === 'ا' ? 'أ' : u.label]; } i--; j--; }
+      if (D[i][j] === D[i - 1][j - 1] + (eq ? 0 : 1.2)) { t.strokes = u.strokes.slice(); t.relH = u.relH; t.ranked = u.ranked; if (!eq) { t.doubt = 1; t.alts = [u.label === 'ا' ? 'أ' : u.label].concat(t.alts || []); } i--; j--; }
       else if (D[i][j] === D[i - 1][j] + 1) i--; else j--;
     }
   }
@@ -223,6 +226,7 @@
     if (document.getElementById('hwpCss')) return;
     var s = document.createElement('style'); s.id = 'hwpCss';
     s.textContent = 'body.hwq #dock{position:fixed!important;left:0!important;right:auto!important;bottom:auto!important;transform:translate(-6000px,0)!important;top:0!important;width:1000px!important;height:420px!important}#hwFix{position:fixed;z-index:9991;display:none;background:#0e6658;color:#fff;border:0;border-radius:18px;padding:7px 14px;font:inherit;font-size:14px;box-shadow:0 3px 12px rgba(0,0,0,.3);cursor:pointer}' + '#hwpPanel{position:fixed;left:0;right:0;bottom:0;z-index:9990;background:#fff;color:#1b2230;border-top:3px solid #0e6658;box-shadow:0 -6px 24px rgba(0,0,0,.18);direction:rtl;font-family:inherit;display:none;max-height:92vh;max-height:92dvh;padding-bottom:env(safe-area-inset-bottom);overflow:auto}#hwpPanel.big{top:0;max-height:none;height:100vh;height:100dvh}#hwpPanel.big #hwpPad{height:calc(100vh - 250px);height:calc(100dvh - 250px)}#hwpPanel.big #hwpOut{min-height:calc(100vh - 330px);min-height:calc(100dvh - 330px)}' +
+      '#hwNow{position:fixed;z-index:60;left:50%;bottom:122px;transform:translateX(-50%);display:none;gap:6px;direction:rtl;background:#fff;border:1px solid #9bb;border-radius:14px;padding:6px;box-shadow:0 4px 18px rgba(0,0,0,.2);font:14px Tajawal,sans-serif}#hwNow button{font:inherit;border:1px solid #9bb;background:#fff;color:#1b2230;border-radius:9px;padding:0 14px;height:38px;cursor:pointer;white-space:nowrap}#hwNow button.p{background:#0e6658;color:#fff;border-color:#0e6658;font-weight:700}#hwNow button:disabled{opacity:.5;cursor:default}#hwNow .on{background:#dcefe9;border-color:#0e6658}#hwNow .off{background:#fff6dd;border-color:#d99a00}@media print{#hwNow{display:none!important}}' +
       '#hwpPanel .ph{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#e8f3ef;font-weight:700}' +
       '#hwpPanel .ph small{font-weight:400;color:#5b6474;flex:1}' +
       '#hwpPanel button{font:inherit;font-size:14px;border:1px solid #9bb;background:#fff;border-radius:8px;padding:6px 14px;cursor:pointer;color:#1b2230}' +
@@ -508,12 +512,12 @@
   function autoBtn() { return document.getElementById('mbHwPen'); }
   function autoUI() { var b = autoBtn(); if (b) { b.style.background = auto.on ? '#0e6658' : ''; b.style.color = auto.on ? '#fff' : ''; b.title = auto.on ? 'التحويل التلقائي يعمل: اكتب بالقلم على السبورة (اضغط لإيقافه، وShift+نقر يفتح لوحة التصحيح)' : 'اكتب المعادلة بالقلم مباشرة على السبورة فتتحول تلقائياً'; } }
   function autoToggle() {
-    if (auto.on) { auto.on = false; clearInterval(auto.iv); autoUI(); window.toast && window.toast('أُوقف التحويل التلقائي'); return; }
+    if (auto.on) { auto.on = false; clearInterval(auto.iv); autoUI(); nowUI(); if (iset) iset.hidden = true; window.toast && window.toast('أُوقف التحويل التلقائي'); return; }
     auto.on = true; auto.sig = ''; auto.last = Date.now();
     try { doc.pages.forEach(function (pg) { pg.objs.forEach(function (o) { auto.ids[o.id] = 1; }); }); } catch (_) { }
     try { window.setTool('pen'); } catch (_) { }
-    autoUI(); window.toast && window.toast('جارٍ تجهيز التعرف على الخط…');
-    boot5().then(function () { ensureHidden(function () { }); window.toast && window.toast('جاهز: اكتب المعادلة بالقلم وتوقف ثانية فتتحول'); }).catch(function (e) { window.toast && window.toast(String(e.message || e)); });
+    autoUI(); nowUI(); if (lsGet('hwacc2') == null || lsGet('hwsamp') == null) { setBuild(); inkSetOpen(nowBar); } window.toast && window.toast('جارٍ تجهيز التعرف على الخط…');
+    boot5().then(function () { ensureHidden(function () { }); window.toast && window.toast(inkFar() ? 'جاهز: اكتب كل أسطرك ثم اضغط «حوّل الآن»' : 'جاهز: اكتب المعادلة بالقلم وتوقف ثانية فتتحول'); }).catch(function (e) { window.toast && window.toast(String(e.message || e)); });
     clearInterval(auto.iv); auto.iv = setInterval(autoTick, 250);
   }
   window.addEventListener('pointerdown', function (e) { if (auto.on && e.target && e.target.closest && e.target.closest('#stage')) auto.down = true; }, true);
@@ -532,13 +536,39 @@
     o.hwSrc.forEach(function (so) { pg.objs.push(so); delete auto.ids[so.id]; auto.held[so.id] = 1; });
     try { sel.clear(); } catch (_) { }
     window.commit(); window.render(); auto.heldSig = pendOf(pg).map(function (x) { return x.id; }).join(','); auto.sig = auto.heldSig;
-    say('امسح الرمز الخطأ بالممحاة واكتب الصحيح، وسيُحوَّل من جديد');
+    say(inkFar() ? 'امسح الرمز الخطأ بالممحاة واكتب الصحيح، ثم اضغط «حوّل الآن»' : 'امسح الرمز الخطأ بالممحاة واكتب الصحيح، وسيُحوَّل من جديد');
+  }
+  /* شريط صغير أسفل السبورة أثناء «بخط اليد»: «حوّل الآن» وحال القراءة الأدق */
+  var nowBar = null;
+  function nowUI(pg) {
+    if (!isBoard()) return;
+    if (!nowBar) {
+      if (!auto.on) return; css(); nowBar = document.createElement('div'); nowBar.id = 'hwNow'; nowBar.setAttribute('role', 'toolbar');
+      nowBar.innerHTML = '<button type="button" data-k="now" class="p">حوّل الآن</button><button type="button" data-k="acc"></button>'; document.body.appendChild(nowBar);
+      nowBar.addEventListener('click', function (e) { var k = (e.target.closest('button') || { dataset: {} }).dataset.k; if (k === 'now') nowGo(); else if (k === 'acc') { setBuild(); if (iset.hidden) inkSetOpen(nowBar); else iset.hidden = true; } });
+    }
+    nowBar.style.display = auto.on ? 'flex' : 'none'; if (!auto.on) return;
+    var b = nowBar.firstChild, a = nowBar.lastChild, n = 0, t = lsGet('hwacc2') !== '1' ? 'قراءة أدق: مغلقة' : ink.off ? 'قراءة أدق: توقفت' : 'قراءة أدق ✓'; try { n = pendOf(pg || page()).length; } catch (_) { }
+    b.disabled = auto.busy || !n; b.textContent = auto.busy ? 'جارٍ القراءة…' : 'حوّل الآن'; b.style.display = inkFar() || auto.busy ? '' : 'none'; if (a.textContent !== t) { a.textContent = t; a.className = t === 'قراءة أدق ✓' ? 'on' : 'off'; }
+  }
+  function nowGo() { var pg = page(), q = pendOf(pg); if (auto.busy || !q.length) return; boot5().then(function () { autoConvert(pg, q); nowUI(); }); }
+  /* قراءة الخدمة لأسطر السبورة: حتى ٢٠ في الطلب. ما لم تُجب عنه يبقى بقراءة محركنا المبدئية، والكلام يبقى بخط صاحبه */
+  function farRead(its) {
+    var P = [], k = Math.ceil(its.length / Math.ceil(its.length / BATCH)), msg = ''; its.forEach(function (it) { it.word = isText(it.ls, it.res); });
+    function some(q) {
+      var late; return Promise.race([post('/read', { w: writerId(), c: 1, n: q.length, img: sheet(q.map(function (it) { return { strokes: it.ls, flat: it.flat }; })) }), new Promise(function (ok) { late = setTimeout(function () { ok({ e: 'busy' }); }, 45000); })]).then(function (r) {
+        clearTimeout(late); if (!r.lines) { if (r.e !== 'busy') ink.off = r.e; msg = SAY[r.e] || SAY.busy; return; }
+        numbered(r.lines); r.lines.forEach(function (x) { var it = q[x.n - 1]; if (!it || it.src) return; var g = parseRead(x.t, it.word); if (!g.tokens.length) return; it.rec = recText(it.res); align(g, it.res); it.res = g; it.src = 'g'; it.line = x.t; it.by = r.model; });
+      }).catch(function (e) { console.error(e); clearTimeout(late); msg = 'تعذّر الاتصال بخدمة القراءة. ما ظهر قراءة مبدئية من محرك المحرر، راجعها.'; });
+    }
+    for (var i = 0; i < its.length; i += k) P.push(some(its.slice(i, i + k)));
+    return Promise.all(P).then(function () { if (msg) setTimeout(function () { say(msg); }, 1200); });
   }
   function autoTick() {
     if (!auto.on || !R5) return;
     var pg; try { pg = page(); } catch (_) { return; }
-    fixChip(pg);
-    if (auto.busy) return;
+    fixChip(pg); nowUI(pg);
+    if (auto.busy || inkFar()) return;   /* مع القراءة الأدق لا يتحول شيء أثناء الكتابة: كل الأسطر معًا بزر «حوّل الآن» */
     var pend = pendOf(pg);
     var sig = pend.map(function (o) { return o.id; }).join(',');
     if (sig !== auto.sig) { auto.sig = sig; auto.last = Date.now(); }
@@ -548,7 +578,7 @@
     autoConvert(pg, pend);
   }
   function autoConvert(pg, pend, force) {
-    auto.busy = true; document.body.classList.add('hwq'); pend.forEach(function (o) { auto.ids[o.id] = 1; delete auto.held[o.id]; }); say('جارٍ التعرف على ' + pend.length + ' ضربة…');
+    auto.busy = true; pend.forEach(function (o) { auto.ids[o.id] = 1; delete auto.held[o.id]; }); say('جارٍ التعرف على ' + pend.length + ' ضربة…');
     var raw = pend.map(function (o) { return o.pts.map(function (p) { return [p[0], p[1]]; }); }), realCommit = window.commit, n = 0, skipped = [];
     function fin() { window.commit = realCommit; if (n) { try { realCommit(); window.render(); window.toast && window.toast('حُوّلت إلى معادلة. Ctrl+Z يعيد خطك اليدوي'); } catch (_) { } } auto.busy = false; auto.sig = ''; document.body.classList.remove('hwq'); if (skipped.length) skipNotice(skipped); }
     auto.dbg = [];
@@ -559,17 +589,21 @@
       K.g.forEach(function (ids) { (gate ? splitWide(strokes.map(function (q) { return q; }), ids) : [ids]).forEach(function (g) { segs.push(g); }); });
       if (gate) segs = segs.filter(function (g) { if (kindOf(g.map(function (k) { return strokes[k]; })) !== 'text') return true; g.forEach(function (k) { auto.skip[pend[k].id] = 1; skipped.push(pend[k].id); }); return false; });
       if (!segs.length) { fin(); return; }
-      var reads = Promise.all(segs.map(function (ids) { var ls = ids.map(function (k) { return raw[k]; }); return read5(ls, K.t).then(function (r) { if (ls.length > 3) auto.ang = r.ang; return { ids: ids, ls: ls, res: conv5(r) }; }); }));
+      var reads = Promise.all(segs.map(function (ids) { var ls = ids.map(function (k) { return raw[k]; }); return read5(ls, K.t).then(function (r) { if (ls.length > 3) auto.ang = r.ang; return { ids: ids, ls: ls, flat: r.flat, res: conv5(r) }; }); }));
     }
     catch (e) { console.error(e); say('خطأ في التعرف: ' + (e.message || e)); auto.busy = false; document.body.classList.remove('hwq'); return; }
-    reads.then(function (its) { items = its.filter(function (it) { if (force || !isText(it.ls, it.res)) return true; it.ids.forEach(function (k) { auto.skip[pend[k].id] = 1; skipped.push(pend[k].id); }); return false; }); place(); }, function (e) { console.error(e); say('خطأ في التعرف: ' + (e.message || e)); auto.busy = false; document.body.classList.remove('hwq'); });
+    reads.then(function (its) { its = its.filter(function (it) { return it.res.tokens.length; }); return inkFar() && its.length ? farRead(its).then(function () { return its; }) : its; }).then(function (its) { items = its.filter(function (it) { if (it.src || (it.word == null ? force || !isText(it.ls, it.res) : !it.word)) return true; it.ids.forEach(function (k) { auto.skip[pend[k].id] = 1; skipped.push(pend[k].id); }); return false; }); place(); }, function (e) { console.error(e); say('خطأ في التعرف: ' + (e.message || e)); auto.busy = false; document.body.classList.remove('hwq'); });
+    function where(it) { return doc.pages.filter(function (p) { return it.ids.every(function (k) { return p.objs.some(function (o) { return o.id === pend[k].id; }); }); })[0]; }
     function place() {
+    document.body.classList.add('hwq');
     capFromAuto(items, pg);                                          /* وضع المدرسة: احفظ ما يحوّله «بخط اليد» أيضاً، مع نتيجة التعرف */
     window.commit = function () { };
     var q = 0;
     (function next() {
       if (q >= items.length) return fin();
-      var it = items[q++];
+      var it = items[q], P = where(it); if (!P) { q++; return next(); }              /* مُسح خطه أو تراجع عنه أثناء القراءة */
+      if (P !== page()) { window.commit = realCommit; if (!auto.on) return fin(); setTimeout(next, 600); return; }   /* في صفحة أخرى الآن: تنتظر العودة إليها */
+      window.commit = function () { }; q++; pg = P; it.ids.forEach(function (k) { pend[k] = pg.objs.filter(function (o) { return o.id === pend[k].id; })[0]; });
       ensureHidden(function (w) {
         if (!w) { auto.dbg.push('nodock'); say('تعذّر تجهيز محرك التنسيق، أعد المحاولة'); return next(); }
         var A = w.__hwApi; R = it.res; var row;
@@ -591,7 +625,7 @@
               var rm = {}; it.ids.forEach(function (k) { rm[pend[k].id] = 1; });
               pg.objs = pg.objs.filter(function (o) { return !rm[o.id]; });
               try { sel.clear(); } catch (_) { }
-              n++; upCandidate(eq, it.ids.map(function (k) { return pend[k]; }), R);
+              n++; upCandidate(eq, it.ids.map(function (k) { return pend[k]; }), R, it);
               try { pushLog({ ts: Date.now(), auto: 1, s: it.ls.map(function (q2) { return q2.map(function (p) { return [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]; }); }), rec: R.tokens.map(function (t) { return t.from0 || t.label; }).join(' '), fin: R.tokens.map(function (t) { return t.label; }).join(' '), fixes: 0 }); } catch (_) { }
             }
             next();
@@ -742,12 +776,17 @@
       document.getElementById('hwpCss').textContent.match(/#hwpPanel \.(tok|frac|rad|mx)[^{]*\{[^}]*\}/g).join('').replace(/#hwpPanel/g, '#inkTok');
     document.head.appendChild(s);
   }
+  function setBuild() {
+    if (iset) return; inkCss(); iset = document.createElement('div'); iset.id = 'inkSet'; iset.hidden = true; document.body.appendChild(iset);
+    iset.addEventListener('click', function (e) { if (e.target.closest('button')) { if (lsGet('hwacc2') == null) lsSet('hwacc2', '0'); if (lsGet('hwsamp') == null) lsSet('hwsamp', '0'); iset.hidden = true; } });
+    iset.addEventListener('change', function (e) { if (e.target.id === 'inkAcc') { lsSet('hwacc2', e.target.checked ? '1' : '0'); if (e.target.checked) { ink.off = ''; if (ink.want) inkSend(true); } if (bar) inkBar(); nowUI(); } if (e.target.id === 'inkShare') lsSet('hwsamp', e.target.checked ? '1' : '0'); });
+  }
   function inkBuild() {
     if (bar) return; build(); inkCss();
     icv = document.createElement('canvas'); icv.id = 'inkCv'; icv.setAttribute('aria-label', T('مساحة الكتابة بالقلم', 'Pen writing area')); ictx = icv.getContext('2d'); document.body.appendChild(icv);
     bar = document.createElement('div'); bar.id = 'inkBar'; bar.setAttribute('role', 'toolbar'); document.body.appendChild(bar);
     isay = document.createElement('div'); isay.id = 'inkSay'; isay.setAttribute('role', 'status'); document.body.appendChild(isay);
-    iset = document.createElement('div'); iset.id = 'inkSet'; iset.hidden = true; document.body.appendChild(iset);
+    setBuild();
     idel = document.createElement('button'); idel.id = 'inkDel'; idel.type = 'button'; idel.hidden = true; idel.onclick = inkCut; document.body.appendChild(idel);
     document.addEventListener('keydown', function (e) { if (ink.on && ink.sel && /^(Delete|Backspace)$/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); inkCut(); } }, true);
     itok = document.createElement('div'); itok.id = 'inkTok'; itok.style.display = 'none'; document.body.appendChild(itok);
@@ -755,8 +794,6 @@
       var b = e.target.closest('button'); if (!b) return; var k = b.dataset.k; alts.style.display = itok.style.display = 'none';
       if (k === 'pen' || k === 'era' || k === 'fig' || k === 'las') inkMode(k); else if (k === 'undo') inkUndo(); else if (k === 'now') inkNow(); else if (k === 'end') inkEnd(); else if (k === 'acc') { if (iset.hidden) inkSetOpen(); else iset.hidden = true; }
     });
-    iset.addEventListener('click', function (e) { if (e.target.closest('button')) { if (lsGet('hwacc2') == null) lsSet('hwacc2', '0'); if (lsGet('hwsamp') == null) lsSet('hwsamp', '0'); iset.hidden = true; } });
-    iset.addEventListener('change', function (e) { if (e.target.id === 'inkAcc') { lsSet('hwacc2', e.target.checked ? '1' : '0'); if (e.target.checked) { ink.off = ''; if (ink.want) inkSend(true); } inkBar(); } if (e.target.id === 'inkShare') lsSet('hwsamp', e.target.checked ? '1' : '0'); });
     icv.addEventListener('pointerdown', inkDown); icv.addEventListener('pointermove', inkMove); icv.addEventListener('pointerup', inkUp); icv.addEventListener('pointercancel', inkUp);
     icv.addEventListener('wheel', function (e) { e.preventDefault(); inkScroll(e.deltaX, e.deltaY); }, { passive: false });
     window.addEventListener('scroll', function () { if (ink.on) inkFit(); }, true); window.addEventListener('resize', function () { if (ink.on) inkFit(); });
@@ -776,12 +813,12 @@
       b2('fig', '✏', T('رسم حر', 'Drawing'), T('ارسم شكلًا يبقى رسمًا، ويدخل في الصفحة وحده', 'A drawing that stays a drawing; it goes into the page by itself')) + '<button type="button" data-k="undo" title="' + T('تراجع القلم', 'Undo pen') + '" aria-label="' + T('تراجع القلم', 'Undo pen') + '">↶</button>' +
       (ink.mode === 'fig' ? '' : b('now', T('حوّل الآن', 'Convert now'), ' class="p"')) + b('acc', st0, on && !ink.off ? ' aria-pressed="true"' : ' class="off"') + b('end', T('إنهاء', 'Done')); inkDock();
   }
-  function inkSetOpen() {
+  function inkSetOpen(by) {
     iset.style.direction = T('rtl', 'ltr');
     iset.innerHTML = '<label><input type="checkbox" id="inkAcc"' + (lsGet('hwacc2') === '1' ? ' checked' : '') + '><span><b>' + T('فعّل القراءة الأدق', 'Turn better reading on') + '</b><br>' +
       T('بدونها يقرأ محرك المحرر وحده، وأخطاؤه أكثر، ولا يقرأ الكلام. معها تُرسل صورة ما تكتبه إلى خدمة Google Gemini، أو إلى Claude من Anthropic عند انشغالها أو تأخرها. وقد يطّلع عليها مراجعون لدى Google. لا تكتب أسماء طلاب أو بيانات خاصة. للمعلمين (١٨ سنة فأكثر).', 'Without it only the built-in reader works: more mistakes, and no words. With it a picture of what you write goes to Google Gemini, or to Claude (Anthropic) when it is busy or slow. Reviewers at Google may see it. Do not write student names or private data. For teachers (18+).') + '</span></label>' +
       '<label><input type="checkbox" id="inkShare"' + (lsGet('hwsamp') === '1' ? ' checked' : '') + '><span>' + '<b>' + T('ساهم بخطي في تدريب محرك المحرر', 'Help train the editor’s own reader') + '</b><br>' + T('تُحفظ حركة القلم والنص النهائي لما تحوّله في قاعدة عينات المشروع، بلا اسمك.', 'Pen strokes and the final text of what you convert are saved in the project’s sample store, without your name.') + '</span></label><button type="button" class="p">' + T('تم', 'OK') + '</button>';
-    iset.hidden = false; var r = bar.getBoundingClientRect(); iset.style.left = Math.max(8, Math.min(innerWidth - iset.offsetWidth - 8, r.left)) + 'px'; iset.style.top = Math.min(innerHeight - iset.offsetHeight - 8, r.bottom + 6) + 'px';
+    iset.hidden = false; var r = (by || bar).getBoundingClientRect(); iset.style.left = Math.max(8, Math.min(innerWidth - iset.offsetWidth - 8, r.left)) + 'px'; if (by) { iset.style.top = 'auto'; iset.style.bottom = Math.round(innerHeight - r.top + 8) + 'px'; } else iset.style.top = Math.min(innerHeight - iset.offsetHeight - 8, r.bottom + 6) + 'px';
   }
   /* مكان الشريط: في الفراغ بين «حذف» و«تراجع» إن وسعه (بأسمائه، ثم بأيقوناته، ثم بإخفاء زرين مؤقتًا)، وإلا شريط رفيع أعلى مساحة الكتابة */
   function inkDock() {
@@ -989,7 +1026,7 @@
     return post('/read', { w: writerId(), c: 1, n: q.length, img: sheet(q) }).then(function (r) { return before.then(function () { return r; }); }).then(function (r) {
       clearTimeout(slow); if (run !== ink.run) return; out = 0; ink.sent--;
       if (!r.lines) { if (r.e !== 'busy') { ink.off = r.e; if (ink.on) inkBar(); } return inkPre(ink.off ? q.concat(ink.texts) : q).then(function () { inkSay(SAY[r.e] || SAY.busy); }); }
-      var k = 0, d = 0, P = Promise.resolve(), left = q.slice(); r.lines.forEach(function (x) {
+      var k = 0, d = 0, P = Promise.resolve(), left = q.slice(); numbered(r.lines); r.lines.forEach(function (x) {
         var G = q[x.n - 1]; if (!G || left.indexOf(G) < 0) return; left.splice(left.indexOf(G), 1);
         P = P.then(function () { return inkGot(G, x.t, r.model); }).then(function (L) { if (!L) return; k++; L.res.tokens.forEach(function (t) { if (t.doubt) d++; }); });
       });
@@ -1137,9 +1174,9 @@
   function upSaveQ(q) { try { localStorage.setItem('hwupq', JSON.stringify(q.slice(-300))); } catch (_) { } }
   function writerId() { var w = localStorage.getItem('wid'); if (!w || !/^[a-z0-9]{4,12}$/.test(w)) { w = Math.random().toString(36).slice(2, 8); try { localStorage.setItem('wid', w); } catch (_) { } } return w; }
   /* تحويل أبقاه المعلم على السبورة دقيقة ونصف = تسمية مؤكَّدة؛ يُلغى إن تراجع عنه */
-  function upCandidate(eq, strokes, R) {
-    try { if (!(cap.on && upOK()) || !eq || !R) return;
-      UP.cand.push({ eq: eq.id, ts: Date.now(), R: R, st: strokes.map(function (o) { var t = TR.byId[o.id]; return t ? { p: t.p, dev: t.dev } : { p: o.pts.map(function (p, i) { return [p[0], p[1], i * 8]; }), dev: 'unknown', syn: 1 }; }) });
+  function upCandidate(eq, strokes, R, it) {
+    try { if (!(cap.on && upOK() || shareOn()) || !eq || !R) return;
+      UP.cand.push({ it: it, eq: eq.id, ts: Date.now(), R: R, st: strokes.map(function (o) { var t = TR.byId[o.id]; return t ? { p: t.p, dev: t.dev } : { p: o.pts.map(function (p, i) { return [p[0], p[1], i * 8]; }), dev: 'unknown', syn: 1 }; }) });
     } catch (_) { }
   }
   function upMature() {
@@ -1148,9 +1185,10 @@
       if (now - c.ts < 90000) { keep.push(c); return; }
       var eq = null; try { eq = findObj(c.eq); } catch (_) { }
       if (!eq || eq.type !== 'eq') return;                                 /* تراجع عنه المعلم: لا يُرسل */
-      var text = c.R.tokens.map(function (t) { return t.label; }).join(' ').replace(/[<>\u0000-\u001f]/g, '').trim();
+      var text = c.R.tokens.map(function (t) { return t.label; }).join(' ').replace(/[\u0000-\u001f]/g, '').trim();
       if (!text || text.length > 124) return;
       var smp = mkSample(c.st, text, 'board-eq', c.ts); if (!smp) return;
+      if (c.it) { smp.read = c.it.src || 'e'; if (c.it.by) smp.by = c.it.by; if (c.it.line) smp.line = c.it.line; smp.pred = c.it.rec || ''; smp.sym = (c.it.word ? 'TXT:' : 'EXP:') + smp.text; }
       var q = upQ(); q.push(smp);
       upSaveQ(q); ev('upq', { n: q.length });
     });
@@ -1158,7 +1196,7 @@
   }
   /* عينة بصيغة صفحة الجمع: نقاط [x,y,t] مطبّعة 0..1 — sample in the collector's format */
   function mkSample(st, text, kindTag, ts) {
-    text = String(text || '').replace(/[<>\u0000-\u001f]/g, '').trim();
+    text = String(text || '').replace(/[\u0000-\u001f]/g, '').trim();
     if (!text || text.length > 124 || !st || !st.length) return null;
     var all = []; st.forEach(function (s) { s.p.forEach(function (p) { all.push(p); }); });
     if (!all.length) return null;
