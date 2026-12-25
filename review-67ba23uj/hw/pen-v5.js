@@ -862,9 +862,10 @@
       L.sig = IA().get(L.id); ink.recs.push(L); ink.live = ink.live.filter(function (q) { return s.indexOf(q) < 0; }); ink.end = 0; inkSay(''); if (!ink.live.length && !ink.cur) IA().space(); inkFit();
     });
   }
+  function inkUnmark(L) { Object.keys(ink.marks).forEach(function (k) { if (ink.marks[k].L === L) delete ink.marks[k]; }); }
   /* عُقد المعادلة، ولكل رمز يحتاج نظرة لون أصفر خاص به يُعرف به عند اللمس */
   function inkItems(L) {
-    Object.keys(ink.marks).forEach(function (k) { if (ink.marks[k].L === L) delete ink.marks[k]; });
+    inkUnmark(L);
     L.res.tokens.forEach(function (t, i) { t.mk = null; if (!t.fixed && (t.doubt || t.conf < 0.6)) { var n = ink.nMark++ % 1024; t.mk = '#ff' + (0xe8 + n % 16).toString(16) + (0xa0 + (n >> 4)).toString(16); ink.marks[t.mk] = { L: L, i: i }; } });
     R = L.res; return rowItems(R.tree, window.__hwApi);
   }
@@ -874,6 +875,7 @@
     ink.end = 0; if (ink.live.length && !ink.live[ink.live.length - 1].hold) { ink.live.pop(); inkDraw(); inkIdle(); return; }
     var L = ink.recs.pop(); if (!L) { ink.live.pop(); inkDraw(); return; }
     if (IA().get(L.id) !== L.sig || !IA().swap(L.id, [])) { inkSay(T('عُدّلت المعادلة بعد تحويلها. للتراجع عنها استعمل تراجع المحرر.', 'The equation was changed after it was converted. Use the editor’s undo.')); return; }
+    inkUnmark(L);
     L.ink.forEach(function (q) { q.hold = 1; }); ink.live = L.ink.concat(ink.live); ink.mode = L.fig ? 'fig' : 'pen'; inkBar(); inkFit(); inkSay(T('رجع خطك كما كتبته.', 'Your handwriting is back.'));
   }
   function inkFig() {
