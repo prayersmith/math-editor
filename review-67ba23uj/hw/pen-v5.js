@@ -38,7 +38,8 @@
         ort.env.wasm.numThreads = 1; ort.env.wasm.wasmPaths = B;
         return ort.InferenceSession.create(B + 'arabic_hw.onnx' + q, { executionProviders: ['wasm'] });
       })
-      .then(function (s) { R5 = HW5.make(core.HW, core.SE, ort, s, VOCAB5); });
+      .then(function (s) { var m = HW5.make(core.HW, core.SE, ort, s, VOCAB5), last = Promise.resolve();
+        R5 = { read: function (ls) { var r = last.then(function () { return m.read(ls); }); last = r.catch(function () { }); return r; } }; });   /* سطراً بعد سطر: خمس قراءات معاً كانت تجمّد الصفحة */
     ready5.catch(function () { ready5 = null; });
     return ready5;
   }
