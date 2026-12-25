@@ -182,7 +182,7 @@
     });
     return cv.toDataURL('image/png').split(',')[1];
   }
-  var SAY = { region: 'القراءة الأدق غير متاحة في بلدك. القراءة العادية تعمل كالمعتاد.', limit: 'وصلت إلى حد اليوم من القراءة الأدق. القراءة العادية تعمل، وتعود الحصة غداً.', quota: 'انتهت حصة اليوم المشتركة. القراءة العادية تعمل، وتعود الحصة غداً.', busy: 'الخدمة مشغولة الآن. جرّب بعد قليل.', big: 'الصفحة كبيرة. اقرأها على دفعتين.' };
+  var SAY = { region: 'القراءة الأدق غير متاحة في بلدك. يقرأ محرك المحرر بدلها، فراجع القراءة.', limit: 'وصلت إلى حد اليوم من القراءة الأدق. يقرأ محرك المحرر بدلها حتى الغد، فراجع القراءة.', quota: 'انتهت حصة اليوم المشتركة. يقرأ محرك المحرر بدلها حتى الغد، فراجع القراءة.', busy: 'الخدمة مشغولة الآن. ما ظهر قراءة مبدئية من محرك المحرر، راجعها.', big: 'الصفحة كبيرة. اقرأها على دفعتين.' };
   /* كل معادلة تُرسل وحدها من زرها، وما يُضغط أثناء القراءة ينتظر دوره */
   var accNow = null, accAsk = null;
   function accTxt(L) { return L === accNow ? 'جارٍ القراءة… ' + Math.round((Date.now() - L.t0) / 1000) + ' ث' : L.wait ? 'في الدور' : 'قراءة أدق'; }
@@ -214,7 +214,7 @@
   function share(L, eq) {
     if (!shareOn()) return; var q, st = (L.ink || L.strokes).map(function (o) { return { p: o.map(function (p, i) { return [p[0], p[1], o.tm ? o.tm[i] : i * 8]; }), dev: o.dev || 'unknown', syn: o.tm ? 0 : 1 }; });
     var m = mkSample(st, L.res.tokens.map(function (t) { return t.label; }).join(' '), L.text ? 'text' : 'expr'); if (!m) return;
-    m.src = 'page'; m.at = L.ws || 'panel'; m.read = L.src === 'g' ? 'g' : 'e'; m.pred = L.rec || ''; m.fixed = L.res.tokens.filter(function (t) { return t.fixed; }).length;
+    m.src = 'page'; m.at = L.ws || 'panel'; m.read = L.src === 'g' ? 'g' : 'e'; if (L.by) m.by = L.by; m.pred = L.rec || ''; m.fixed = L.res.tokens.filter(function (t) { return t.fixed; }).length;
     if (L.line) m.line = L.line; if (eq) m.eq = eq.slice(0, 8000); if (eq && eq !== L.sig) m.edited = 1;
     m.sym = (m.edited ? 'EDT:' : L.text ? 'TXT:' : 'EXP:') + m.text; q = upQ(); q.push(m); upSaveQ(q); upFlush();
   }
@@ -722,7 +722,7 @@
 
   /* ===================== الكتابة على الصفحة نفسها — ink straight on the page (25 Dec 2026) =====================
      طبقة شفافة فوق نافذة الكتابة أو ورقة العمل. السطر المنتهي يُحوَّل عند بدء التالي أو بزر «حوّل الآن»، والقراءة الأدق تعمل في الخلفية كل ٥ معادلات. */
-  var BATCH = 5, ink = { on: false, mode: 'pen', live: [], recs: [], ang: 0, cur: null, busy: false, sent: false, pen: false, marks: {}, nMark: 0, end: 0, texts: [], sel: null, cut: null }, icv, ictx, bar, isay, iset, idel, itok, itm, iiv;
+  var BATCH = 5, ink = { on: false, mode: 'pen', live: [], recs: [], ang: 0, cur: null, busy: false, sent: false, pen: false, marks: {}, nMark: 0, end: 0, texts: [], sel: null, cut: null }, icv, ictx, bar, isay, iset, idel, itok, itm, iiv, ist;
   function IA() { return window.__ink; }
   function T(ar, en) { return IA() && IA().en() ? en : ar; }
   function surf() { return IA().surface(); }
@@ -779,7 +779,7 @@
   function inkSetOpen() {
     iset.style.direction = T('rtl', 'ltr');
     iset.innerHTML = '<label><input type="checkbox" id="inkAcc"' + (lsGet('hwacc2') === '1' ? ' checked' : '') + '><span><b>' + T('فعّل القراءة الأدق', 'Turn better reading on') + '</b><br>' +
-      T('بدونها يقرأ محرك المحرر وحده، وأخطاؤه أكثر، ولا يقرأ الكلام. معها تُرسل صورة ما تكتبه إلى خدمة Google Gemini، أو إلى Claude من Anthropic عند انشغالها. وقد يطّلع عليها مراجعون لدى Google. لا تكتب أسماء طلاب أو بيانات خاصة. للمعلمين (١٨ سنة فأكثر).', 'Without it only the built-in reader works: more mistakes, and no words. With it a picture of what you write goes to Google Gemini, or to Claude (Anthropic) when it is busy. Reviewers at Google may see it. Do not write student names or private data. For teachers (18+).') + '</span></label>' +
+      T('بدونها يقرأ محرك المحرر وحده، وأخطاؤه أكثر، ولا يقرأ الكلام. معها تُرسل صورة ما تكتبه إلى خدمة Google Gemini، أو إلى Claude من Anthropic عند انشغالها أو تأخرها. وقد يطّلع عليها مراجعون لدى Google. لا تكتب أسماء طلاب أو بيانات خاصة. للمعلمين (١٨ سنة فأكثر).', 'Without it only the built-in reader works: more mistakes, and no words. With it a picture of what you write goes to Google Gemini, or to Claude (Anthropic) when it is busy or slow. Reviewers at Google may see it. Do not write student names or private data. For teachers (18+).') + '</span></label>' +
       '<label><input type="checkbox" id="inkShare"' + (lsGet('hwsamp') === '1' ? ' checked' : '') + '><span>' + '<b>' + T('ساهم بخطي في تدريب محرك المحرر', 'Help train the editor’s own reader') + '</b><br>' + T('تُحفظ حركة القلم والنص النهائي لما تحوّله في قاعدة عينات المشروع، بلا اسمك.', 'Pen strokes and the final text of what you convert are saved in the project’s sample store, without your name.') + '</span></label><button type="button" class="p">' + T('تم', 'OK') + '</button>';
     iset.hidden = false; var r = bar.getBoundingClientRect(); iset.style.left = Math.max(8, Math.min(innerWidth - iset.offsetWidth - 8, r.left)) + 'px'; iset.style.top = Math.min(innerHeight - iset.offsetHeight - 8, r.bottom + 6) + 'px';
   }
@@ -850,7 +850,9 @@
     var b = bboxOf([s]);
     if (e.type !== 'pointercancel' && Math.max(b.x1 - b.x0, b.y1 - b.y0) < 6 && inkTap(s.at[0], s.at[1])) { inkDraw(); inkIdle(); return; }
     if (ink.mode === 'fig') { var t = IA().tidy(s); if (t) s = t; }
-    ink.live.push(s); ink.cut = null; inkDraw(); IA().room(b.y1); if (ink.mode === 'pen') inkIdle();
+    /* إضافة إلى سطر ينتظر القراءة: يعود السطر ليُقرأ كاملًا */
+    if (ink.mode === 'pen') { var mx = (b.x0 + b.x1) / 2, my = (b.y0 + b.y1) / 2; ink.texts.filter(function (G) { return mx > G.box.x0 - 50 && mx < G.box.x1 + 50 && my > G.box.y0 - 4 && my < G.box.y1 + 4; }).forEach(function (G) { inkLoose(G.ink[0]); }); }
+    ink.last = Date.now(); ink.live.push(s); ink.cut = null; inkDraw(); IA().room(b.y1); if (ink.mode === 'pen') inkIdle();
   }
   /* لمسة على رمز أصفر أو على معادلة في ورقة العمل: بدائل الرمز */
   function inkTap(x, y) {
@@ -862,6 +864,8 @@
     R = L.res; itok._L = L; itok.innerHTML = '<div>' + node(R.tree) + '</div>' + (L.src !== 'g' && lsGet('hwacc2') === '1' ? '<button type="button">' + T('قراءة أدق', 'Better reading') + '</button>' : ''); if (!r) return;
     itok.style.display = 'block'; itok.style.left = Math.max(8, Math.min(innerWidth - itok.offsetWidth - 8, r.left)) + 'px'; itok.style.top = Math.max(8, r.top - itok.offsetHeight - 8) + 'px';
   }
+  /* الوضع المعتاد: الخط يبقى كما هو حتى تقرأه الخدمة، ومحرك المحرر يقرأ معها مخفيًا ولا تظهر قراءته إلا إن انقطعت، ملوّنة كلها بالأصفر */
+  function inkFar() { return lsGet('hwacc2') === '1' && !ink.off && navigator.onLine !== false; }
   function inkIdle() { clearTimeout(itm); itm = setTimeout(function () { inkSplit(false); }, 900); }
   /* الأسطر بزاوية الكتابة. خط كسر ينتظر مقامه لا يُعدّ سطراً جديداً */
   function inkLines() { var r = linesOf(ink.live.filter(function (q) { return !q.txt; }), ink.ang); ink.tilt = r.t; return r.g; }
@@ -898,20 +902,20 @@
     var W = ink.live.filter(function (q) { return !q.txt; }); clearTimeout(itm); if (!W.length || ink.mode === 'fig') return Promise.resolve(); if (ink.busy) return ink.busy.then(function () { return inkSplit(all); });
     var g = inkLines(), last = W.length - 1, go = g.filter(function (m) { return all || m.length > 2 && m.indexOf(last) < 0 && !m.some(function (k) { return W[k].hold; }); }).map(function (m) { return m.map(function (k) { return W[k]; }); });
     if (!go.length) return Promise.resolve();
-    if (!R5) inkSay(T('جارٍ تحميل قارئ الخط (مرة واحدة)…', 'Loading the handwriting reader (once)…'));
+    if (!R5 && !inkFar()) inkSay(T('جارٍ تحميل قارئ الخط (مرة واحدة)…', 'Loading the handwriting reader (once)…'));
     var t = ink.tilt;
-    ink.busy = boot5().then(function () { return go.reduce(function (p, s) { return p.then(function () { return inkConvert(s, t); }); }, Promise.resolve()); })
+    ink.busy = boot5().catch(function (e) { if (!inkFar()) throw e; }).then(function () { return go.reduce(function (p, s) { return p.then(function () { return inkConvert(s, t); }); }, Promise.resolve()); })
       .catch(function (e) { console.error(e); inkSay(T('تعذّرت القراءة، وخطك باقٍ كما هو.', 'Could not read it; your writing is still there.')); }).then(function () { ink.busy = false; inkSend(false); });
     return ink.busy;
   }
   function inkConvert(s, t) {
     var ls = s.map(function (q) { return q.map(function (p) { return [p[0], p[1]]; }); });
-    return read5(ls, t).then(function (r) {
-      if (!r.tokens.length || !s.every(function (q) { return ink.live.indexOf(q) >= 0; })) return;
-      if (ls.length > 3) ink.ang = r.ang;
-      if (isText(r.flat || ls, r)) { var G = { strokes: ls, ink: s, flat: r.flat, box: bboxOf(ls) }; s.forEach(function (q) { q.txt = G; }); ink.texts.push(G); inkDraw();
-        inkSay(lsGet('hwacc2') === '1' && !ink.off ? T('هذا كلام: يُقرأ مع الدفعة التالية، أو اضغط «حوّل الآن».', 'These are words: read with the next batch, or press “Convert now”.') : T('هذا كلام وليس معادلة، فبقي بخطك. ليتحول فعّل «قراءة أدق».', 'These are words, so your writing stays. Turn on “Better reading” to convert them.')); return; }
-      var L = { id: 'k' + Date.now().toString(36) + ink.recs.length, strokes: ls, ink: s, flat: r.flat, res: conv5(r), box: bboxOf(ls), ws: surf().k };
+    return (R5 ? read5(ls, t) : Promise.resolve(null)).catch(function (e) { if (!inkFar()) throw e; return null; }).then(function (r) {
+      if (r && !r.tokens.length || !s.every(function (q) { return ink.live.indexOf(q) >= 0; })) return;
+      if (r && ls.length > 3) ink.ang = r.ang; var far = inkFar(), word = !!r && isText(r.flat || ls, r);
+      if (far || word) { var G = { strokes: ls, ink: s, flat: r && r.flat, box: bboxOf(ls), word: word, pre: r && !word ? conv5(r) : null }; s.forEach(function (q) { q.txt = G; }); ink.texts.push(G); inkDraw();
+        if (!far) inkSay(T('هذا كلام وليس معادلة، فبقي بخطك. ليتحول فعّل «قراءة أدق».', 'These are words, so your writing stays. Turn on “Better reading” to convert them.')); return; }
+      var L = { id: 'k' + Date.now().toString(36) + ink.recs.length, strokes: ls, ink: s, flat: r.flat, res: conv5(r), box: bboxOf(ls), ws: surf().k, prelim: lsGet('hwacc2') === '1' };
       L.rec = recText(L.res); var o = org();
       return Promise.resolve(IA().put(L.id, inkItems(L), { x0: L.box.x0 + o[0], x1: L.box.x1 + o[0], y0: L.box.y0 + o[1], y1: L.box.y1 + o[1] })).then(function (ok) {   /* ورقة العمل (ج) ترسم المعادلة ثم تضعها، فتجيب بعد لحظة */
         if (!ok) { inkSay(T('لا مكان لإدراج المعادلة هنا.', 'No place for the equation here.')); return; }
@@ -935,11 +939,11 @@
   /* عُقد المعادلة، ولكل رمز يحتاج نظرة لون أصفر خاص به يُعرف به عند اللمس */
   function inkItems(L) {
     inkUnmark(L);
-    L.res.tokens.forEach(function (t, i) { t.mk = null; if (!t.fixed && (t.doubt || t.conf < 0.6)) { var n = ink.nMark++ % 1024; t.mk = '#ff' + (0xe8 + n % 16).toString(16) + (0xa0 + (n >> 4)).toString(16); ink.marks[t.mk] = { L: L, i: i }; } });
+    L.res.tokens.forEach(function (t, i) { t.mk = null; if (!t.fixed && (L.prelim || t.doubt || t.conf < 0.6)) { var n = ink.nMark++ % 1024; t.mk = '#ff' + (0xe8 + n % 16).toString(16) + (0xa0 + (n >> 4)).toString(16); ink.marks[t.mk] = { L: L, i: i }; } });
     R = L.res; return rowItems(R.tree, window.__hwApi);
   }
   function inkSwap(L) { if (IA().get(L.id) !== L.sig) return false; if (!IA().swap(L.id, inkItems(L))) return false; L.sig = IA().get(L.id); inkFit(); return true; }
-  function inkNow() { if (!ink.live.length) { inkSay(T('اكتب معادلة أولًا.', 'Write an equation first.')); return; } inkSplit(true).then(function () { if (ink.texts.length) { if (lsGet('hwacc2') === '1') { ink.texts.forEach(function (G) { G.tried = false; }); inkSend(true); } else inkSetOpen(); } }); }
+  function inkNow() { if (!ink.live.length) { inkSay(T('اكتب معادلة أولًا.', 'Write an equation first.')); return; } inkSplit(true).then(function () { if (ink.texts.length) { if (lsGet('hwacc2') === '1') { if (ink.sent) ink.want = 1; else ink.texts.forEach(function (G) { G.tried = false; }); inkSend(true); } else inkSetOpen(); } }); }
   function inkUndo() {
     ink.sel = null; idel.hidden = true;
     if (ink.cut) { var K = ink.cut; ink.cut = null; ink.live = K.live; K.recs.forEach(function (u) { if (!u.gone) { IA().swap(u.L.id, u.was); u.L.sig = IA().get(u.L.id); } else if (u.L.ink) { u.L.ink.forEach(function (q) { q.hold = 1; }); ink.live = ink.live.concat(u.L.ink); } }); inkFit(); inkSay(T('رجع ما حذفته.', 'Restored.')); return; }
@@ -957,28 +961,48 @@
     return g.reduce(function (p, z) { return p.then(function () { return inkPutFig(z.s, 'f'); }); }, Promise.resolve());
   }
   function inkPutFig(s, k, G) {
-    var b = bboxOf(s), o = org(), L = { id: 'k' + Date.now().toString(36) + k + ink.recs.length, ink: s, fig: 1, words: !!G, strokes: G && G.strokes, flat: G && G.flat };
+    var b = bboxOf(s), o = org(), L = { id: 'k' + Date.now().toString(36) + k + ink.recs.length, ink: s, fig: 1, words: !!G, strokes: G && G.strokes, flat: G && G.flat, box: b, ws: surf().k }; if (G) { G.L = L; L.word = G.word; L.pre = G.pre; L.tried = G.tried; }
     return Promise.resolve(IA().put(L.id, [IA().fig(s, b)], { x0: b.x0 + o[0], x1: b.x1 + o[0], y0: b.y0 + o[1], y1: b.y1 + o[1] })).then(function (ok) { if (ok) { L.sig = IA().get(L.id); ink.recs.push(L); } else ink.live = s.concat(ink.live); if (ink.on) inkFit(); });
   }
-  /* القراءة الأدق في الخلفية: كل ٥ معادلات، والباقي عند الإنهاء */
+  /* القراءة: كل ٥ أسطر، أو بعد ٣ ثوانٍ من توقف الكتابة، أو بزر «حوّل الآن»، والباقي عند الإنهاء */
   function inkSend(all, only) {
-    if (ink.sent || lsGet('hwacc2') !== '1' || ink.off || navigator.onLine === false) return;
-    var q = only || ink.texts.filter(function (G) { return !G.tried; }).concat(ink.recs.filter(function (L) { return (!L.fig || L.words) && L.src !== 'g' && !L.tried; })); if (!q.length || !all && q.length < BATCH) return; q = q.slice(0, all ? 20 : BATCH);
-    var run = ink.run; ink.sent = true; q.forEach(function (L) { L.tried = true; }); inkSay(T('قراءة أدق في الخلفية… أكمل الكتابة', 'Better reading in the background… keep writing'));
+    clearTimeout(ist); if (ink.sent || !inkFar()) return;
+    var q = only || ink.texts.filter(function (G) { return !G.tried; }).concat(ink.recs.filter(function (L) { return (!L.fig || L.words) && L.src !== 'g' && !L.tried; })); if (!q.length) return;
+    if (!all && q.length < BATCH) { ist = setTimeout(function () { inkSend(Date.now() - (ink.last || 0) > 2800 && !ink.cur); }, 3000); return; }
+    q = q.slice(0, all ? 20 : BATCH); ink.want = 0;
+    var run = ink.run, slow; ink.sent = true; q.forEach(function (L) { L.tried = true; }); inkSay(ink.on ? T('جارٍ قراءة خطك… أكمل الكتابة', 'Reading your writing… keep going') : T('جارٍ قراءة خطك، وتحل محله بعد لحظات…', 'Reading your writing; it will be replaced shortly…'));
+    slow = setTimeout(function () { if (run === ink.run) inkPre(q); }, 25000);
     post('/read', { w: writerId(), c: 1, n: q.length, img: sheet(q) }).then(function (r) {
-      if (run !== ink.run) return; ink.sent = false; if (!r.lines) { if (r.e !== 'busy') { ink.off = r.e; inkBar(); } inkSay(SAY[r.e] || SAY.busy); return; }
-      var k = 0, d = 0, P = Promise.resolve(), nt = 0; r.lines.forEach(function (x) {
-        var L = q[x.n - 1]; if (L && L.words) { if (IA().get(L.id) !== L.sig) return; R = parseRead(x.t, true); if (R.tokens.length && IA().swap(L.id, rowItems(R.tree, window.__hwApi))) { L.sig = IA().get(L.id); L.src = 'g'; L.res = R; L.line = x.t; L.text = 1; L.ws = surf().k; } return; } if (L && !L.res) { nt++; P = P.then(function () { return inkText(L, x.t); }); return; } if (!L || L.src === 'g' || ink.recs.indexOf(L) < 0 || L.res.tokens.some(function (t) { return t.fixed; })) return;
-        var g = parseRead(x.t), old = L.res; if (!g.tokens.length) return; align(g, old); L.line = x.t; L.res = g; if (!inkSwap(L)) { L.res = old; return; } L.src = 'g'; k++; g.tokens.forEach(function (t) { if (t.doubt) d++; });
+      clearTimeout(slow); if (run !== ink.run) return; ink.sent = false;
+      if (!r.lines) { if (r.e !== 'busy') { ink.off = r.e; if (ink.on) inkBar(); } return inkPre(ink.off ? q.concat(ink.texts) : q).then(function () { inkSay(SAY[r.e] || SAY.busy); }); }
+      var k = 0, d = 0, P = Promise.resolve(), left = q.slice(); r.lines.forEach(function (x) {
+        var G = q[x.n - 1]; if (!G || left.indexOf(G) < 0) return; left.splice(left.indexOf(G), 1);
+        P = P.then(function () { return inkGot(G, x.t, r.model); }).then(function (L) { if (!L) return; k++; L.res.tokens.forEach(function (t) { if (t.doubt) d++; }); });
       });
-      return P.then(function () { inkSay(k ? T('تمت القراءة الأدق لـ' + String(k).replace(/[0-9]/g, function (c) { return DIGITS[c]; }) + ' معادلة' + (d ? '، والأصفر يحتاج نظرة: المسه لتصحيحه' : ''), 'Better reading done for ' + k + (d ? '; tap a yellow symbol to correct it' : '')) : ''); inkSend(false); });
-    }).catch(function (e) { console.error(e); if (run !== ink.run) return; ink.sent = false; inkSay(T('تعذّر الاتصال بخدمة القراءة. القراءة العادية تعمل.', 'The reading service is unreachable. Normal reading works.')); }).then(function () { if (run === ink.run && !ink.on && !ink.sent) inkFinish(); });
+      return P.then(function () { return inkPre(left); }).then(function () { inkSay(k ? T('تمت القراءة' + (d ? '. والأصفر يحتاج نظرة: المسه لتصحيحه' : ''), 'Done' + (d ? '. Tap a yellow symbol to correct it' : '')) : ''); inkSend(!ink.on || !!ink.want); });
+    }).catch(function (e) { console.error(e); clearTimeout(slow); if (run !== ink.run) return; ink.sent = false; return inkPre(q).then(function () { inkSay(T('تعذّر الاتصال بخدمة القراءة. هذه قراءة مبدئية من محرك المحرر، راجعها.', 'The reading service is unreachable. This is a first reading by the built-in reader; check it.')); }); })
+      .then(function () { if (run === ink.run && !ink.on && !ink.sent) inkFinish(); });
   }
-  /* سطر كلام قرأته الخدمة: يدخل نصًا في مكانه */
-  function inkText(G, t) {
-    if (ink.texts.indexOf(G) < 0 || !G.ink.every(function (q) { return ink.live.indexOf(q) >= 0; })) return; R = parseRead(t, true); if (!R.tokens.length) return;
-    var o = org(), b = G.box, L = { id: 'k' + Date.now().toString(36) + 't' + ink.recs.length, strokes: G.strokes, ink: G.ink, res: R, src: 'g', rec: '', line: t, text: 1, box: b, ws: surf().k };
-    return Promise.resolve(IA().put(L.id, rowItems(R.tree, window.__hwApi), { x0: b.x0 + o[0], x1: b.x1 + o[0], y0: b.y0 + o[1], y1: b.y1 + o[1] })).then(function (ok) { if (!ok) return; L.sig = IA().get(L.id); ink.recs.push(L); G.ink.forEach(function (q) { q.txt = null; }); ink.texts = ink.texts.filter(function (z) { return z !== G; }); ink.live = ink.live.filter(function (q) { return G.ink.indexOf(q) < 0; }); inkFit(); });
+  /* سطر قرأته الخدمة: يحل محل خطه (أو محل القراءة المبدئية أو الرسم الذي بقي بعد الإنهاء) */
+  function inkGot(G, t, by) {
+    var L = G.L || G, g = parseRead(t, !!L.word), txt = L.word || g.tokens.some(function (q) { return q.kind === 'txt'; }), old = L.res; if (!g.tokens.length) return;
+    if (!L.id) return inkPlace(L, g, { src: 'g', line: t, by: by, text: txt ? 1 : 0 });
+    if (L.src === 'g' || ink.recs.indexOf(L) < 0 || old && old.tokens.some(function (q) { return q.fixed; }) || IA().get(L.id) !== L.sig) return;
+    if (old || L.pre) { L.rec = L.rec || recText(old || L.pre); align(g, old || L.pre); } var was = L.prelim; L.res = g; L.prelim = 0; R = g;
+    if (!IA().swap(L.id, txt ? rowItems(g.tree, window.__hwApi) : inkItems(L))) { L.res = old; L.prelim = was; return; }
+    L.sig = IA().get(L.id); L.src = 'g'; L.by = by; L.line = t; L.text = txt ? 1 : 0; inkFit(); return L;
+  }
+  function inkPlace(G, res, x) {
+    if (ink.texts.indexOf(G) < 0 || !G.ink.every(function (q) { return ink.live.indexOf(q) >= 0; })) return Promise.resolve();
+    var o = org(), b = G.box, L = Object.assign({ id: 'k' + Date.now().toString(36) + 't' + ink.recs.length, strokes: G.strokes, ink: G.ink, flat: G.flat, res: res, rec: G.pre ? recText(G.pre) : '', box: b, ws: surf().k, tried: true }, x); if (x.src === 'g' && G.pre) align(res, G.pre); R = res;
+    return Promise.resolve(IA().put(L.id, L.text ? rowItems(res.tree, window.__hwApi) : inkItems(L), { x0: b.x0 + o[0], x1: b.x1 + o[0], y0: b.y0 + o[1], y1: b.y1 + o[1] })).then(function (ok) { if (!ok) return; G.L = L; L.sig = IA().get(L.id); ink.recs.push(L); G.ink.forEach(function (q) { q.txt = null; }); ink.texts = ink.texts.filter(function (z) { return z !== G; }); ink.live = ink.live.filter(function (q) { return G.ink.indexOf(q) < 0; }); inkFit(); return L; });
+  }
+  /* الخدمة لم تُجب: قراءة محرك المحرر تظهر مبدئية، والكلام يبقى بخط صاحبه */
+  function inkPre(q) {
+    return q.reduce(function (p, G) { return p.then(function () {
+      var L = G.L || G; if (L.res || !L.pre) return; if (!L.id) return inkPlace(L, L.pre, { src: 'e', prelim: 1 });
+      if (ink.recs.indexOf(L) < 0 || IA().get(L.id) !== L.sig) return; L.res = L.pre; L.rec = recText(L.pre); L.prelim = 1; if (!inkSwap(L)) L.res = null;
+    }); }, Promise.resolve()).then(function () { if (ink.on && q.length) inkSay(T('هذه قراءة مبدئية من محرك المحرر، راجعها.', 'This is a first reading by the built-in reader; check it.')); });
   }
   /* عند الإنهاء: كلام لم يُقرأ بعد يبقى في الصفحة بخط صاحبه، ثم تحل قراءته محله إن وصلت */
   function inkTextFigs() {
@@ -986,21 +1010,21 @@
     return g.reduce(function (p, G) { return p.then(function () { return inkPutFig(G.ink, 'w', G); }); }, Promise.resolve());
   }
   function inkOpen() {
-    if (!IA()) return; inkBuild(); if (ink.ending) return; if (ink.after) inkFinish(); ink.run = (ink.run || 0) + 1; ink.sent = false; IA().open(); ink.on = true; ink.live = []; ink.recs = []; ink.texts = []; ink.sel = ink.cut = null; ink.marks = {}; ink.off = ''; ink.mode = 'pen'; ink.k = surf().k;
+    if (!IA()) return; inkBuild(); if (ink.ending) return; var again = ink.after && ink.sent && surf().k === ink.k; if (ink.after && !again) inkFinish(); ink.after = false; if (!again) { ink.run = (ink.run || 0) + 1; ink.sent = false; ink.recs = []; ink.marks = {}; ink.off = ''; } IA().open(); ink.on = true; ink.live = []; ink.texts = []; ink.sel = ink.cut = null; ink.mode = 'pen'; ink.k = surf().k;
     document.documentElement.classList.add('inkon'); icv.style.display = ''; bar.style.display = 'flex'; inkBar(); IA().space(); inkFit(); inkBtn();
-    inkSay(T('اكتب على الصفحة مباشرة. تتحول المعادلة عندما تبدأ التالية، أو بزر «حوّل الآن».', 'Write on the page. An equation converts when you start the next one, or with “Convert now”.'));
+    inkSay(T('اكتب على الصفحة مباشرة. يتحول السطر بعد أن تبدأ الذي يليه، أو بزر «حوّل الآن».', 'Write on the page. A line converts after you start the next one, or with “Convert now”.'));
     boot5().catch(function (e) { inkSay(String(e.message || e)); });
     if (lsGet('hwacc2') == null || lsGet('hwsamp') == null) inkSetOpen();
     clearInterval(iiv); iiv = setInterval(function () { if (surf().k !== ink.k) { inkClose(); return; } inkFit(); }, 300);
   }
   /* «إنهاء» يغلق القلم من أول ضغطة: ما لم يُحوَّل يُحوَّل، وما لا يُقرأ يبقى رسمًا، والقراءة الأدق تكمل في الخلفية */
   function inkEnd() {
-    if (ink.ending) return; ink.ending = true; clearInterval(iiv); clearTimeout(itm); document.documentElement.classList.remove('inkon', 'inktight'); iset.hidden = idel.hidden = true; ink.sel = null; bar.style.display = alts.style.display = itok.style.display = 'none'; icv.style.pointerEvents = 'none';
+    if (ink.ending) return; ink.ending = true; clearInterval(iiv); clearTimeout(itm); clearTimeout(ist); document.documentElement.classList.remove('inkon', 'inktight'); iset.hidden = idel.hidden = true; ink.sel = null; bar.style.display = alts.style.display = itok.style.display = 'none'; icv.style.pointerEvents = 'none';
     (ink.mode === 'fig' ? inkFig() : inkSplit(true)).then(function () { return ink.busy; }).then(function () { return inkFig(); }).then(inkTextFigs).catch(function (e) { console.error(e); }).then(function () {
       ink.ending = false; ink.on = false; ink.cur = null; icv.style.display = 'none'; icv.style.pointerEvents = ''; inkSay(''); inkBtn(); ink.after = true; inkSend(true); if (!ink.sent) inkFinish(); });
   }
   function inkClose() { ink.live = []; ink.texts = []; inkEnd(); }
-  function inkShare() { ink.recs.forEach(function (L) { if (L.shared || L.cut || !L.res || L.fig && !L.text) return; var eq = IA().get(L.id); if (eq || L.text && L.ws === 'sheet' /* هناك الكلام نص عادي بلا معرّف */) { L.shared = 1; share(L, eq); } }); }
+  function inkShare() { ink.recs.forEach(function (L) { if (L.shared || L.cut || !L.res) return; var eq = IA().get(L.id); if (eq || L.text && L.ws === 'sheet' /* هناك الكلام نص عادي بلا معرّف */) { L.shared = 1; share(L, eq); } }); }
   window.addEventListener('pagehide', function () { if (ink.on || ink.after) inkShare(); });
   function inkFinish() {
     if (!ink.after) return; ink.after = false; inkShare();
