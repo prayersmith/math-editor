@@ -190,7 +190,7 @@
   function accSay(t) { panel.querySelector('#hwpMsg').textContent = st.textContent = t; }
   function accurate(L) {
     if (!L || L === accNow || L.wait || L.src === 'g') return;
-    if (lsGet('hwacc') !== '1') { accAsk = L; panel.querySelector('#hwpAsk').style.display = 'block'; panel.querySelector('#hwpAsk').scrollIntoView({ block: 'nearest' }); return; }
+    if (lsGet('hwacc2') !== '1') { accAsk = L; panel.querySelector('#hwpAsk').style.display = 'block'; panel.querySelector('#hwpAsk').scrollIntoView({ block: 'nearest' }); return; }
     if (navigator.onLine === false) { accSay('القراءة الأدق تحتاج إلى إنترنت.'); return; }
     L.wait = true; accNext();
   }
@@ -199,7 +199,7 @@
     accNow = L; L.wait = false; L.t0 = Date.now(); render(); panel.querySelector('#hwpMsg').textContent = '';
     var tick = setInterval(function () { var q = out.querySelector('.ln[data-l="' + lines.indexOf(L) + '"] .acc1'); if (q) q.textContent = accTxt(L); }, 1000); ev('acc', { n: 1 });
     function end(t, stop) { clearInterval(tick); accNow = null; if (stop) lines.forEach(function (x) { x.wait = false; }); accSay(t); accNext(); }
-    post('/read', { w: writerId(), n: 1, img: sheet([L]) }).then(function (r) {
+    post('/read', { w: writerId(), c: 1, n: 1, img: sheet([L]) }).then(function (r) {
       if (!r.lines) { end(SAY[r.e] || SAY.busy, true); return; }
       var g = parseRead(r.lines[0].t), d = 0;
       if (lines.indexOf(L) < 0 || !g.tokens.length) { end('تغيّرت الكتابة أثناء القراءة. اضغط «قراءة أدق» مرة أخرى.'); return; }
@@ -256,7 +256,7 @@
     panel = document.createElement('div'); panel.id = 'hwpPanel';
     panel.innerHTML = '<div class="ph"><span>✎ كتابة المعادلة بالقلم</span><small>اكتب المعادلة ثم توقف لحظة. انقر أي رمز لتصحيحه، ثم أدرجها في المحرر.</small><span id="hwpSt" style="font-size:12px;color:#5b6474">جارٍ تحميل النموذج…</span><button id="hwpBig">⛶ تكبير</button><button id="hwpX">✕ إغلاق</button></div>' +
       '<div class="body"><div><canvas id="hwpPad"></canvas><div class="row"><button id="hwpGo">تعرّف الآن</button><button id="hwpUndo">تراجع</button><button id="hwpEr" title="اضغط الزر ثم انقر الرمز الذي تريد حذفه (على الكتابة أو على نتيجة التعرف)">مسح رمز</button><button id="hwpClr">مسح</button><button id="hwpCp" title="ينسخ المعادلات الجديدة فقط منذ آخر نسخ">نسخ التفاصيل</button><button id="hwpCpAll" title="ينسخ السجل المحفوظ كاملاً">نسخ الكل</button></div></div>' +
-      '<div><div id="hwpOut"></div><div class="row"><button class="p" id="hwpIns" disabled>إدراج في المحرر ⏎</button><span style="font-size:12px;color:#5b6474">نسخة تجريبية: تعرّفها مقيس على خط كاتب واحد، وتصحيحاتك تُحفظ في متصفحك فتتعلّم منها.</span></div><div id="hwpMsg" style="font-size:13px;margin-top:6px"></div><div id="hwpAsk"><div>«قراءة أدق» ترسل صورة ما كتبته إلى خدمة Google Gemini لقراءته، وقد يطّلع عليها مراجعون لديها. لا تكتب أسماء طلاب أو بيانات خاصة. هذه الميزة للمعلمين (١٨ سنة فأكثر).</div><div class="row"><button class="p" id="hwpAskY">موافق، اقرأ</button><button id="hwpAskN">إلغاء</button></div></div><label class="sh"><input type="checkbox" id="hwpShare"><span>ساهم بتصحيحاتي في تحسين القارئ (يُحفظ رسم القلم وتصحيحك بلا اسم)</span></label></div></div>';
+      '<div><div id="hwpOut"></div><div class="row"><button class="p" id="hwpIns" disabled>إدراج في المحرر ⏎</button><span style="font-size:12px;color:#5b6474">نسخة تجريبية: تعرّفها مقيس على خط كاتب واحد، وتصحيحاتك تُحفظ في متصفحك فتتعلّم منها.</span></div><div id="hwpMsg" style="font-size:13px;margin-top:6px"></div><div id="hwpAsk"><div>«قراءة أدق» ترسل صورة ما كتبته إلى خدمة Google Gemini، أو إلى Claude من Anthropic عند انشغالها، لقراءته. وقد يطّلع عليها مراجعون لدى Google. لا تكتب أسماء طلاب أو بيانات خاصة. هذه الميزة للمعلمين (١٨ سنة فأكثر).</div><div class="row"><button class="p" id="hwpAskY">موافق، اقرأ</button><button id="hwpAskN">إلغاء</button></div></div><label class="sh"><input type="checkbox" id="hwpShare"><span>ساهم بتصحيحاتي في تحسين القارئ (يُحفظ رسم القلم وتصحيحك بلا اسم)</span></label></div></div>';
     document.body.appendChild(panel);
     alts = document.createElement('div'); alts.id = 'hwpAlts'; document.body.appendChild(alts);
     pad = panel.querySelector('#hwpPad'); ctx = pad.getContext('2d'); out = panel.querySelector('#hwpOut'); st = panel.querySelector('#hwpSt');
@@ -267,7 +267,7 @@
     panel.querySelector('#hwpUndo').onclick = function () { ev('undo', { n: strokes.length }); strokes.pop(); redraw(); if (strokes.length) recognize(); else { res = null; lines = []; render(); } };
     panel.querySelector('#hwpEr').onclick = function () { setErase(!eraseMode); };
     panel.querySelector('#hwpIns').onclick = insert;
-    panel.querySelector('#hwpAskY').onclick = function () { lsSet('hwacc', '1'); panel.querySelector('#hwpAsk').style.display = 'none'; accurate(accAsk); };
+    panel.querySelector('#hwpAskY').onclick = function () { lsSet('hwacc2', '1'); panel.querySelector('#hwpAsk').style.display = 'none'; accurate(accAsk); };
     panel.querySelector('#hwpAskN').onclick = function () { panel.querySelector('#hwpAsk').style.display = 'none'; };
     panel.querySelector('#hwpShare').checked = lsGet('hwshare') === '1';
     panel.querySelector('#hwpShare').onchange = function () { lsSet('hwshare', this.checked ? '1' : '0'); };
@@ -747,7 +747,7 @@
       var b = e.target.closest('button'); if (!b) return; var k = b.dataset.k; alts.style.display = itok.style.display = 'none';
       if (k === 'pen' || k === 'era' || k === 'fig') inkMode(k); else if (k === 'undo') inkUndo(); else if (k === 'now') inkNow(); else if (k === 'end') inkEnd(); else if (k === 'set') { var q = bar.querySelector('#inkSet'); q.hidden = !q.hidden; }
     });
-    bar.addEventListener('change', function (e) { if (e.target.id === 'inkAcc') { lsSet('hwacc', e.target.checked ? '1' : '0'); if (e.target.checked) { ink.off = ''; inkSend(false); } } if (e.target.id === 'inkShare') lsSet('hwshare', e.target.checked ? '1' : '0'); });
+    bar.addEventListener('change', function (e) { if (e.target.id === 'inkAcc') { lsSet('hwacc2', e.target.checked ? '1' : '0'); if (e.target.checked) { ink.off = ''; inkSend(false); } } if (e.target.id === 'inkShare') lsSet('hwshare', e.target.checked ? '1' : '0'); });
     icv.addEventListener('pointerdown', inkDown); icv.addEventListener('pointermove', inkMove); icv.addEventListener('pointerup', inkUp); icv.addEventListener('pointercancel', inkUp);
     icv.addEventListener('wheel', function (e) { e.preventDefault(); inkScroll(e.deltaX, e.deltaY); }, { passive: false });
     window.addEventListener('scroll', function () { if (ink.on) inkFit(); }, true); window.addEventListener('resize', function () { if (ink.on) inkFit(); });
@@ -762,8 +762,8 @@
     bar.style.direction = T('rtl', 'ltr');
     bar.innerHTML = b('pen', '✎ ' + T('قلم', 'Pen'), m('pen')) + b('era', '⌫ ' + T('ممحاة', 'Eraser'), m('era')) + b('fig', '✏ ' + T('رسم حر', 'Drawing'), m('fig')) + b('undo', '↶ ' + T('تراجع', 'Undo')) +
       b('now', ink.mode === 'fig' ? T('أدرج الرسم', 'Insert drawing') : T('حوّل الآن', 'Convert now'), ' class="p"') + b('set', '⚙', ' aria-label="' + T('إعدادات القلم', 'Pen settings') + '"') + b('end', T('إنهاء', 'Done')) +
-      '<div id="inkSay" role="status"></div><div id="inkSet" hidden><label><input type="checkbox" id="inkAcc"' + (lsGet('hwacc') === '1' ? ' checked' : '') + '><span><b>' + T('قراءة أدق أثناء الكتابة', 'Better reading while you write') + '</b><br>' +
-      T('تُرسل صورة ما تكتبه إلى خدمة Google Gemini لقراءته، وقد يطّلع عليها مراجعون لديها. لا تكتب أسماء طلاب أو بيانات خاصة. للمعلمين (١٨ سنة فأكثر).', 'Sends a picture of what you write to Google Gemini, where reviewers may see it. Do not write student names or private data. For teachers (18+).') + '</span></label>' +
+      '<div id="inkSay" role="status"></div><div id="inkSet" hidden><label><input type="checkbox" id="inkAcc"' + (lsGet('hwacc2') === '1' ? ' checked' : '') + '><span><b>' + T('قراءة أدق أثناء الكتابة', 'Better reading while you write') + '</b><br>' +
+      T('تُرسل صورة ما تكتبه إلى خدمة Google Gemini، أو إلى Claude من Anthropic عند انشغالها، لقراءته. وقد يطّلع عليها مراجعون لدى Google. لا تكتب أسماء طلاب أو بيانات خاصة. للمعلمين (١٨ سنة فأكثر).', 'Sends a picture of what you write to Google Gemini, or to Claude (Anthropic) when it is busy. Reviewers at Google may see it. Do not write student names or private data. For teachers (18+).') + '</span></label>' +
       '<label><input type="checkbox" id="inkShare"' + (lsGet('hwshare') === '1' ? ' checked' : '') + '><span>' + T('ساهم بتصحيحاتي في تحسين القارئ (يُحفظ رسم القلم وتصحيحك بلا اسم)', 'Share my corrections to improve the reader (pen strokes and corrections, no name)') + '</span></label></div>';
   }
   function inkMode(k) { if (ink.mode === 'fig' && k !== 'fig' && ink.live.length) inkFig(); ink.mode = k; icv.style.cursor = k === 'era' ? 'cell' : 'crosshair'; inkBar(); }
@@ -807,7 +807,7 @@
     var L = ink.recs.filter(function (q) { return q.id === h.id; })[0]; if (!L) return false; inkList(L, h.r); return true;
   }
   function inkList(L, r) {
-    R = L.res; itok._L = L; itok.innerHTML = '<div>' + node(R.tree) + '</div>' + (L.src !== 'g' && lsGet('hwacc') === '1' ? '<button type="button">' + T('قراءة أدق', 'Better reading') + '</button>' : ''); if (!r) return;
+    R = L.res; itok._L = L; itok.innerHTML = '<div>' + node(R.tree) + '</div>' + (L.src !== 'g' && lsGet('hwacc2') === '1' ? '<button type="button">' + T('قراءة أدق', 'Better reading') + '</button>' : ''); if (!r) return;
     itok.style.display = 'block'; itok.style.left = Math.max(8, Math.min(innerWidth - itok.offsetWidth - 8, r.left)) + 'px'; itok.style.top = Math.max(8, r.top - itok.offsetHeight - 8) + 'px';
   }
   function inkIdle() { clearTimeout(itm); itm = setTimeout(function () { inkSplit(false); }, 900); }
@@ -889,10 +889,10 @@
   }
   /* القراءة الأدق في الخلفية: كل ٥ معادلات، والباقي عند الإنهاء */
   function inkSend(all, only) {
-    if (ink.sent || lsGet('hwacc') !== '1' || ink.off || navigator.onLine === false) return;
+    if (ink.sent || lsGet('hwacc2') !== '1' || ink.off || navigator.onLine === false) return;
     var q = only || ink.recs.filter(function (L) { return !L.fig && L.src !== 'g' && !L.tried; }); if (!q.length || !all && q.length < BATCH) return; q = q.slice(0, all ? 20 : BATCH);
     ink.sent = true; q.forEach(function (L) { L.tried = true; }); inkSay(T('قراءة أدق في الخلفية… أكمل الكتابة', 'Better reading in the background… keep writing'));
-    post('/read', { w: writerId(), n: q.length, img: sheet(q) }).then(function (r) {
+    post('/read', { w: writerId(), c: 1, n: q.length, img: sheet(q) }).then(function (r) {
       ink.sent = false; if (!r.lines) { if (r.e !== 'busy') ink.off = r.e; inkSay(SAY[r.e] || SAY.busy); return; }
       var k = 0, d = 0; r.lines.forEach(function (x) {
         var L = q[x.n - 1]; if (!L || L.src === 'g' || ink.recs.indexOf(L) < 0 || L.res.tokens.some(function (t) { return t.fixed; })) return;
