@@ -156,22 +156,29 @@
     return cv.toDataURL('image/png').split(',')[1];
   }
   var SAY = { region: 'القراءة الأدق غير متاحة في بلدك. القراءة العادية تعمل كالمعتاد.', limit: 'وصلت إلى حد اليوم من القراءة الأدق. القراءة العادية تعمل، وتعود الحصة غداً.', quota: 'انتهت حصة اليوم المشتركة. القراءة العادية تعمل، وتعود الحصة غداً.', busy: 'الخدمة مشغولة الآن. جرّب بعد قليل.', big: 'الصفحة كبيرة. اقرأها على دفعتين.' };
-  var accBusy = false;
-  function accUI() { var b = panel.querySelector('#hwpAcc'); b.disabled = accBusy || !lines.some(function (L) { return L.src !== 'g'; }); b.textContent = accBusy ? 'جارٍ القراءة الأدق…' : 'قراءة أدق'; }
-  function accurate() {
-    var accMsg = panel.querySelector('#hwpMsg');
-    if (accBusy || !lines.length) return;
-    if (lsGet('hwacc') !== '1') { panel.querySelector('#hwpAsk').style.display = 'block'; panel.querySelector('#hwpAsk').scrollIntoView({ block: 'nearest' }); return; }
-    if (navigator.onLine === false) { accMsg.textContent = st.textContent = 'القراءة الأدق تحتاج إلى إنترنت.'; return; }
-    var ls = lines.filter(function (L) { return L.src !== 'g'; }).slice(0, 20); if (!ls.length) return;
-    accBusy = true; accUI(); accMsg.textContent = ''; var t0 = Date.now(), tick = setInterval(function () { if (!accBusy) { clearInterval(tick); return; } panel.querySelector('#hwpAcc').textContent = 'جارٍ القراءة الأدق… ' + Math.round((Date.now() - t0) / 1000) + ' ث'; }, 1000); ev('acc', { n: ls.length });
-    post('/read', { w: writerId(), n: ls.length, img: sheet(ls) }).then(function (r) {
-      accBusy = false;
-      if (!r.lines) { accMsg.textContent = st.textContent = SAY[r.e] || SAY.busy; accUI(); return; }
-      var k = 0, d = 0;
-      r.lines.forEach(function (x) { var L = ls[x.n - 1]; if (!L || L.src === 'g' || lines.indexOf(L) < 0) return; var g = parseRead(x.t); if (!g.tokens.length) return; align(g, L.res); L.rec = L.rec || recText(L.res); L.res = g; L.src = 'g'; k++; g.tokens.forEach(function (t) { if (t.doubt) d++; }); });
-      render(); accMsg.textContent = st.textContent = k ? 'قراءة أدق: ' + k + ' سطر' + (k < ls.length ? ' من ' + ls.length + ' (اضغط مرة أخرى للباقي)' : '') + (d ? '، و' + d + ' رمز أصفر يحتاج نظرة' : '') + (r.left != null ? ' — بقي لك اليوم ' + r.left : '') : 'تغيّرت الكتابة أثناء القراءة. اضغط «قراءة أدق» مرة أخرى.';
-    }).catch(function () { accBusy = false; accUI(); accMsg.textContent = st.textContent = 'تعذّر الاتصال بخدمة القراءة. القراءة العادية تعمل.'; });
+  /* كل معادلة تُرسل وحدها من زرها، وما يُضغط أثناء القراءة ينتظر دوره */
+  var accNow = null, accAsk = null;
+  function accTxt(L) { return L === accNow ? 'جارٍ القراءة… ' + Math.round((Date.now() - L.t0) / 1000) + ' ث' : L.wait ? 'في الدور' : 'قراءة أدق'; }
+  function accBtn(L) { return L.src === 'g' ? '' : '<button class="acc1" title="يقرأ هذه المعادلة وحدها بنموذج أدق عبر الإنترنت"' + (L === accNow || L.wait ? ' disabled' : '') + '>' + accTxt(L) + '</button>'; }
+  function accSay(t) { panel.querySelector('#hwpMsg').textContent = st.textContent = t; }
+  function accurate(L) {
+    if (!L || L === accNow || L.wait || L.src === 'g') return;
+    if (lsGet('hwacc') !== '1') { accAsk = L; panel.querySelector('#hwpAsk').style.display = 'block'; panel.querySelector('#hwpAsk').scrollIntoView({ block: 'nearest' }); return; }
+    if (navigator.onLine === false) { accSay('القراءة الأدق تحتاج إلى إنترنت.'); return; }
+    L.wait = true; accNext();
+  }
+  function accNext() {
+    var L = !accNow && lines.filter(function (x) { return x.wait; })[0]; if (!L) { render(); return; }
+    accNow = L; L.wait = false; L.t0 = Date.now(); render(); panel.querySelector('#hwpMsg').textContent = '';
+    var tick = setInterval(function () { var q = out.querySelector('.ln[data-l="' + lines.indexOf(L) + '"] .acc1'); if (q) q.textContent = accTxt(L); }, 1000); ev('acc', { n: 1 });
+    function end(t, stop) { clearInterval(tick); accNow = null; if (stop) lines.forEach(function (x) { x.wait = false; }); accSay(t); accNext(); }
+    post('/read', { w: writerId(), n: 1, img: sheet([L]) }).then(function (r) {
+      if (!r.lines) { end(SAY[r.e] || SAY.busy, true); return; }
+      var g = parseRead(r.lines[0].t), d = 0;
+      if (lines.indexOf(L) < 0 || !g.tokens.length) { end('تغيّرت الكتابة أثناء القراءة. اضغط «قراءة أدق» مرة أخرى.'); return; }
+      align(g, L.res); L.rec = L.rec || recText(L.res); L.res = g; L.src = 'g'; alts.style.display = 'none'; g.tokens.forEach(function (t) { if (t.doubt) d++; });
+      end('تمت القراءة الأدق للمعادلة ' + (lines.indexOf(L) + 1) + (d ? '، و' + d + ' رمز أصفر يحتاج نظرة' : '') + (r.left != null ? ' — بقي لك اليوم ' + r.left : ''));
+    }).catch(function (e) { console.error(e); end('تعذّر الاتصال بخدمة القراءة. القراءة العادية تعمل.', true); });
   }
   function recText(r) { return r.tokens.map(function (t) { return t.from0 || t.label; }).join(' '); }
   /* المساهمة: خطوط القلم مع تصحيح المعلم بيده فقط، ولا تُرسل قراءة الخدمة نفسها */
@@ -206,7 +213,7 @@
       '#hwpPanel .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px}' +
       '#hwpPanel .frac>.n{border-bottom:2px solid #1b2230;padding:0 6px}#hwpPanel .frac>.d{padding:0 6px}' +
       '#hwpPanel .rad{display:inline-block;border-top:2px solid #1b2230;padding:0 4px;margin-right:2px}' +
-      '#hwpPanel .ln{border-bottom:1px dashed #d3d9e1;padding:2px 0;font-size:28px;line-height:1.8}#hwpPanel .ln:last-child{border-bottom:0}' +
+      '#hwpPanel .ln{border-bottom:1px dashed #d3d9e1;padding:2px 0;font-size:28px;line-height:1.8}#hwpPanel .ln:last-child{border-bottom:0}#hwpPanel .acc1{float:left;font-size:13px;line-height:1.5;padding:4px 10px;margin:10px 6px 0 0}' +
       '#hwpPanel .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}' +
       '#hwpAlts{position:fixed;z-index:9999;background:#fff;border:1px solid #9bb;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);padding:8px;max-width:330px;direction:rtl;display:none}' +
       '#hwpAlts b{display:inline-block;min-width:36px;text-align:center;margin:2px;padding:3px 8px;border:2px solid #ccd;border-radius:8px;font-size:20px;cursor:pointer;font-weight:400}' +
@@ -222,7 +229,7 @@
     panel = document.createElement('div'); panel.id = 'hwpPanel';
     panel.innerHTML = '<div class="ph"><span>✎ كتابة المعادلة بالقلم</span><small>اكتب المعادلة ثم توقف لحظة. انقر أي رمز لتصحيحه، ثم أدرجها في المحرر.</small><span id="hwpSt" style="font-size:12px;color:#5b6474">جارٍ تحميل النموذج…</span><button id="hwpBig">⛶ تكبير</button><button id="hwpX">✕ إغلاق</button></div>' +
       '<div class="body"><div><canvas id="hwpPad"></canvas><div class="row"><button id="hwpGo">تعرّف الآن</button><button id="hwpUndo">تراجع</button><button id="hwpEr" title="اضغط الزر ثم انقر الرمز الذي تريد حذفه (على الكتابة أو على نتيجة التعرف)">مسح رمز</button><button id="hwpClr">مسح</button><button id="hwpCp" title="ينسخ المعادلات الجديدة فقط منذ آخر نسخ">نسخ التفاصيل</button><button id="hwpCpAll" title="ينسخ السجل المحفوظ كاملاً">نسخ الكل</button></div></div>' +
-      '<div><div id="hwpOut"></div><div class="row"><button class="p" id="hwpIns" disabled>إدراج في المحرر ⏎</button><button id="hwpAcc" disabled title="يقرأ الصفحة كاملة بنموذج أدق عبر الإنترنت">قراءة أدق</button><span style="font-size:12px;color:#5b6474">نسخة تجريبية: تعرّفها مقيس على خط كاتب واحد، وتصحيحاتك تُحفظ في متصفحك فتتعلّم منها.</span></div><div id="hwpMsg" style="font-size:13px;margin-top:6px"></div><div id="hwpAsk"><div>«قراءة أدق» ترسل صورة ما كتبته إلى خدمة Google Gemini لقراءته، وقد يطّلع عليها مراجعون لديها. لا تكتب أسماء طلاب أو بيانات خاصة. هذه الميزة للمعلمين (١٨ سنة فأكثر).</div><div class="row"><button class="p" id="hwpAskY">موافق، اقرأ</button><button id="hwpAskN">إلغاء</button></div></div><label class="sh"><input type="checkbox" id="hwpShare"><span>ساهم بتصحيحاتي في تحسين القارئ (يُحفظ رسم القلم وتصحيحك بلا اسم)</span></label></div></div>';
+      '<div><div id="hwpOut"></div><div class="row"><button class="p" id="hwpIns" disabled>إدراج في المحرر ⏎</button><span style="font-size:12px;color:#5b6474">نسخة تجريبية: تعرّفها مقيس على خط كاتب واحد، وتصحيحاتك تُحفظ في متصفحك فتتعلّم منها.</span></div><div id="hwpMsg" style="font-size:13px;margin-top:6px"></div><div id="hwpAsk"><div>«قراءة أدق» ترسل صورة ما كتبته إلى خدمة Google Gemini لقراءته، وقد يطّلع عليها مراجعون لديها. لا تكتب أسماء طلاب أو بيانات خاصة. هذه الميزة للمعلمين (١٨ سنة فأكثر).</div><div class="row"><button class="p" id="hwpAskY">موافق، اقرأ</button><button id="hwpAskN">إلغاء</button></div></div><label class="sh"><input type="checkbox" id="hwpShare"><span>ساهم بتصحيحاتي في تحسين القارئ (يُحفظ رسم القلم وتصحيحك بلا اسم)</span></label></div></div>';
     document.body.appendChild(panel);
     alts = document.createElement('div'); alts.id = 'hwpAlts'; document.body.appendChild(alts);
     pad = panel.querySelector('#hwpPad'); ctx = pad.getContext('2d'); out = panel.querySelector('#hwpOut'); st = panel.querySelector('#hwpSt');
@@ -233,8 +240,7 @@
     panel.querySelector('#hwpUndo').onclick = function () { ev('undo', { n: strokes.length }); strokes.pop(); redraw(); if (strokes.length) recognize(); else { res = null; lines = []; render(); } };
     panel.querySelector('#hwpEr').onclick = function () { setErase(!eraseMode); };
     panel.querySelector('#hwpIns').onclick = insert;
-    panel.querySelector('#hwpAcc').onclick = accurate;
-    panel.querySelector('#hwpAskY').onclick = function () { lsSet('hwacc', '1'); panel.querySelector('#hwpAsk').style.display = 'none'; accurate(); };
+    panel.querySelector('#hwpAskY').onclick = function () { lsSet('hwacc', '1'); panel.querySelector('#hwpAsk').style.display = 'none'; accurate(accAsk); };
     panel.querySelector('#hwpAskN').onclick = function () { panel.querySelector('#hwpAsk').style.display = 'none'; };
     panel.querySelector('#hwpShare').checked = lsGet('hwshare') === '1';
     panel.querySelector('#hwpShare').onchange = function () { lsSet('hwshare', this.checked ? '1' : '0'); };
@@ -314,10 +320,10 @@
     return groups.map(function (g) { return g.m.sort(function (a, b) { return a - b; }); });
   }
     function render() {
-    if (!lines.length) { out.innerHTML = ''; panel.querySelector('#hwpIns').disabled = true; accUI(); return; }
-    out.innerHTML = lines.map(function (L, li) { R = L.res; return '<div class="ln" data-l="' + li + '">' + node(R.tree) + '</div>'; }).join('');
+    if (!lines.length) { out.innerHTML = ''; panel.querySelector('#hwpIns').disabled = true; return; }
+    out.innerHTML = lines.map(function (L, li) { R = L.res; return '<div class="ln" data-l="' + li + '">' + accBtn(L) + node(R.tree) + '</div>'; }).join('');
     panel.querySelector('#hwpIns').disabled = false;
-    panel.querySelector('#hwpIns').textContent = lines.length > 1 ? 'إدراج ' + lines.length + ' معادلات في المحرر ⏎' : 'إدراج في المحرر ⏎'; accUI();
+    panel.querySelector('#hwpIns').textContent = lines.length > 1 ? 'إدراج ' + lines.length + ' معادلات في المحرر ⏎' : 'إدراج في المحرر ⏎';
   }
   function recognize() {
     clearTimeout(timer);
@@ -333,6 +339,7 @@
     }).catch(function (e) { if (my === recSeq) { st.textContent = 'خطأ: ' + (e.message || e); console.error(e); } });
   }
   function onTok(e) {
+    var ab = e.target.closest('.acc1'); if (ab) { accurate(lines[+ab.closest('.ln').dataset.l]); return; }
     var el = e.target.closest('.tok'); if (!el || !lines.length) return;
     if (eraseMode) { var l0 = +el.closest('.ln').dataset.l, L0 = lines[l0], t0 = L0.res.tokens[+el.dataset.i]; if (!t0.strokes.length) { st.textContent = 'انقر الرمز على لوحة الكتابة لمسحه.'; return; } removeStrokes(t0.strokes.map(function (k) { return L0.ids[k]; }), t0.label); return; }
     var li = +el.closest('.ln').dataset.l, i = +el.dataset.i, t = lines[li].res.tokens[i], seen = {}, list = [];
