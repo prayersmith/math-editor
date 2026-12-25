@@ -45,6 +45,32 @@
     if (farY > s.y0 + 0.35 * s.h) return null;
     return { side, topY: s.y0, bx0: tx0, bx1: tx1 };
   }
+  /* علامة الجذر بمسار القلم (٢٥ ديسمبر ٢٠٢٦): ذيل يمين، فأدنى نقطة، فساق شبه رأسية، فخط علوي يسارًا فوق ما تحته. ولو كانت العلامة ضيقة فوق رمز واحد.
+     ٧ بلا خط علوي، و٦ بلا ذيل، فلا تختلطان بها. والكتابة اللاتينية صورتها المعكوسة. */
+  function signInfo(s, open) {
+    for (const f of [1, -1]) {   // 1: عربية، -1: لاتينية
+      let p = s.pts.map(q => [f * q[0], q[1]]); if (p.length < 6 || s.h <= 0) continue;
+      if (p[0][0] < p[p.length - 1][0]) p = p.slice().reverse();   // من الذيل إلى طرف الخط
+      const h = s.h, n = p.length; let lo = 0; for (let i = 1; i < n; i++) if (p[i][1] > p[lo][1]) lo = i;
+      const low = p[lo]; let ty = low[1], tx = low[0]; for (let i = 0; i < lo; i++) { ty = Math.min(ty, p[i][1]); tx = Math.max(tx, p[i][0]); }
+      if (low[1] - ty < 0.1 * h || tx - low[0] < 0.05 * h || tx - low[0] > 1.1 * h) continue;                 // الذيل
+      let up = -1; for (let i = lo; i < n; i++) if (p[i][1] <= s.y0 + 0.25 * h) { up = i; break; }
+      if (up < 0 || Math.abs(p[up][0] - low[0]) > 0.65 * h) continue;                                         // الساق
+      const end = p[n - 1], reach = p[up][0] - end[0];
+      if (open) { if (reach > 0.5 * h) continue; return { side: f > 0 ? 'right' : 'left', f, topY: s.y0, vx: f * p[up][0] }; }   // ساق وحدها تنتظر خطًا
+      let mn = 1e18, sag = 0; for (let i = up; i < n; i++) { mn = Math.min(mn, p[i][0]); sag = Math.max(sag, p[i][1] - s.y0); }
+      if (reach < 0.3 * h || end[0] - mn > 0.15 * h || sag > 0.42 * h) continue;                              // الخط العلوي
+      return { side: f > 0 ? 'right' : 'left', strong: true, topY: s.y0, vx: f * p[up][0], bx0: Math.min(f * end[0], f * p[up][0]), bx1: Math.max(f * end[0], f * p[up][0]) };
+    }
+    return null;
+  }
+  /* العلامة بضربتين: ذيل وساق، ثم خط علوي مستقل */
+  function joinSigns(infos) {
+    for (const v of infos.slice()) { if (v.root && v.root.strong || v.gone) continue; const o = signInfo(v, true); if (!o) continue;
+      const b = infos.find(b => b !== v && !b.gone && b.h < 0.35 * v.h && b.w > 0.4 * v.h && Math.abs(b.cy - v.y0) < 0.3 * v.h && (o.f > 0 ? b.x1 > o.vx - 0.45 * v.h && b.x1 < v.x1 + 0.2 * v.h && b.x0 < v.x0 : b.x0 < o.vx + 0.45 * v.h && b.x0 > v.x0 - 0.2 * v.h && b.x1 > v.x1) && infos.some(m => m !== v && m !== b && m.cx > b.x0 && m.cx < b.x1 && m.cy > b.y1 && m.cy < v.y1 + 0.3 * v.h));
+      if (!b) continue; b.gone = true; Object.assign(v, bboxOf([v, b])); v.ids = [v.id, b.id]; v.bar = false; v.root = { side: o.side, strong: true, topY: v.y0, vx: o.vx, bx0: b.x0, bx1: b.x1 }; }
+    for (let i = infos.length - 1; i >= 0; i--) if (infos[i].gone) infos.splice(i, 1);
+  }
   /* يُسقط الشواذّ الطويلة جداً (أقواس المجموعات { }) من حساب المرجع: ارتفاعها أكثر من ضعفين ونصف الوسيط، ما دام الباقي ٥ رموز فأكثر */
   function trimTall(hs) {
     const core = hs.filter(h => h >= 8).sort((a, b) => a - b);
@@ -118,10 +144,10 @@
         for (const m of items) {
           if (m === s || claimed.has(m)) continue;
           const tol = (!m.bar && m.w >= 0.8 * ref && s.w >= 3 * ref) ? Math.min(0.2 * m.w, 0.3 * ref) : 0;
-          const inside = m.cx >= s.x0 - tol && m.cx <= s.x1 + tol && m.cy > s.y0 + 0.15 * s.h && m.cy < s.y1 + 0.3 * m.h;
+          const inside = ri.strong ? (left ? m.cx > ri.vx - 0.15 * m.w && Math.min(m.x1, s.x1) - Math.max(m.x0, ri.vx) >= 0.3 * m.w : m.cx < ri.vx + 0.15 * m.w && Math.min(m.x1, ri.vx) - Math.max(m.x0, s.x0) >= 0.3 * m.w) && m.cy > s.y0 && m.cy < s.y1 + 0.35 * m.h && !(m.root && m.root.strong && m.w > s.w) : m.cx >= s.x0 - tol && m.cx <= s.x1 + tol && m.cy > s.y0 + 0.15 * s.h && m.cy < s.y1 + 0.3 * m.h;
           if (inside) { body.push(m); continue; }
           const nearX = left ? (m.cx >= s.x0 - 1.4 * ref && m.cx <= s.x0 + 0.25 * s.w) : (m.cx <= s.x1 + 1.4 * ref && m.cx >= s.x1 - 0.25 * s.w);
-          if (nearX && m.cy < s.y0 + 0.4 * s.h && m.h < 0.65 * ref && m.h < 0.6 * s.h) idxs.push(m);
+          if (nearX && !(ri.strong && (m.bar || m.y1 > s.y0 + 0.6 * s.h || dotLike(m, ref) || (left ? m.x0 > ri.vx : m.x1 < ri.vx))) && m.cy < s.y0 + 0.4 * s.h && m.h < 0.65 * ref && m.h < 0.6 * s.h) idxs.push(m);
         }
         if (!body.length) continue;
         body.concat(idxs).forEach(m => claimed.add(m)); claimed.add(s);
@@ -129,7 +155,7 @@
         nodes.push({
           type: 'root', body: analyzeLevel(body, opt, depth + 1),
           index: idxs.length ? analyzeLevel(idxs, opt, depth + 1) : null,
-          sign: s, bbox: bboxOf(all), strokes: all.map(q => q.id)
+          sign: s, strong: !!ri.strong, signIds: s.ids || [s.id], bbox: bboxOf(all), strokes: [].concat(...all.map(q => q.ids || [q.id]))
         });
       }
     }
@@ -276,7 +302,8 @@
     opt = opt || {};
     const infos = [];
     strokes.forEach((pts, i) => { if (pts && pts.length) infos.push(mkInfo(pts, i)); });
-    for (const s of infos) { s.bar = isBar(s); s.root = s.bar ? null : rootInfo(s); }
+    for (const s of infos) { s.bar = isBar(s); s.root = s.bar ? null : signInfo(s) || rootInfo(s); }
+    joinSigns(infos);
     /* نقرة بنقطة واحدة ملاصقة لخط أفقي بلا نقطة مقابلة ليست نقطة ÷ بل لمسة عابرة: تُهمل */
     {
       const rf = refHeight(infos), gone = new Set();
@@ -294,6 +321,6 @@
     }
     return analyzeLevel(infos, opt, 0);
   }
-  const API = { analyze, groupSymbols, _trimTall: trimTall, _heightsNoBars: heightsNoBars, _isBar: isBar, _rootInfo: rootInfo, _mkInfo: mkInfo };
+  const API = { analyze, groupSymbols, _trimTall: trimTall, _heightsNoBars: heightsNoBars, _isBar: isBar, _rootInfo: rootInfo, _signInfo: signInfo, _mkInfo: mkInfo };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.StructEngine = API;
 })(typeof self !== 'undefined' ? self : this);

@@ -25,7 +25,7 @@
       if (node.type === 'sym') { addRun(node.strokes); return out; }
       if (node.type === 'script') { pieces(node.base, out, noInline); if (node.sup && node.sup.length) out.push({ sup: node.sup });
         if (node.sub && node.sub.length) { const ids = []; node.sub.forEach(k => ids.push(...strokesOf(k))); addRun(ids); } return out; }
-      if (!noInline && node.type === 'root' && !node.index && simple(node.body)) { addRun(node.strokes); return out; }
+      if (!noInline && node.type === 'root' && !node.strong && !node.index && simple(node.body)) { addRun(node.strokes); return out; }
       out.push({ node }); return out;
     }
     async function readSeq(node, st, toks, noInline) {
@@ -48,7 +48,7 @@
           items.push({ t: 'sup', base, sup: { t: 'seq', items: supItems } }); }
         else { const n = p.node;
           if (n.type === 'frac') items.push({ t: 'frac', num: await readSeq(n.num, st, toks, noInline), den: await readSeq(n.den, st, toks, noInline) });
-          else if (n.type === 'root') items.push({ t: 'root', body: await readSeq(n.body, st, toks, noInline) });
+          else if (n.type === 'root') items.push({ t: 'root', body: await readSeq(n.body, st, toks, noInline), index: n.index ? await readSeq(n.index, st, toks, noInline) : null });
           else items.push(...(await readSeq(n, st, toks, noInline)).items); } }
       return fold({ t: 'seq', items }, toks);
     }
@@ -62,7 +62,7 @@
       case 'seq': return n.items.map(k => text(k, toks)).join('');
       case 'sym': return toks[n.i].ch;
       case 'frac': return text(n.num, toks) + '/' + text(n.den, toks);
-      case 'root': return '√' + text(n.body, toks);
+      case 'root': return '√' + (n.index ? '[' + text(n.index, toks) + ']' : '') + text(n.body, toks);
       case 'sup': return text(n.base, toks) + '^' + text(n.sup, toks); } return ''; }
     const hasRoot = n => n && (n.type === 'root' || (n.items || []).some(hasRoot) || ['base', 'num', 'den', 'body'].some(k => hasRoot(n[k])) || (n.sup || []).some(hasRoot));
     const outRoot = n => n && (n.t === 'root' || (n.items || []).some(outRoot) || ['base', 'num', 'den', 'body', 'sup'].some(k => outRoot(n[k])));
@@ -85,9 +85,25 @@
       seq.items = out;
       for (const it of seq.items) { if (it.type === 'frac') { validate(it.num); validate(it.den); } if (it.type === 'root') validate(it.body); if (it.type === 'script') (it.sup || []).forEach(validate); }
     }
+    // سطر فيه رموز وجذور بسيطة فقط: تُرفع علامات الجذر فيقرأ النموذج السطر كأنه بلا جذور، ثم يعود كل رمز إلى مكانه تحت علامته أو خارجها
+    async function readRoots(g, st) {
+      const its = g.items || [], at = new Map(), rest = []; if (!its.some(n => n.type === 'root' && n.strong)) return null;
+      for (const n of its) { if (n.type === 'sym') { rest.push(...n.strokes); continue; } if (n.type !== 'root' || !n.strong || !simple(n.body)) return null; const b = strokesOf(n.body); b.forEach(k => at.set(k, n)); rest.push(...b); }
+      const toks = [], items = [], got = new Map(), c = await lab(st, rest);
+      const DG = '٠١٢٣٤٥٦٧٨٩', cx = k => { let a = 1e18, b = -1e18; for (const p of st[k]) { a = Math.min(a, p[0]); b = Math.max(b, p[0]); } return (a + b) / 2; };
+      // العدد لا ينقسم: خانة ملاصقة يسار ما تحت العلامة تدخل تحتها ولو قصُر الخط العلوي
+      for (let i = c.length - 2; i >= 0; i--) { const n = at.get(c[i + 1].sid); if (n && !at.has(c[i].sid) && DG.includes(c[i].ch) && DG.includes(c[i + 1].ch) && cx(c[i].sid) < cx(c[i + 1].sid)) at.set(c[i].sid, n); }
+      for (const x of c) { const n = at.get(x.sid); toks.push({ ch: x.ch, conf: x.conf, alts: x.alts, strokes: [x.sid] }); const it = { t: 'sym', i: toks.length - 1 };
+        if (!n) { items.push(it); continue; } let r = got.get(n); if (!r) { r = { t: 'root', body: { t: 'seq', items: [] }, index: null }; got.set(n, r); items.push(r); } r.body.items.push(it); }
+      for (const n of its) if (n.type === 'root') { if (!got.get(n)) return null; if (n.index) got.get(n).index = await readSeq(n.index, st, toks, false); }
+      // المعامل قبل الجذر (٣√٥): النموذج يقرأ خانات العدد من اليسار، فيعود المعامل إلى يمين الجذر
+      for (const n of its) { const r = got.get(n); if (!r) continue; let i = items.indexOf(r), j = i + 1; while (j < items.length && items[j].t === 'sym' && DG.includes(toks[items[j].i].ch) && cx(toks[items[j].i].strokes[0]) > n.bbox.cx) j++; if (j > i + 1) items.splice(i, j - i, ...items.slice(i + 1, j), r); }
+      const tree = { t: 'seq', items }; return { tokens: toks, tree, text: text(tree, toks) };
+    }
     async function read(strokes) {
       const st = strokes.map(s => s.map(p => [p[0], p[1]]));
       const g = SE.analyze(st, {}); validate(g);
+      const rr = await readRoots(g, st); if (rr) return rr;
       const structured = n => n && ((n.type === 'frac') || (n.type === 'root' && (n.index || !simple(n.body))) || (n.type === 'script' && n.sup && n.sup.length) || (n.items || []).some(structured) || ['base', 'num', 'den', 'body'].some(k => structured(n[k])));
       if (!structured(g)) { // سطر بلا بنية: يقرؤه النموذج كاملاً كما في الصفحة (√ داخله يصير جذراً)
         const toks = []; const c = await lab(st, st.map((_, i) => i)); const items = c.map(x => { toks.push({ ch: x.ch, conf: x.conf, alts: x.alts, strokes: [x.sid] }); return { t: 'sym', i: toks.length - 1 }; });
