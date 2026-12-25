@@ -98,18 +98,27 @@
     function wrap(a) { return a.length === 1 ? a[0] : { seq: a }; }
     function seq(end) { var a = []; while (i < c.length) { sp(); if (i >= c.length) break; if (end && c[i] === end) { i++; break; } var x = item(); if (x) a.push(x); } return a; }
     function num() { var a = []; while (i < c.length && DIGITS.indexOf(c[i]) >= 0) a.push(sym(c[i++])); return wrap(a); }
-    function arg() { sp(); if (c[i] === '{') { i++; return wrap(seq('}')); } if (/[−+]/.test(c[i] || '')) { var s0 = sym(c[i++]); return { seq: [s0, atom()] }; } return scripts(atom()); }
+    function arg() { sp(); if (c[i] === '{') { i++; return wrap(seq('}')); } if (/[−+]/.test(c[i] || '')) { var s0 = sym(c[i++]); return { seq: [s0, atom()] }; } return atom(); }
     function atom() {
       sp(); var ch = c[i]; if (ch == null) return { seq: [] };
       if (ch === '{') { i++; return wrap(seq('}')); }
       if (DIGITS.indexOf(ch) >= 0) return num();
       if (ch === '√') { i++; sp(); var ix = null; if (c[i] === '[') { i++; ix = wrap(seq(']')); } return { root: arg(), index: ix }; }
+      if (ch === '[' || ch === '|') { var m = mat(ch); if (m) return m; }
       if (ch === '|') { i++; return { abs: wrap(seq('|')) }; }
       if (L.test(ch) && c[i + 1] === 'ـ') { i += 2; return sym(ch + 'ـ'); }
       if (L.test(ch)) { var j = i; while (j < c.length && L.test(c[j])) j++; var w = c.slice(i, j).join('');
         if (FNS.indexOf(w) >= 0) { i = j; return sym(w, 'fn'); }
         if (isTxt && (w.length > 1 || /[ء-ي] *$/.test(c.slice(0, i).join('')) || /^ *[ء-ي]{2}/.test(c.slice(j).join('')))) { i = j; return sym(w, 'txt'); } }
       i++; return sym(ch);
+    }
+    /* [أ&ب؛ج&د] مصفوفة، و|أ&ب؛ج&د| محدد */
+    function mat(o) {
+      var z = c.indexOf(o === '[' ? ']' : '|', i + 1); if (z < 0) return null;
+      var body = c.slice(i + 1, z).join(''); if (body.indexOf('؛') < 0 && body.indexOf('&') < 0) return null;
+      var rows = body.split('؛').map(function (r) { return r.split(r.indexOf('&') >= 0 ? '&' : /[،٫]/); }), k = Math.max.apply(null, rows.map(function (r) { return r.length; })), keep = c, at = z + 1;
+      var out = rows.map(function (r) { while (r.length < k) r.push(''); return r.map(function (t) { c = Array.from(t.trim()); i = 0; return wrap(seq()); }); });
+      c = keep; i = at; return { mat: out, o: o };
     }
     function scripts(b) { for (;;) { var k = c[i]; if (k !== '^' && k !== '_') return b; i++; var a = arg(); if (!b.script) b = { script: b, sup: [], sub: [] }; (k === '^' ? b.sup : b.sub).push(a); } }
     function item() {
@@ -120,7 +129,7 @@
     }
     return { tree: { seq: seq() }, tokens: toks };
   }
-  function flat(w, o) { if (!w) return o; if (w.sym) o.push(w.ti); else if (w.seq) w.seq.forEach(function (x) { flat(x, o); }); else if (w.frac) { flat(w.frac[0], o); flat(w.frac[1], o); } else if (w.root) { flat(w.index, o); flat(w.root, o); } else if (w.abs) flat(w.abs, o); else if (w.script) { flat(w.script, o); w.sup.concat(w.sub).forEach(function (x) { flat(x, o); }); } return o; }
+  function flat(w, o) { if (!w) return o; if (w.sym) o.push(w.ti); else if (w.seq) w.seq.forEach(function (x) { flat(x, o); }); else if (w.frac) { flat(w.frac[0], o); flat(w.frac[1], o); } else if (w.root) { flat(w.index, o); flat(w.root, o); } else if (w.abs) flat(w.abs, o); else if (w.mat) w.mat.forEach(function (r) { r.forEach(function (x) { flat(x, o); }); }); else if (w.script) { flat(w.script, o); w.sup.concat(w.sub).forEach(function (x) { flat(x, o); }); } return o; }
   function same(a, b) { function n(x) { x = x.replace('ـ', ''); return x === 'ا' ? 'أ' : x === '،' || x === '.' || x === 'و' ? '٫' : x; } return n(a) === n(b); }
   /* محاذاة قراءة الخدمة مع قراءة المحرك: تعطي كل رمز خطوطه، واختلاف القراءتين يعني رمزاً يحتاج نظرة */
   function align(g, e) {
@@ -155,7 +164,7 @@
     if (lsGet('hwacc') !== '1') { panel.querySelector('#hwpAsk').style.display = 'block'; panel.querySelector('#hwpAsk').scrollIntoView({ block: 'nearest' }); return; }
     if (navigator.onLine === false) { accMsg.textContent = st.textContent = 'القراءة الأدق تحتاج إلى إنترنت.'; return; }
     var ls = lines.filter(function (L) { return L.src !== 'g'; }).slice(0, 20); if (!ls.length) return;
-    accBusy = true; accUI(); accMsg.textContent = ''; ev('acc', { n: ls.length });
+    accBusy = true; accUI(); accMsg.textContent = ''; var t0 = Date.now(), tick = setInterval(function () { if (!accBusy) { clearInterval(tick); return; } panel.querySelector('#hwpAcc').textContent = 'جارٍ القراءة الأدق… ' + Math.round((Date.now() - t0) / 1000) + ' ث'; }, 1000); ev('acc', { n: ls.length });
     post('/read', { w: writerId(), img: sheet(ls) }).then(function (r) {
       accBusy = false;
       if (!r.lines) { accMsg.textContent = st.textContent = SAY[r.e] || SAY.busy; accUI(); return; }
@@ -191,6 +200,7 @@
       '#hwpPanel .tok{display:inline-block;border-radius:6px;padding:0 1px;cursor:pointer;border-bottom:3px solid transparent}' +
       '#hwpPanel .tok.op{margin:0 .35em;padding:0 2px}' +
       '#hwpPanel .tok:hover{background:#e8f1f8;border-color:#0e6658}' +
+      '#hwpPanel .mx{display:inline-table;vertical-align:middle;border:solid #1b2230;margin:0 4px}#hwpPanel .mx>span{display:table-row}#hwpPanel .mx>span>span{display:table-cell;padding:0 10px;text-align:center}' +
       '#hwpPanel .tok.doubt{background:#fff0b8;border-color:#d99a00}#hwpAsk{display:none;margin-top:8px;padding:10px 12px;border:1px solid #d99a00;border-radius:10px;background:#fffaf0;font-size:14px;line-height:1.7}#hwpPanel label.sh{display:flex;gap:6px;align-items:center;font-size:13px;margin-top:8px;cursor:pointer}' +
       '#hwpPanel .tok.fixed{background:#e6f4e6;border-color:#2a8a2a}' +
       '#hwpPanel .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px}' +
@@ -273,6 +283,7 @@
     if (w.seq) { var o = [], i = 0; while (i < w.seq.length) { if (isD(w.seq[i])) { var j = i; while (j < w.seq.length && isD(w.seq[j])) j++; var g = w.seq.slice(i, j).map(node).join(''); o.push(j - i > 1 ? '<span style="direction:ltr;unicode-bidi:isolate;display:inline-block">' + g + '</span>' : g); i = j; } else { o.push(node(w.seq[i])); i++; } } return o.join(''); }
     if (w.sym) return tokHTML(w.ti);
     if (w.frac) return '<span class="frac"><span class="n">' + node(w.frac[0]) + '</span><span class="d">' + node(w.frac[1]) + '</span></span>';
+    if (w.mat) return '<span class="mx" style="border-width:0 2px">' + w.mat.map(function (r) { return '<span>' + r.map(function (x) { return '<span>' + node(x) + '</span>'; }).join('') + '</span>'; }).join('') + '</span>';
     if (w.abs) return '|' + node(w.abs) + '|';
     if (w.root) return (w.index ? '<sup>' + node(w.index) + '</sup>' : '') + '√<span class="rad">' + node(w.root) + '</span>';
     if (w.script) return node(w.script) + (w.sup.length ? '<sup>' + w.sup.map(node).join('') + '</sup>' : '') + (w.sub.length ? '<sub>' + w.sub.map(node).join('') + '</sub>' : '');
@@ -340,6 +351,7 @@
     if (!w) return;
     if (w.sym && R.tokens[w.ti].kind === 'fn') { items.push(R.tokens[w.ti].label === 'نها' ? A.F.lim('نها') : A.F.fn(R.tokens[w.ti].label)); return; }
     if (w.sym && R.tokens[w.ti].kind === 'txt') { var pv = items[items.length - 1]; if (pv) items.push(A.ch(' ', 'sp')); Array.from(R.tokens[w.ti].label).forEach(function (c) { items.push(A.ch(c, 'txt')); }); items.push(A.ch(' ', 'sp')); return; }
+    if (w.mat) { var mx = A.F.mat(w.mat.length, w.mat[0].length), mp = A.F.par(w.o, true); w.mat.forEach(function (r, y) { r.forEach(function (x, z) { mx.c[y * r.length + z].items = rowItems(x, A); }); }); mp.c[0].items = [mx]; items.push(mp); return; }
     if (w.abs) { var ab = A.F.par('|', true); ab.c[0].items = rowItems(w.abs, A); items.push(ab); return; }
     if (w.sym) { var lb = R.tokens[w.ti].label; if (/^.ـ$/.test(lb)) items.push(A.ch(lb)); else Array.from(lb).forEach(function (c) { items.push(A.ch(c)); }); }
     else if (w.frac) { var f = A.F.frac(); f.c[0].items = rowItems(w.frac[0], A); f.c[1].items = rowItems(w.frac[1], A); items.push(f); }
