@@ -1140,6 +1140,22 @@
   var UP = { url: 'https://api.arabmathlab.com/', key: 'mt-7Qx9-hw2026', busy: false, cand: [] };
   var TR = { cur: null, byId: {} };                                    /* أثر القلم الخام مع الزمن لكل ضربة — raw pen trace with time per point */
   function trAdd(e) { try { var w = toWorld(e.clientX, e.clientY); TR.cur.p.push([+w.x.toFixed(2), +w.y.toFixed(2), Math.round(e.timeStamp)]); } catch (_) { } }
+  /* راحة اليد: أثناء رسم خط والقلم (أو المظلل) مختار، تُتجاهل أي لمسة أخرى كليًا — لا خط ولا تكبير ولا تمرير. وإن نزل القلم والإصبع ماسك فالأولوية للقلم */
+  var PG = { id: null, ty: '', t: 0, ig: {} };
+  function pgTool() { return !!document.querySelector('[data-tool=pen].on,[data-tool=hl].on'); }
+  window.addEventListener('pointerdown', function (e) {
+    if (!e.target || !e.target.closest || !e.target.closest('#stage') || e.button > 0 || !pgTool()) return;
+    if (PG.id !== null && Date.now() - PG.t > 60000) { PG.id = null; PG.ig = {}; }       /* حالة عالقة: رفعٌ فاته */
+    if (PG.id === null) { PG.id = e.pointerId; PG.ty = e.pointerType; PG.t = Date.now(); return; }
+    if (e.pointerId === PG.id) return;
+    if (e.pointerType === 'pen' && PG.ty === 'touch') return;                              /* القلم يتقدم على لمسة سبقته: الخط الأول يُلغيه اللوح بنفسه */
+    PG.ig[e.pointerId] = 1; e.stopImmediatePropagation(); e.preventDefault();
+  }, true);
+  function pgDrop(e) {
+    if (PG.ig[e.pointerId]) { e.stopImmediatePropagation(); if (e.type !== 'pointermove') delete PG.ig[e.pointerId]; return; }
+    if (e.type !== 'pointermove' && e.pointerId === PG.id) { PG.id = null; PG.ig = {}; }
+  }
+  ['pointermove', 'pointerup', 'pointercancel'].forEach(function (t) { window.addEventListener(t, pgDrop, true); });
   window.addEventListener('pointerdown', function (e) {
     if (!e.target || !e.target.closest || !e.target.closest('#stage') || e.button > 0) { TR.cur = null; return; }
     if (TR.cur && TR.cur.dev === 'pen' && e.pointerType === 'touch') return;   /* راحة اليد أثناء الكتابة بالقلم */
